@@ -7,6 +7,11 @@ Game 3D chạy trên trình duyệt: kinh doanh quầy hàng trên Quảng trư�
 - `model.glb`: quảng trường; `character.glb`: nhân vật chính; `cast/`: nhân vật đám đông
 - `decor.json`: cây, hoa, đèn đường, xe cộ; `bgm.mp3`: nhạc nền
 
+## Bản đồ Hồ Xuân Hương (`?map=ho`)
+Một vòng hồ dài khoảng 5 km theo địa hình thật: `ho.glb` + `world_ho.js`, sinh bằng `tools/map-ho/gen_ho.py`. Hình hồ, mạng đường, tên đường, đường bao nhà, sân golf, công viên lấy từ OpenStreetMap (© OpenStreetMap contributors, giấy phép ODbL); cao độ từ lưới SRTM 50 m; mặt đứng nhà, nhà lấp dọc phố và dáng các công trình mốc là dựng ước lượng. Chi tiết trong `tools/map-ho/README.md`.
+
+Ba map nối nhau bằng cổng dịch chuyển (bước vào cổng thì chọn nơi đến): `index.html` (Quảng trường Lâm Viên), `index.html?map=cho`, `index.html?map=ho`.
+
 ## Bản đồ Chợ Đà Lạt
 Mạng đường và đường bao nhà khu Chợ Đà Lạt – Khu Hòa Bình lấy từ OpenStreetMap (© OpenStreetMap contributors, giấy phép ODbL). Cao độ, mặt đứng nhà và các dãy nhà phố lấp thêm là dựng ước lượng.
 
