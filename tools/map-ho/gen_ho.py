@@ -322,13 +322,16 @@ def outp(x,z):
     ox=B.X0-AP if x<=B.X0 else (B.X1+AP if x>=B.X1 else x); oz=B.Z0-AP if z<=B.Z0 else (B.Z1+AP if z>=B.Z1 else z)
     return ox,oz
 def by(x,z): return max(float(B.bil(HB,[min(max(x,B.X0),B.X1)],[min(max(z,B.Z0),B.Z1)])[0])+0.10,0.6)
+def upquad(pts):                                        # mặt phẳng nằm: bảo đảm quay mặt lên trời (vật liệu mặt đất chỉ vẽ một mặt)
+    a,b_,c=np.array(pts[0]),np.array(pts[1]),np.array(pts[2]); n=np.cross(b_-a,c-a)
+    ab.quad(pts if n[1]>0 else pts[::-1],PLAIN,acol,np.array([0,1.0,0]))
 for k_ in range(len(bx)):
     x0_,z0_,nx_,nz_=bx[k_]; x1_,z1_=bx[(k_+1)%len(bx)][:2]; ya=by(x0_,z0_); yb=by(x1_,z1_)
     oa=(x0_+nx_*AP,z0_+nz_*AP); ob_=(x1_+nx_*AP,z1_+nz_*AP)
     if bx[(k_+1)%len(bx)][2:]!=(nx_,nz_):                                       # góc: thêm tam giác góc
         nx2,nz2=bx[(k_+1)%len(bx)][2:]; oc=(x1_+nx2*AP,z1_+nz2*AP); od_=(x1_+(nx_+nx2)*AP,z1_+(nz_+nz2)*AP); ob_=(x1_+nx_*AP,z1_+nz_*AP)
-        ab.quad([(x1_,yb,z1_),(ob_[0],yb,ob_[1]),(od_[0],yb,od_[1]),(oc[0],yb,oc[1])],PLAIN,acol,np.array([0,1.0,0]))
-    ab.quad([(x0_,ya,z0_),(x1_,yb,z1_),(ob_[0],yb,ob_[1]),(oa[0],ya,oa[1])],PLAIN,acol,np.array([0,1.0,0]))
+        upquad([(x1_,yb,z1_),(ob_[0],yb,ob_[1]),(od_[0],yb,od_[1]),(oc[0],yb,oc[1])])
+    upquad([(x0_,ya,z0_),(x1_,yb,z1_),(ob_[0],yb,ob_[1]),(oa[0],ya,oa[1])])
     for q_ in range(5):                                                            # thông trên dải ngoài, thưa dần
         d_=rng.uniform(6,420); f_=rng.random(); x=x0_+(x1_-x0_)*f_+nx_*d_; z=z0_+(z1_-z0_)*f_+nz_*d_
         if rng.random()<0.75: pines.append((round(x,1),round(z,1),round(ya+(yb-ya)*f_-0.1,1),round(rng.uniform(9,15),1)))

@@ -415,7 +415,7 @@ window.FB_READY = (function(){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '54aefdff'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '7d478d76'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1067,6 +1067,7 @@ function applyDayNight(){
 }
 
 /* bầu trời */
+let skyFollow = null;
 {
   const R = rng(7);
   const tex = canvasTex(2048, 1024, (g, w, h) => {
@@ -1089,7 +1090,8 @@ function applyDayNight(){
   const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.BufferAttribute(SP, 3));
   const stars = new THREE.Points(starG, new THREE.PointsMaterial({ color:0xffffff, size:2, sizeAttenuation:false, transparent:true, opacity:0, depthWrite:false, fog:false }));
   stars.name = 'stars'; stars.position.set(150, 0, -100); scene.add(stars);
-  if (BIGMAP){ sky.position.set(0, 0, 0); sky.scale.setScalar(2.5); stars.position.set(0, 0, 0); stars.scale.setScalar(2.5); }   /* vòm trời phải bao hết bản đồ rộng */
+  /* bản đồ rộng: vòm trời lớn gấp 2,5 và luôn lấy máy quay làm tâm, nếu không đứng ở mép bản đồ nhìn sang phía đối diện thì vòm vượt tầm vẽ và hở một mảng đen */
+  if (BIGMAP){ sky.scale.setScalar(2.5); stars.scale.setScalar(2.5); skyFollow = () => { sky.position.set(camera.position.x, 0, camera.position.z); stars.position.copy(sky.position); }; skyFollow(); }
   try { const pg = new THREE.PMREMGenerator(renderer); scene.environment = pg.fromEquirectangular(tex).texture; pg.dispose(); } catch(e){}
 }
 
@@ -3577,7 +3579,7 @@ function update(dt){
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt);
+  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow();
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
