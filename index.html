@@ -586,8 +586,14 @@ const LOCAL_HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); }
 let S = load();
 /* vị trí lưu theo từng map */
 const AT_QT = BIGMAP && !!WORLD.lvx && /[?&]at=qt\b/.test(location.search);   /* vừa từ map Quảng trường bước ra: đứng trên vỉa hè trước quảng trường */
-if (AT_QT) try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])at=qt(&|$)/, (m, a, b) => b ? a : '')); } catch(e){}
-{ const pp = AT_QT ? WORLD.lvx.front : (S.pos && S.pos[MAP]) || (MAP === 'lv' ? S.player : null), du = pp && typeof pp.u === 'number' ? deckAt(pp.x, pp.z, pp.u) : NaN;
+let qtPos = null;
+if (AT_QT){
+  const X = WORLD.lvx, lx = (/[?&]lx=(-?[\d.]+)/.exec(location.search) || [])[1]; qtPos = X.front;
+  /* lx: vị trí dọc mép sân nơi người chơi bước xuống đường bên map Quảng trường -> đứng trên vỉa hè ngang đúng chỗ đó */
+  if (lx !== undefined){ const c = Math.cos(X.rot), s = Math.sin(X.rot), ex = clamp(+lx, X.xa + 4, X.xmax - 4), ez = X.zf + 3.2, q = { x:ex * c + ez * s + X.tx, z:-ex * s + ez * c + X.tz }; if (hAt(q.x, q.z) > -50) qtPos = q; }
+  try { const q = location.search.slice(1).split('&').filter(v => v && !/^(at|lx)=/.test(v)).join('&'); history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch(e){}
+}
+{ const pp = AT_QT ? qtPos : (S.pos && S.pos[MAP]) || (MAP === 'lv' ? S.player : null), du = pp && typeof pp.u === 'number' ? deckAt(pp.x, pp.z, pp.u) : NaN;
   S.player = pp && du === du && Math.abs(du - pp.u) < 0.6 ? { x:pp.x, z:pp.z, u:du } : pp && hAt(pp.x, pp.z) > -50 ? { x:pp.x, z:pp.z } : { x:SPAWN.x, z:SPAWN.z }; }
 S.cartPush = false;
 if (byId.xeday && S.cart && typeof S.cart.x === 'number' && hAt(S.cart.x, S.cart.z) > -50){ const d = byId.xeday; d.x = S.cart.x; d.z = S.cart.z; d.y = Math.max(0, hAt(d.x, d.z)); }
@@ -3117,6 +3123,25 @@ function portalGo(dest){
 }
 /* Map hồ: bước từ vỉa hè vào sân Quảng trường (qua vạch zin trong toạ độ mô hình) thì chuyển sang map Quảng trường.
    Vị trí lưu của map hồ là chỗ đứng ngoài vỉa hè ngang nơi vừa bước vào; bên map Quảng trường xuất hiện ở mép sân tương ứng. */
+/* Map Quảng trường: đứng ở mép trước sân mà vẫn đi tiếp về phía mặt đường (đẩy cần khoảng nửa giây, hoặc chạm vào mặt đường) thì sang map hồ,
+   ra vỉa hè ngang đúng chỗ vừa bước xuống. Mép trước là rìa lưới đi lại (z lớn nhất); dải kích hoạt rộng 2,2 đơn vị tính từ rìa. */
+const EDGE_Z = GR.z0 + (GR.nz - 1) * GR.cs - 2.2;
+let edgePush = 0, edgeWant = false, edgeGoing = false, edgeLbl = null;
+function edgeSpot(x){ for (let z = EDGE_Z + 1.9; z > EDGE_Z - 4; z -= 0.25) if (hAt(x, z) > -50) return z; return NaN; }
+function lakeEdge(dt, wx, wz, ml){
+  if (edgeGoing || portalFx.going || portalFx.ask || modalType || S.cartPush || DANCE.on){ edgePush = 0; return; }
+  const ahead = groundAt(P.x, P.z + 0.9), atEdge = P.z > EDGE_Z && ahead !== ahead;
+  if (edgeWant && !P.goto){ edgeWant = false; if (atEdge && !P.moving) return lakeGo(); }   /* vừa đi hết đường tới mép sân sau khi chạm vào mặt đường */
+  if (atEdge && P.moving && ml > 0.3 && wz / ml > 0.6) edgePush += dt; else edgePush = 0;
+  if (edgePush > 0.45) lakeGo();
+}
+function lakeGo(){
+  edgeGoing = true; P.goto = null; save();
+  const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;background:radial-gradient(circle,#3f7ea6,#10243f);color:#fff;font:800 1.6rem "Baloo 2",sans-serif;opacity:0;transition:opacity .6s';
+  f.textContent = 'Đang ra Hồ Xuân Hương…'; document.body.appendChild(f); requestAnimationFrame(() => { f.style.opacity = '1'; });
+  setTimeout(() => { location.href = 'index.html?map=ho&at=qt&lx=' + P.x.toFixed(1) + (/[?&]b64=1/.test(location.search) ? '&b64=1' : ''); }, 650);
+}
+function placeEdge(){ if (MAP !== 'lv') return; if (!edgeLbl) edgeLbl = mkLabel('tag', '<b>Xuống đường</b><span class="s gold">ra Hồ Xuân Hương</span>'); place(edgeLbl, clamp(P.x, GR.x0 + 20, GR.x0 + (GR.nx - 1) * GR.cs - 20), SPAWN.y + 2.2, EDGE_Z + 2.6, 26); }
 let plazaGoing = false;
 function updatePlazaGate(){
   const X = WORLD.lvx; if (!X || plazaGoing || portalFx.going || portalFx.ask || modalType || S.cartPush) return;
@@ -3330,7 +3355,9 @@ function ptrEnd(e){
     else { const o = ray.ray.origin, dr = ray.ray.direction; /* dò tia chạm xuống lưới mặt đất */
       for (let t = 1; t < 170; t += 0.25){ const x = o.x + dr.x * t, y = o.y + dr.y * t, z = o.z + dr.z * t, gh = hAt(x, z);
         if (DECKS.length){ const dk = deckAt(x, z, y); if (dk === dk && y <= dk + 0.05 && y > dk - 0.6){ setGoto(x, z, dk); break; } }   /* chạm trúng mặt cầu, bậc thang hay sân thượng */
-        if (gh > -50 && y <= gh + 0.05){ if (y > gh - 1.0) setGoto(x, z); break; } if (y < 0) break; }
+        if (gh > -50 && y <= gh + 0.05){ if (y > gh - 1.0) setGoto(x, z); break; }
+        if (MAP === 'lv' && z > EDGE_Z + 2.2 && y <= SPAWN.y + 0.2){ const ex = clamp(x, GR.x0 + 3, GR.x0 + (GR.nx - 1) * GR.cs - 3), ez = edgeSpot(ex); if (ez === ez){ setGoto(ex, ez); edgeWant = true; } break; }   /* chạm vào mặt đường trước sân */
+        if (y < 0) break; }
     }
   }
   ptr = null; dragging = false;
@@ -3557,6 +3584,7 @@ function update(dt){
   const running = (keys.ShiftLeft || keys.ShiftRight || runOn) && P.sta > 1 && P.moving;
   const sp = (running ? 9.5 : 5.2) * ml, px = P.x, pz = P.z;
   if (P.moving){ movePlayer(wx * sp * dt, wz * sp * dt); P.walk += dt * (running ? 15 : 9.5); P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(0.0001, dt)); }
+  if (MAP === 'lv') lakeEdge(dt, wx, wz, ml);
   if (running) P.sta = Math.max(0, P.sta - 22 * dt); else P.sta = Math.min(100, P.sta + (P.moving ? 10 : 18) * dt);
   if (runOn && P.sta <= 1){ runOn = false; setRunBtn(); toast('Hết thể lực, nghỉ một chút rồi chạy tiếp.'); }
   if (P.goto){ const moved = Math.hypot(P.x - px, P.z - pz); if (moved < sp * dt * 0.25){ P.stuck += dt; if (P.stuck > 0.5){ P.goto = null; P.stuck = 0; } } else P.stuck = 0; }
@@ -3660,7 +3688,7 @@ function placeLabels(){
   } else if (bangLbl.style.display !== 'none') bangLbl.style.display = 'none';
   for (const p of people){ if (p.seller && p.lbl) place(p.lbl, p.x, p.y + 2.5, p.z, 45); }
   place(nameLbl, P.x, P.y + 2.05, P.z, 60);
-  placeOnline(); placePortal(); placeCheckins();
+  placeOnline(); placePortal(); placeCheckins(); placeEdge();
   for (const f of floats){ if (place(f.el, f.x, f.y, f.z, 70)) f.el.style.opacity = clamp(f.life, 0, 1); }
 }
 const MAPIMG = new Image(); MAPIMG.src = WORLD.map;
