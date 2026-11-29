@@ -92,7 +92,7 @@ def tree(x, z, y, lo, hi, kind=None):
     trees.append(dict(x=R2(x), z=R2(z), y=round(float(y), 2), a=round(float(rng.random() * 6.28), 2), k=kind, s=round(lo + float(rng.random()) * (hi - lo), 2)))
 
 # ---- 1. dọc chân tường công trình: luống hoa, chậu hoa, bồn hoa lớn
-F_STRIP, F_POT, F_BED = 4.0, 5.0, 8.5                              # trên mặt nhựa: cách tim tuyến xe tối thiểu cho luống, chậu, bồn hoa lớn
+F_STRIP, F_POT, F_BED = 1e9, 1e9, 1e9                         # anh Vũ 29.11: chậu, luống, bồn hoa không đặt trên mặt nhựa nữa (kể cả sát tường)
 edge = okany & ~grass & (dB <= 0.75) & (dK >= 0.45) & (dA >= 3.2) & (~asph | (dR >= F_STRIP))   # ô đi được nằm ngay sát tường
 room = ndimage.maximum_filter(dK, 9) >= 2.4                       # gần đó còn khoảng trống rộng: chậu không bít lối
 focus = (dS < 75) | (dM < 75)

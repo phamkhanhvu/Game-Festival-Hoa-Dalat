@@ -79,12 +79,13 @@ Thứ tự chạy sau `rear/rear.py` (rồi chạy `festival.py` sau cùng):
     python3 bridgefix.py market.glb /tmp/market_truoc_khu_sau_cho.glb m1.glb
     python3 groundfix.py m1.glb m2.glb
     python3 kerbs.py m2.glb world_cho.js market.glb world_cho.js
+    python3 festival.py world_cho.js world_cho.js market.glb      # cây, chậu, hoa (chậu, luống, bồn hoa không đặt trên mặt nhựa)
 
 Sau đó đổi `BUILD_V` trong index.html.
 
 - `bridgefix.py`: các bước dựng khu sau chợ đã xoá nhầm một đoạn mặt cầu đi bộ (thủng thấy cả mặt dưới), toàn bộ lan can, bồn cây, cột đèn phía taluy, và để một bờ kè nhô ngang mặt cầu. Tệp này lấy lại đúng các phần đó từ bản cũ và hạ bờ kè xuống dưới mặt cầu.
 - `groundfix.py`: bỏ các mảng lát nhỏ nằm trơ trọi giữa sân nhựa (mép sàn của khối rạp Hòa Bình ló lên khỏi mặt nhựa 1 đến 3 cm) và đổi màu các đỉnh địa hình sáng lọt giữa vùng nhựa (nêm sáng trên sân, ví dụ ở đầu cầu).
-- `kerbs.py`: lề và vỉa lát nằm sát mặt đường nhựa có mép cao hơn mặt đường 10 cm và có mặt đứng bó vỉa. Chỉ nâng, không hạ: lề gạch quanh chân nhà vốn cao 14 đến 20 cm thì giữ nguyên, chỉ thêm mặt đứng. Vỉa lát quanh chợ vốn thấp hơn dải đường 13 đến 19 cm được kéo lên, rồi trở về cao độ cũ với độ dốc không quá 6%. Lưới đi lại `h` và cao độ các vật đặt trên nền (cây, chậu, hoa, gian, mốc check-in) đi theo.
+- `kerbs.py`: lề và vỉa lát nằm sát mặt đường nhựa có mép cao hơn mặt đường 10 cm và có mặt đứng bó vỉa. Từ 29.11.2026 có cả hạ: mép lề cao hơn mặt đường 13,5 đến 35 cm được hạ về 10 cm (cao hơn nữa là thềm, bậc của công trình thì để nguyên), chỗ hạ giáp tường hoặc nền khác có mặt đứng che khe. Cao độ mặt đường tham chiếu lấy theo ô nhựa sát mép lề (không lấy dải đường chính cao hơn ở xa), chỉ không để lề thấp hơn dải đường chính ngay cạnh. Kết quả: khoảng 81% chiều dài mép lề cao 9,5 đến 14,5 cm, 12% cao 6 đến 9,5 cm, 6% cao trên 14,5 cm (rãnh nhựa hẹp sát dải đường chính). Vỉa lát quanh chợ vốn thấp hơn dải đường 13 đến 19 cm được kéo lên, rồi trở về cao độ cũ với độ dốc không quá 6%. Lưới đi lại `h` và cao độ các vật đặt trên nền (cây, chậu, hoa, gian, mốc check-in) đi theo.
 
 Bài học từ bản bó vỉa đầu tiên (đã gỡ): bản đó coi mọi tam giác màu xám nhạt là vỉa lát, nên các ô địa hình 2,5 m có màu pha giữa đất và nhựa, kể cả ô nằm chìm dưới mặt đường, bị nâng lên thành những tấm nổi giữa đường; ô nâng dở chừng trùng mặt với đường sinh sọc nhấp nháy. `kerbs.py` hiện tại vì thế:
 

@@ -18,6 +18,8 @@ NEAR = 1.0         # trong khoảng này tính từ mép đường, mặt lề �
 FADE = 2.5         # từ NEAR đến FADE mét, mặt lề trở dần về cao độ cũ
 RREF = 0.5         # bán kính tìm dải đường chính quanh mỗi ô mặt nhựa (m)
 SLOPE = 0.06       # độ dốc lớn nhất của đoạn trở về cao độ cũ
+HITOL = 0.035      # mép cao hơn KERB quá mức này (tức trên 13,5 cm) thì hạ xuống
+HIMAX = 0.25       # mép cao hơn KERB quá mức này (trên 35 cm) là thềm/bậc của công trình: không hạ
 LOWMAX = 0.26      # tấm lát thấp hơn mặt đường tới mức này vẫn được kéo lên (vỉa quanh chợ đang thấp hơn mặt đường 12-20 cm)
 SPLIT = 1.0        # cạnh ngắn hơn mức này thì không chia nữa
 TOL = 0.012        # sai lệch cho phép giữa mặt lề mới và tấm phẳng (m)
@@ -197,9 +199,10 @@ def road_field(R, exposed):
     d, (jj, ii) = ndimage.distance_transform_edt(~exposed, return_indices=True)
     r = int(round(RREF / S)); yy, xx = np.ogrid[-r:r + 1, -r:r + 1]; disk = (xx * xx + yy * yy) <= r * r
     R0 = np.where(exposed, R, -1e9); Rm = ndimage.maximum_filter(R0, footprint=disk); Rm = np.where(Rm - R0 > 0.30, R0, Rm)   # rãnh nhựa hẹp sát dải đường chính: lấy theo dải đường chính
-    Rn = Rm[jj, ii]
-    Rs = ndimage.gaussian_filter(Rn, 1.5 / S, mode='nearest')
-    return np.clip(Rs, Rn - 0.12, Rn + 0.12), d * S
+    Rn = Rm[jj, ii]; Rq = R0[jj, ii]                                         # Rq: đúng ô mặt đường gần nhất (mặt người chơi nhìn thấy sát mép lề)
+    Rs = ndimage.gaussian_filter(Rq, 0.6 / S, mode='nearest'); Rs = np.clip(Rs, Rq - 0.03, Rq + 0.03)
+    # lề đặt theo ô nhựa sát bên (cao hơn nó 10 cm), nhưng không thấp hơn dải đường chính ngay cạnh (rãnh nhựa hẹp thấp hơn dải đường chính)
+    return np.maximum(Rs, Rn - KERB), d * S
 
 def split(A, sp):
     """chia tam giác theo cờ từng cạnh sp (n,3): cạnh k nối đỉnh k và k+1. Giữ chiều quay."""
@@ -226,7 +229,10 @@ def build(P, N, UV, C, I, walk):
         rn = bil(Rn, x, z); dd = bil(dist, x, z); gap = rn + KERB - y
         F = np.maximum(FADE - NEAR, gap / SLOPE)                             # nâng càng nhiều thì trở về cao độ cũ càng thoải (dốc không quá SLOPE)
         w = np.clip((NEAR + F - dd) / F, 0, 1) * np.clip((y - rn + LOWMAX + 0.06) / 0.06, 0, 1)   # tấm thấp hơn đường quá LOWMAX là một cao trình khác: không kéo lên
-        return y + np.where(gap > 0, w * gap, 0.0)
+        over = -gap                                                          # mép cao hơn KERB bao nhiêu
+        Fd = np.maximum(FADE - NEAR, over / SLOPE)
+        wd = np.clip((NEAR + Fd - dd) / Fd, 0, 1) * np.clip((over - HITOL) / 0.02, 0, 1) * np.clip((HIMAX - over) / 0.04, 0, 1)   # mép cao 14-35 cm thì hạ về 10 cm; cao hơn nữa là bậc/thềm riêng: để nguyên
+        return y + np.where(gap > 0, w * gap, -wd * over)
     Tq = P[I[sel]].copy(); Nq = N[I[sel]]; Uq = UV[I[sel]]; Cq = C[I[sel]]; isb = np.repeat(brick[sel][:, None], 3, 1).astype(float)
     Tq, Nq, Uq, Cq, isb, nweld = weld_t(Tq, Nq, Uq, Cq, isb)
     for _ in range(9):
@@ -250,7 +256,7 @@ def build(P, N, UV, C, I, walk):
         ks = [key(Tq[t, a]) for a in range(3)]
         for a in range(3):
             b = (a + 1) % 3; E[(ks[a], ks[b]) if ks[a] < ks[b] else (ks[b], ks[a])].append((t, a, b))
-    Pf, Nf, UVf, Cf = [], [], [], []; nface = 0; flen = 0.0; kerbh = []; kerbl = []
+    Pf, Nf, UVf, Cf = [], [], [], []; nup = [0]; kerbs_dbg = []; nface = 0; flen = 0.0; kerbh = []; kerbl = []
     for e, lst in E.items():
         if len(lst) != 1: continue
         t, a, b = lst[0]; A, B = Tq[t, a], Tq[t, b]; third = Tq[t, 3 - a - b]
@@ -262,8 +268,18 @@ def build(P, N, UV, C, I, walk):
         pts = A[None] + (B - A)[None] * f[:, None]; old = Told[t, a, 1] + (Told[t, b, 1] - Told[t, a, 1]) * f; mv = pts[:, 1] - old
         qi, qj = cell(pts[:, 0] + n2[0] * 0.3, pts[:, 2] + n2[1] * 0.3)
         ho = after[qj, qi]; ex = exposed[qj, qi]; drop = pts[:, 1] - ho
-        if ex.any(): kerbh += list((pts[:, 1] - R[qj, qi])[ex]); kerbl += [L / len(f)] * int(ex.sum())
+        if ex.any(): kerbh += list((pts[:, 1] - R[qj, qi])[ex]); kerbl += [L / len(f)] * int(ex.sum()); kerbs_dbg.append(np.c_[pts[ex], R[qj, qi][ex], bil(Rn, pts[ex][:, 0], pts[ex][:, 2]), old[ex], np.full(int(ex.sum()), L / len(f))])
         need = (mv > 0.004) | (ex & (drop > 0.03) & (drop < 0.45))
+        up = (mv < -0.004) & ~ex                                             # mép bị hạ, không giáp mặt đường: dựng mặt đứng từ mép mới lên tới cao độ cũ (che khe dưới chân tường, bậc)
+        if up.any():
+            n3u = np.array([n2[0], 0.0, n2[1]]); colu = FACEC if isb[t, 0] > 0.5 else Cq[t, a] * 0.85
+            for k in range(ns):
+                if not (up[k] or up[k + 1]): continue
+                p0, p1 = pts[k], pts[k + 1]; q0 = np.array([p0[0], max(old[k], p0[1]) + 0.01, p0[2]]); q1 = np.array([p1[0], max(old[k + 1], p1[1]) + 0.01, p1[2]])
+                quad = (p0, p1, q1, q0) if np.cross(p1 - p0, q0 - p0) @ n3u < 0 else (p1, p0, q0, q1)   # mặt quay vào trong tấm (người đứng trên tấm nhìn thấy)
+                for tr in ((quad[0], quad[1], quad[2]), (quad[0], quad[2], quad[3])):
+                    for p in tr: Pf.append(p); Nf.append(-n3u); UVf.append(tile_uv(PLAIN, .5, .5)); Cf.append(colu)
+            nup[0] += 1
         if not need.any(): continue
         bot = np.where(~np.isnan(ho) & (drop > 0) & (drop < 0.6), np.minimum(ho, old), old) - 0.08
         col = FACEC if isb[t, 0] > 0.5 else Cq[t, a] * 0.85                   # lề gạch: màu đá bó vỉa; vỉa lát xám: cùng màu mép cũ
@@ -282,9 +298,9 @@ def build(P, N, UV, C, I, walk):
     kerbh = np.array(kerbh); kerbl = np.array(kerbl)
     hist = [float(kerbl[(kerbh >= lo) & (kerbh < hi)].sum()) for lo, hi in ((-9, 0.06), (0.06, 0.095), (0.095, 0.145), (0.145, 0.2), (0.2, 9))] if len(kerbh) else []
     newcov = exposed & (newpv > R + 0.002) & ~(oldpv > R + 0.002)             # mặt đường lộ thiên bị tấm lát mới trồi lên che
-    st = dict(sel=int(sel.sum()), pv=int(pv.sum()), buried=int((pv & ~vis).sum()), small=int((vis & ~sel).sum()), tris=len(Tq), moved=int((moved > 0.004).sum()), maxup=float(moved.max()) if len(Tq) else 0.0,
+    st = dict(sel=int(sel.sum()), pv=int(pv.sum()), buried=int((pv & ~vis).sum()), small=int((vis & ~sel).sum()), tris=len(Tq), moved=int((moved > 0.004).sum()), maxup=float(moved.max()) if len(Tq) else 0.0, maxdown=float(-moved.min()) if len(Tq) else 0.0, lowered=int((moved < -0.004).sum()), nup=nup[0],
               nface=nface, flen=flen, kerb=hist, newcov=float(newcov.sum() * S * S), nweld=nweld, holes=float((~np.isnan(oldpv) & np.isnan(newpv)).sum() * S * S))
-    return P2, N2, UV2, C2, I2, oldpv, newpv, st, dict(exposed=exposed, R=R, newcov=newcov, sel=sel, moved=moved, Tq=Tq, Told=Told, vis=vis, pv=pv, tri=tri)
+    return P2, N2, UV2, C2, I2, oldpv, newpv, st, dict(kd=np.concatenate(kerbs_dbg) if kerbs_dbg else None, exposed=exposed, R=R, newcov=newcov, sel=sel, moved=moved, Tq=Tq, Told=Told, vis=vis, pv=pv, tri=tri)
 
 def main(gin, win, gout, wout):
     M = glbio.load(gin); P, N, UV, C, I = M['P'], M['N'], M['UV'], M['C'][:, :3], M['I']
@@ -294,7 +310,7 @@ def main(gin, win, gout, wout):
     P2, N2, UV2, C2, I2, oldpv, newpv, st, dbg = build(P, N, UV, C, I, walk)
     ob = oldpv[::2, ::2][:h.shape[0], :h.shape[1]]; na = newpv[::2, ::2][:h.shape[0], :h.shape[1]]
     hm = h / 100.0                                                           # ô đang đi trên tấm lát (hoặc trên mặt đường phủ ngay trên mép tấm) thì đi theo mặt lát mới
-    m = ~np.isnan(ob) & ~np.isnan(na) & (h > -32768) & (hm - ob > -0.06) & (hm - ob < 0.30) & (na - hm > 0.004)
+    m = ~np.isnan(ob) & ~np.isnan(na) & (h > -32768) & (hm - ob > -0.06) & (hm - ob < 0.30) & (np.abs(na - ob) > 0.004)
     h[m] = np.round(na[m] * 100).astype(h.dtype)
     # vật đặt trên nền (gian, sạp, ki-ốt, cây, chậu, hoa, mốc check-in...) đi theo mặt nền mới
     def dh(x, z, y):
@@ -323,6 +339,7 @@ def main(gin, win, gout, wout):
     worldio.save(wout, j_, h, top, kk, pre, post)
     print(f"cắt theo mép dải đường: {ncut} tam giác, bỏ {acut:.0f} m2 nằm dưới đường; vá mối nối chữ T: {st['nweld']}; lỗ hổng sau khi chia: {st['holes']:.2f} m2")
     print(f"tấm lát: {st['pv']} tam giác; bị đường phủ (để nguyên) {st['buried']}; cụm nhỏ (để nguyên) {st['small']}; xử lý {st['sel']} -> {st['tris']} sau khi chia")
+    print(f"đỉnh được hạ: {st['lowered']} (nhiều nhất {st['maxdown']*100:.0f} cm), mặt đứng che mép hạ: {st['nup']} cạnh")
     print(f"đỉnh được nâng: {st['moved']} (nhiều nhất {st['maxup']*100:.0f} cm); mặt đứng: {st['nface']} cạnh, {st['flen']:.0f} m; mặt đường bị lề mới trồi lên che: {st['newcov']:.1f} m2")
     print("mép lề giáp đường, số mét theo độ cao so với mặt đường [<6, 6-9.5, 9.5-14.5, 14.5-20, >20 cm]:", [round(v) for v in st['kerb']])
     print(f"ô lưới đi lại cập nhật: {int(m.sum())}; vật dời theo nền: {nobj}; glb {nt} tam giác, {size/1e6:.2f} MB")
