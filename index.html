@@ -415,7 +415,7 @@ window.FB_READY = (function(){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '7d478d76'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '726cdcc3'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -585,7 +585,9 @@ function load(){
 const LOCAL_HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch(e){ return false; } })();
 let S = load();
 /* vị trí lưu theo từng map */
-{ const pp = (S.pos && S.pos[MAP]) || (MAP === 'lv' ? S.player : null), du = pp && typeof pp.u === 'number' ? deckAt(pp.x, pp.z, pp.u) : NaN;
+const AT_QT = BIGMAP && !!WORLD.lvx && /[?&]at=qt\b/.test(location.search);   /* vừa từ map Quảng trường bước ra: đứng trên vỉa hè trước quảng trường */
+if (AT_QT) try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])at=qt(&|$)/, (m, a, b) => b ? a : '')); } catch(e){}
+{ const pp = AT_QT ? WORLD.lvx.front : (S.pos && S.pos[MAP]) || (MAP === 'lv' ? S.player : null), du = pp && typeof pp.u === 'number' ? deckAt(pp.x, pp.z, pp.u) : NaN;
   S.player = pp && du === du && Math.abs(du - pp.u) < 0.6 ? { x:pp.x, z:pp.z, u:du } : pp && hAt(pp.x, pp.z) > -50 ? { x:pp.x, z:pp.z } : { x:SPAWN.x, z:SPAWN.z }; }
 S.cartPush = false;
 if (byId.xeday && S.cart && typeof S.cart.x === 'number' && hAt(S.cart.x, S.cart.z) > -50){ const d = byId.xeday; d.x = S.cart.x; d.z = S.cart.z; d.y = Math.max(0, hAt(d.x, d.z)); }
@@ -1221,10 +1223,10 @@ function upgradePlayerSkinned(sc, img){
 }
 /* Vế bậc thang dựng thêm (WORLD.steps): các vế bậc nâu ở bậc thềm trong mô hình gốc chỉ có vài bậc rồi đụng tường, nên dựng vế đủ cao phủ lên.
    Mỗi vế: [x, z, góc, dài, sâu bậc, số bậc, cao độ nền dưới, cao độ tầng trên]; (x, z) là giữa mép sau, bậc mọc ra phía trước. Dùng lại vật liệu gỗ nâu của mô hình. */
-function buildSteps(model){
+function buildSteps(model, W){
   let mat = null; model.traverse(o => { if (!mat && o.isMesh && /^FUEGO/.test(o.material.name || '')) mat = o.material; }); if (!mat) mat = lamb('#9a4a34');
   const pos = [], nor = [], uv = [], q = new THREE.Vector3(), nn = new THREE.Vector3(), m4 = new THREE.Matrix4(), K = 0.45;
-  WORLD.steps.forEach(([x, z, ang, len, dp, n, y0, y1]) => {
+  W.steps.forEach(([x, z, ang, len, dp, n, y0, y1]) => {
     const r = (y1 - y0) / (n + 1), vx = Math.sin(ang), vz = Math.cos(ang);
     for (let i = 0; i < n; i++){
       const yt = y1 - (i + 1) * r, yb = y0 - 0.4, g = new THREE.BoxGeometry(len, yt - yb, dp).toNonIndexed(), d = (i + 0.5) * dp;
@@ -1240,8 +1242,8 @@ function buildSteps(model){
 }
 /* Bụi cây ở quảng trường (WORLD.bushes: [x, z, cao độ chân, rộng x, rộng z, cao]): mô hình gốc dùng các khối đa giác thô.
    Gỡ tam giác của các khối đó khỏi lưới FOLIAGE rồi dựng bụi cẩm tú cầu vào đúng chỗ: vòm lá bo tròn, chùm hoa pastel. Hai InstancedMesh cho cả quảng trường. */
-function buildBushes(model){
-  const BU = WORLD.bushes, BT = WORLD.bigtrees || [], CR = WORLD.crowns || [], cell = 4, grid = new Map(), key = (i, j) => i * 4096 + j, cellT = 24, gridT = new Map();
+function buildBushes(model, W){
+  const BU = W.bushes, BT = W.bigtrees || [], CR = W.crowns || [], cell = 4, grid = new Map(), key = (i, j) => i * 4096 + j, cellT = 24, gridT = new Map();
   BT.forEach((b, n) => { for (let i = Math.floor((b[0] - b[3] / 2) / cellT); i <= Math.floor((b[0] + b[3] / 2) / cellT); i++) for (let j = Math.floor((b[1] - b[4] / 2) / cellT); j <= Math.floor((b[1] + b[4] / 2) / cellT); j++){ const k = key(i, j); (gridT.get(k) || gridT.set(k, []).get(k)).push(n); } });
   BU.forEach((b, n) => { for (let i = Math.floor((b[0] - b[3] / 2 - 0.2) / cell); i <= Math.floor((b[0] + b[3] / 2 + 0.2) / cell); i++) for (let j = Math.floor((b[1] - b[4] / 2 - 0.2) / cell); j <= Math.floor((b[1] + b[4] / 2 + 0.2) / cell); j++){ const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(n); } });
   const inBush = (x, y, z) => { const l = grid.get(key(Math.floor(x / cell), Math.floor(z / cell))); if (!l) return false;
@@ -1265,9 +1267,10 @@ function buildBushes(model){
   const dome = new THREE.SphereGeometry(1, 14, 7, 0, TAU, 0, Math.PI * 0.56), dp = dome.attributes.position, dc = [];
   for (let i = 0; i < dp.count; i++){ const t = Math.max(0, Math.min(1, dp.getY(i) * 0.9 + 0.2)), s = 0.62 + 0.42 * t; dc.push(s * 0.95, s, s * 0.9); }
   dome.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3));
-  const head = new THREE.IcosahedronGeometry(1, 1), R = rng(53), d = new THREE.Object3D(), col = new THREE.Color();
+  /* W.headK (map hồ, quảng trường chỉ để nhìn từ ngoài): bớt số chùm hoa mỗi bụi và dùng khối cầu thô hơn cho nhẹ máy */
+  const HK = W.headK || 1, head = new THREE.IcosahedronGeometry(1, W.headK ? 0 : 1), R = rng(53), d = new THREE.Object3D(), col = new THREE.Color();
   const leaf = ['#3f8a4a', '#479552', '#3a7f4c', '#52a05a'], pal = [['#8fa8ee', '#a9bdf5', '#7f96e4'], ['#b79be6', '#c9b3f0', '#a487dc'], ['#f2a3c6', '#f7bfd8', '#ea8fb8'], ['#fbfbf6', '#eef3e6', '#f6e9f0'], ['#7fbfe8', '#a3d3f1', '#8fa8ee'], ['#f0b7d3', '#c9b3f0', '#fbfbf6']];
-  const NH = b => (Math.max(b[3], b[4]) > 2.2 ? 18 : 12), NL = b => (Math.max(b[3], b[4]) > 2.2 ? 9 : 6), total = BU.reduce((a, b) => a + NH(b) + NL(b), 0);
+  const NH = b => Math.max(1, Math.round((Math.max(b[3], b[4]) > 2.2 ? 18 : 12) * HK)), NL = b => Math.max(1, Math.round((Math.max(b[3], b[4]) > 2.2 ? 9 : 6) * HK)), total = BU.reduce((a, b) => a + NH(b) + NL(b), 0);
   const domes = new THREE.InstancedMesh(dome, new THREE.MeshLambertMaterial({ color:0xffffff, vertexColors:true }), BU.length), heads = new THREE.InstancedMesh(head, new THREE.MeshLambertMaterial({ color:0xffffff }), total); let hi = 0;
   BU.forEach((b, n) => {
     const rx = b[3] / 2 * 1.04, rz = b[4] / 2 * 1.04, hh = b[5] * 0.92, ry = R() * TAU;
@@ -1324,15 +1327,38 @@ function buildPines(model){
       d.position.set(x, y - 0.15, z); d.rotation.set(0, R() * TAU, 0); d.scale.set(w, hh, w); d.updateMatrix(); im.setMatrixAt(q, d.matrix); const kk = 0.84 + R() * 0.3; im.setColorAt(q, col.setRGB(kk, kk, kk * 0.96));
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y + hh); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 6);
-    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.castShadow = true; im.receiveShadow = false; model.add(im);
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.castShadow = true; im.receiveShadow = false;
+    im.frustumCulled = true;   /* three r128 mặc định tắt việc bỏ vẽ theo khung hình cho InstancedMesh; ở đây vùng bao đã tính đúng nên bật lại */
+    model.add(im);
+  });
+}
+/* Map hồ: đặt nguyên mô hình Quảng trường Lâm Viên của map 1 (model.glb) vào đúng vị trí thật (WORLD.lvx: dời tx, tz; nâng y; xoay rot).
+   Các bước sửa mô hình giống map 1 (vế bậc thang, bụi cẩm tú cầu, thông) chạy trong toạ độ gốc rồi mới xoay, dời cả cụm.
+   Mặt đường của mô hình (z > zf) và vạt cỏ phía tây (x > xmax) bị cắt bỏ vì map hồ đã có đường thật ở đó. */
+let PLZ = null;
+function loadPlaza(fixMesh, onp){
+  const X = WORLD.lvx;
+  return loadBin('model.glb', onp, 4.7e6).then(parseGlb).then(g => {
+    const pm = g.scene; pm.traverse(fixMesh); pm.updateMatrixWorld(true);
+    if (X.steps) buildSteps(pm, X);
+    if (X.bushes) buildBushes(pm, Object.assign({ headK:0.5 }, X));
+    const c = Math.cos(X.rot), s = Math.sin(X.rot), zd = new THREE.Vector3(s, 0, c), xd = new THREE.Vector3(c, 0, -s), T = new THREE.Vector3(X.tx, 0, X.tz);
+    const planes = [new THREE.Plane(zd.clone().negate(), T.dot(zd) + X.zf), new THREE.Plane(xd.clone().negate(), T.dot(xd) + X.xmax)];
+    renderer.localClippingEnabled = true;
+    pm.traverse(o => { if (!o.isMesh) return;
+      /* bụi, thông, tán cây dựng thêm: map 1 luôn vẽ; ở map hồ cho máy bỏ vẽ khi cả quảng trường khuất khung hình (vùng bao chung quanh tâm quảng trường) */
+      if (o.isInstancedMesh){ o.geometry = o.geometry.clone(); o.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(160, 12, -105), 235); o.frustumCulled = true; return; }
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.clippingPlanes = planes; m.clipShadows = true; }); });
+    const grp = new THREE.Group(); grp.name = 'plaza'; grp.add(pm); grp.position.set(X.tx, X.y, X.tz); grp.rotation.y = X.rot; grp.userData.c = { x:150 * c - 100 * s + X.tx, z:-150 * s - 100 * c + X.tz };
+    pm.traverse(o => { if (o.isMesh){ o.userData.cs = o.castShadow; o.castShadow = false; } }); grp.userData.sh = false;
+    model.add(grp); PLZ = grp;
   });
 }
 function loadModel(){
   const el = $('loading'), pct = $('loadPct');
   const MODEL = { cho:['market.glb', 5.8e6], ho:['ho.glb', 8.0e6] }[MAP] || ['model.glb', 4.7e6];
-  loadBin(MODEL[0], f => { pct.textContent = Math.min(99, Math.round(f * 100)) + '%'; }, MODEL[1]).then(parseGlb).then(g => {
-    model = g.scene;
-    model.traverse(o => {
+  const PLAZA_IN = BIGMAP && !!WORLD.lvx, K1 = PLAZA_IN ? 0.64 : 1;   /* map hồ: 64% đầu là mô hình hồ, phần còn lại là mô hình Quảng trường đặt vào */
+  const fixMesh = o => {
       if (!o.isMesh) return; const m = o.material, nm = m.name || '';
       if (BIGMAP && nm === 'Water'){ o.material = new THREE.MeshStandardMaterial({ color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }); o.castShadow = false; o.receiveShadow = true; return; }   /* mặt hồ: bóng như mặt hồ ở map Quảng trường */
       if (/^background_/.test(nm)){ o.visible = false; return; }      /* ba tấm ảnh cây nền đen dựng đứng ở góc đông bắc của mô hình gốc: bỏ */
@@ -1340,10 +1366,15 @@ function loadModel(){
       if (m.map) m.map.anisotropy = ANISO;
       if (m.transparent){ m.depthWrite = false; o.renderOrder = 1; }
       o.castShadow = !m.transparent && !/Water|Grass|BASE|Concrete/.test(nm); o.receiveShadow = true;
-    });
-    if (WORLD.steps) buildSteps(model);
-    if (WORLD.bushes) buildBushes(model);
+  };
+  loadBin(MODEL[0], f => { pct.textContent = Math.min(99, Math.round(f * K1 * 100)) + '%'; }, MODEL[1]).then(parseGlb).then(g => {
+    model = g.scene;
+    model.traverse(fixMesh);
+    if (WORLD.steps) buildSteps(model, WORLD);
+    if (WORLD.bushes) buildBushes(model, WORLD);
     if (WORLD.pines) buildPines(model);
+    return PLAZA_IN ? loadPlaza(fixMesh, f => { pct.textContent = Math.min(99, Math.round((K1 + f * (1 - K1)) * 100)) + '%'; }).catch(e => { console.warn('plaza', e); toast('Không tải được mô hình Quảng trường Lâm Viên.'); }) : null;
+  }).then(() => {
     scene.add(model); buildFlags(); el.hidden = true; document.body.dataset.ready = '1';
     const bad = [];
     Promise.all([loadBin('character.glb').then(b => { CHAR_BUF = b; return parseGlb(b); }), loadImg('character4.jpg')]).then(([c, img]) => { CHAR_IMG = img; upgradePlayerSkinned(c.scene, img); }).catch(e => { console.warn('nv chính', e); bad.push('nhân vật chính'); })
@@ -3081,7 +3112,22 @@ function portalGo(dest){
   let f = $('portalFade');
   if (!f){ f = document.createElement('div'); f.id = 'portalFade'; f.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;background:radial-gradient(circle,#6a3cc4,#1a0b3a);color:#fff;font:800 1.6rem "Baloo 2",sans-serif;opacity:0;transition:opacity .6s'; f.textContent = 'Đang dịch chuyển tới ' + dest.name.split(' · ')[0] + '…'; document.body.appendChild(f); }
   requestAnimationFrame(() => { f.style.opacity = '1'; });
-  setTimeout(() => { location.href = dest.url + (/[?&]b64=1/.test(location.search) ? (dest.url.includes('?') ? '&' : '?') + 'b64=1' : ''); }, 650);
+  const url = dest.url + (MAP === 'lv' && dest.id === 'ho' ? '&at=qt' : '');
+  setTimeout(() => { location.href = url + (/[?&]b64=1/.test(location.search) ? (url.includes('?') ? '&' : '?') + 'b64=1' : ''); }, 650);
+}
+/* Map hồ: bước từ vỉa hè vào sân Quảng trường (qua vạch zin trong toạ độ mô hình) thì chuyển sang map Quảng trường.
+   Vị trí lưu của map hồ là chỗ đứng ngoài vỉa hè ngang nơi vừa bước vào; bên map Quảng trường xuất hiện ở mép sân tương ứng. */
+let plazaGoing = false;
+function updatePlazaGate(){
+  const X = WORLD.lvx; if (!X || plazaGoing || portalFx.going || portalFx.ask || modalType || S.cartPush) return;
+  const dx = P.x - X.tx, dz = P.z - X.tz, c = Math.cos(X.rot), s = Math.sin(X.rot), lx = dx * c - dz * s, lz = dx * s + dz * c;
+  if (!(lz < X.zin && lz > X.zf - 14 && lx > X.xa && lx < X.xmax)) return;
+  plazaGoing = true; P.goto = null;
+  const ex = clamp(lx, X.xa + 4, X.xmax - 4), ez = X.zf + 3.2; P.x = ex * c + ez * s + X.tx; P.z = -ex * s + ez * c + X.tz;
+  S.pos = S.pos || {}; S.pos.lv = { x:clamp(lx, 22, 288), z:-25.5 }; save();
+  const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;background:radial-gradient(circle,#3f7ea6,#10243f);color:#fff;font:800 1.6rem "Baloo 2",sans-serif;opacity:0;transition:opacity .6s';
+  f.textContent = 'Đang vào Quảng trường Lâm Viên…'; document.body.appendChild(f); requestAnimationFrame(() => { f.style.opacity = '1'; });
+  setTimeout(() => { location.href = 'index.html' + (/[?&]b64=1/.test(location.search) ? '?b64=1' : ''); }, 650);
 }
 /* bảng chọn nơi đến: người chơi được đưa ra đứng trước cổng, đóng bảng thì phải bước ra xa rồi mới kích hoạt lại */
 function portalAsk(){
@@ -3579,7 +3625,7 @@ function update(dt){
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow();
+  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate();
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
@@ -3819,14 +3865,18 @@ function decorPlace(key, list, opt){
     list.forEach((a, i) => { d.position.set(a[0], a[1], a[2]); d.rotation.set(0, a[3], 0); d.scale.setScalar(a[4] / (byLen ? p.len : p.h)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, list[0][1], cz), r + 14); /* để máy bỏ vẽ cả cụm khi ra ngoài khung hình */
     im.instanceMatrix.needsUpdate = true; im.castShadow = !!(opt && opt.shadow); im.receiveShadow = false; im.userData.decorShadow = im.castShadow;
-    if (BIGMAP) im.userData.far = { x:cx, z:cz, r:r + (key.indexOf('dot_') === 0 ? 140 : key === 'lamp' ? 230 : 340) };
+    if (BIGMAP){ im.userData.far = { x:cx, z:cz, r:r + (key.indexOf('dot_') === 0 ? 140 : key === 'lamp' ? 230 : 340) };
+      let y0 = 1e9, y1 = -1e9; list.forEach(a => { y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1] + a[4]); }); g.boundingSphere.center.y = (y0 + y1) / 2; g.boundingSphere.radius = Math.hypot(r + 14, (y1 - y0) / 2 + 2); im.frustumCulled = true; }
     scene.add(im); DECOR.meshes.push(im);
   });
 }
 /* bản đồ lớn: ẩn cụm vật trang trí ở xa người chơi (chấm hoa 140, cột đèn 230, cây 340 đơn vị tính từ mép cụm); gọi thưa, nửa giây một lần */
 let decorCullT = 0;
 function decorCull(dt){ if (!BIGMAP) return; decorCullT -= dt; if (decorCullT > 0) return; decorCullT = 0.5;
-  for (const m of DECOR.meshes){ const f = m.userData.far; if (f) m.visible = Math.hypot(P.x - f.x, P.z - f.z) < f.r; } }
+  for (const m of DECOR.meshes){ const f = m.userData.far; if (f) m.visible = Math.hypot(P.x - f.x, P.z - f.z) < f.r; }
+  if (PLZ){ const dq = Math.hypot(P.x - PLZ.userData.c.x, P.z - PLZ.userData.c.z), sh = dq < 300; PLZ.visible = dq < 1250;
+    /* bóng đổ của quảng trường chỉ bật khi đứng gần: các lưới của mô hình trùm cả quảng trường nên ở xa vẫn lọt vào vùng dựng bóng quanh người chơi */
+    if (sh !== PLZ.userData.sh){ PLZ.userData.sh = sh; PLZ.traverse(o => { if (o.isMesh) o.castShadow = sh && !!o.userData.cs; }); } } }
 /* xe chạy trên đường: mỗi xe là một nhóm lưới riêng, chạy thẳng theo trục x rồi quay vòng lại */
 /* người lái xe máy: ngồi trên yên, tay cầm lái, đội mũ bảo hiểm */
 const RIDER_SHIRTS = ['#2f6f8f', '#b8432f', '#3f7d4f', '#d9a322', '#6a4f9a', '#e8e4da', '#384152'], RIDER_HELMETS = ['#c23a2f', '#f2f2f2', '#2b5fa8', '#e8c22f', '#1f1f22'];

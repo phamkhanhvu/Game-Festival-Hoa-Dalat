@@ -17,9 +17,9 @@ def tile_uv(tile,s,t,sub=None):
     return (c+s)/COLS,(r+t)/ROWS
 PLAIN=(3,0); STONE=(3,7)
 GCOL={'carr':'#5b5e64','walk':'#c6beae','ped':'#cdc3b0','deck':'#8a6a48','park_k':'#74777c','flower':'#b8507f','sand':'#e2d3a2','dirt':'#b39876','play':'#d9c08a','pitch':'#5f9f47',
-      'garden':'#6ea851','park':'#6aa24e','golf':'#79b356','forest':'#4a743b','grass':'#789e57','bank':'#689f4c','land':'#8a9a66','yard':'#b4ad9f'}
+      'garden':'#6ea851','park':'#6aa24e','golf':'#79b356','forest':'#4a743b','grass':'#789e57','bank':'#689f4c','land':'#8a9a66','yard':'#b4ad9f','lvbase':'#7fa35a'}
 GNOISE={'carr':0.05,'walk':0.05,'ped':0.05,'deck':0.06,'park_k':0.05}
-OFF=lambda lab: 0.0 if lab in ('carr','park_k') else 0.10                      # mọi mặt không phải mặt đường cao hơn mặt đường 10 cm (bó vỉa)
+OFF=lambda lab: 0.0 if lab in ('carr','park_k') else (-0.30 if lab=='lvbase' else 0.10)      # lvbase: nền dưới mô hình Quảng trường đặt vào, hạ thấp cho khuất dưới đế mô hình;                      # mọi mặt không phải mặt đường cao hơn mặt đường 10 cm (bó vỉa)
 CH=(4,4)
 def chunk_of(x,z):
     i=np.clip(((np.asarray(x)-B.X0)/(B.X1-B.X0)*CH[0]).astype(int),0,CH[0]-1); j=np.clip(((np.asarray(z)-B.Z0)/(B.Z1-B.Z0)*CH[1]).astype(int),0,CH[1]-1); return j*CH[0]+i

@@ -17,10 +17,20 @@ Cần: numpy, scipy, shapely 2, triangle, matplotlib, Pillow. Sau khi chép hai 
 
 ## Cái gì là thật, cái gì là ước lượng
 - Thật (theo OSM): hình hồ, hai đảo, mạng đường và tên đường, 113 nhà có đường bao, sân golf và hố cát, các ao, công viên, bãi đỗ, cầu tàu,
-  vị trí Thủy Tạ, Dã Quỳ, Nụ Atisô, Vườn hoa thành phố.
+  vị trí Thủy Tạ, Vườn hoa thành phố; Quảng trường Lâm Viên là mô hình của map 1 đặt theo vị trí Dã Quỳ, Nụ Atisô trong OSM.
 - Ước lượng: cao độ (lưới 50 m làm trơn, ven hồ ép về mặt nước), bề rộng đường theo cấp đường, vỉa hè, khoảng 800 nhà lấp dọc các phố
   không có đường bao trong OSM, mặt đứng nhà, dáng các công trình mốc, vị trí Thanh Thủy (đặt sát bờ gần toạ độ đã biết), cây, đèn, ghế.
 - Cầu đi bộ ra đảo được nới rộng 6 m (thật hẹp hơn) để lưới tìm đường 2 m đi lọt.
+
+## Quảng trường Lâm Viên: dùng lại mô hình của map 1 (`lvx.py`)
+Quảng trường trên map hồ không dựng lại mà đặt nguyên `model.glb` của map 1 vào đúng chỗ:
+- `lvx.setup` đọc `world.js` (map 1), xoay mô hình cho mép trước sân song song với đường Trần Quốc Toản thật, dời dọc đường cho tâm Hoa Dã Quỳ và Nụ Atisô
+  trùng hai nhà tròn trong OSM (lệch còn 3,7 m và 5,5 m), rồi lùi vừa đủ để mép sân không lấn vỉa hè (khe 0,3–2,2 m được lát thêm).
+- Trong `gen_ho.py`: nền dưới mô hình là vùng `lvbase` (hạ 30 cm cho khuất dưới đế mô hình); nền và dải mặt đường phía trước được ép về một cao độ;
+  các vật của map 1 (cây, đèn, hoa, cờ, chậu, cổng hoa) đổi sang toạ độ map hồ; `world_ho.js` có thêm `lvx` (phép đặt + dữ liệu bậc thang, bụi, thông của map 1).
+- Trong game: map hồ nạp thêm `model.glb`, cắt bỏ mặt đường của mô hình (đã có đường thật) và phần quá x = 300. Quảng trường chỉ để nhìn:
+  bước từ vỉa hè vào sân khoảng 3 m thì game chuyển sang map Quảng trường; từ đó dùng cổng về hồ thì đứng lại ngay trước quảng trường.
+  Sân khấu và gian thương hiệu vì thế chỉ có ở map Quảng trường.
 
 ## Các bước trong `gen_ho.py`
 1. `ho_base.build_height`: mặt cao độ liên tục; `ho_base.regions`: chia mặt bằng thành các vùng có nhãn (nước, lòng đường, vỉa hè, lối đi, nhà, công viên, sân golf…).

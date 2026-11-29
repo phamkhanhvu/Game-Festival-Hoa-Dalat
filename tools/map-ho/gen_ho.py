@@ -24,19 +24,26 @@ def atlas_jpeg():
     sign((2,3),['THANH','THỦY'],(123,79,163),(255,255,255),[64,64])
     sign((4,4),['VƯỜN HOA','THÀNH PHỐ','ĐÀ LẠT'],(250,246,236),(178,40,60),[40,36,46])
     b=io.BytesIO(); im.save(b,'JPEG',quality=88); return b.getvalue()
-# ---------- dữ liệu: quảng trường (đa giác "Go"), vị trí Thanh Thủy ----------
-PLAZA=None
-for b in list(B.D['buildings']):
-    if b['name']=='Go': PLAZA=B.poly(b['p']); B.D['buildings'].remove(b); B.D['areas'].append(dict(t='z',name='Quảng trường Lâm Viên',p=b['p']))
-LM={}
+# ---------- Quảng trường Lâm Viên: đặt nguyên mô hình của map 1 vào đúng chỗ (xem lvx.py) ----------
+import lvx
+WORLD_LV=next(p for p in (os.environ.get('LV_WORLD',''),os.path.join(HERE,'..','..','world.js'),'/home/claude/game-festival-hoa-dalat/world.js') if p and os.path.exists(p))
+osm_r={}
 for b in list(B.D['buildings']):
     g=B.poly(b['p']); c=g.centroid
-    if PLAZA is not None and PLAZA.buffer(5).contains(c) and g.area>250:
-        LM['daquy' if g.area>900 else 'atiso']=(c.x,c.y,(g.area/math.pi)**0.5); B.D['buildings'].remove(b)
+    if b['name']=='Go': B.D['buildings'].remove(b); continue
+    if 640<c.y<790 and -200<c.x<80 and g.area>250 and len(b['p'])>=13: osm_r['daquy' if g.area>900 else 'atiso']=(c.x,c.y)
+LV=lvx.setup(WORLD_LV,osm_r['daquy'],osm_r['atiso'])
+log('Quảng trường: xoay %.2f độ, dời (%.1f, %.1f); khe vỉa hè–mép sân %.1f..%.1f m; lệch tâm so với OSM: Dã Quỳ %.1f m, Atisô %.1f m'%(math.degrees(LV.rot),LV.tx,LV.tz,LV.gap[0],LV.gap[1],LV.err_dq,LV.err_at))
+for b in list(B.D['buildings']):
+    if LV.fp.buffer(4).contains(B.poly(b['p']).centroid): B.D['buildings'].remove(b)
+B.D['areas']=[a for a in B.D['areas'] if not (a['t'] in 'uz' and B.poly(a['p']).intersects(LV.fp.buffer(30)))]
 Hl,lake,dl,WL=B.build_height()
-if PLAZA is not None:                                  # quảng trường: làm phẳng theo mặt thấp, hoà dần ra ngoài 14 m
-    pm=B.rast(PLAZA); lev=float(np.percentile(Hl[pm],30)); dp=ndimage.distance_transform_edt(~pm); w=1-B.smooth(0,14,dp); Hl=w*lev+(1-w)*Hl
-R=B.regions(Hl); log('vùng',len(R))
+# nền quảng trường và dải mặt đường phía trước về chung một cao độ L0 (mô hình có sân dưới phẳng ngang mặt đường), hoà dần ra ngoài 30 m
+_fx,_fz=LV.fw(np.arange(15,300,5.0),np.full(57,lvx.ZF+5.0)); L0=float(np.median(B.bil(Hl,_fx,_fz)))
+_fm=B.rast(unary_union([LV.fp,LV.front_zone])); _dp=ndimage.distance_transform_edt(~_fm); _w=1-B.smooth(0,30,_dp); Hl=_w*L0+(1-_w)*Hl
+LV.L0=L0; LV.yoff=L0+0.10-0.84                          # sân dưới của mô hình (0,84) ngang mặt vỉa hè map hồ
+log('cao độ mặt đường trước quảng trường %.2f; nâng mô hình %.2f'%(L0,LV.yoff))
+R=B.regions(Hl,first=[('lvbase',LV.fp)],extra_ped=[LV.apron]); log('vùng',len(R))
 noise=np.clip(ndimage.gaussian_filter(rng.normal(size=(B.NZ,B.NX)),6)*9+ndimage.gaussian_filter(rng.normal(size=(B.NZ,B.NX)),1.2)*1.2,-1.6,1.6)
 G,kb,info=M.ground(Hl,R,noise); TV,TT,labt=info['TV'],info['TT'],info['lab']; log('mặt đất',info['nv'],'đỉnh',info['nt'],'tam giác; bó vỉa',info['kerb'],'kè',info['shore'])
 LABS=sorted(set(labt)); LID={l:i+1 for i,l in enumerate(LABS)}
@@ -54,7 +61,7 @@ def buf(x,z): return bufs[int(M.chunk_of(x,z))]
 SOL=[]                                                 # các đa giác đặc (chặn đi lại) dựng thêm ngoài nhà OSM
 # ---------- nhà ----------
 ob=U.osm_buildings(buf,Hl); log('nhà OSM',len(ob))
-occ=isl('water','carr','walk','ped','bld','deck','park_k','flower','sand','pitch','garden','park','golf','forest','grass','play','dirt')
+occ=isl('lvbase','water','carr','walk','ped','bld','deck','park_k','flower','sand','pitch','garden','park','golf','forest','grass','play','dirt')
 occ=ndimage.binary_dilation(occ,iterations=1)|ndimage.binary_dilation(isl('bld'),iterations=4)
 free=unary_union([g for l,g in R if l=='land']).buffer(-0.5)
 droad=ndimage.distance_transform_edt(~isl('carr')); dring=np.minimum(droad+np.where(dl<70,0,400),dl)          # gần đường ven hồ hoặc gần bờ
@@ -140,21 +147,8 @@ for sg in (-1,1): bb_.box((qa+qb)/2+bn*sg*2.7,bd,BL/2,0.05,2.35,2.45,lin('#f4efe
 chk('thuyta','Nhà hàng Thủy Tạ','Ngôi nhà trắng vươn ra mặt hồ, có từ thời Pháp với tên La Grenouillère; chỗ ngắm hồ quen thuộc của Đà Lạt.',*tfront)
 s1=nearest_shore(-638,354); o1=shore_dir(*(s1+shore_dir(*s1)*3)); c1=s1+o1*2.0; a1=np.array([-o1[1],o1[0]])
 SOL.append(U.thanh_thuy(buf(*c1),c1[0],c1[1],a1,hy(*(s1+o1*6))+0.05)); chk('thanhthuy','Nhà hàng Thanh Thủy','Quán bên bờ tây hồ, nổi bật với tông tím, hiên gỗ nhìn thẳng ra mặt nước.',*(s1+o1*14))
-if PLAZA is not None:
-    mr=PLAZA.minimum_rotated_rectangle; pc=np.array(PLAZA.centroid.coords[0]); q=np.array(mr.exterior.coords); e0=q[1]-q[0]; e1=q[2]-q[1]; u=e0 if np.hypot(*e0)>np.hypot(*e1) else e1; u/=np.hypot(*u)
-    py=hy(*pc)
-    if 'daquy' in LM: x_,z_,r_=LM['daquy']; SOL.append(U.da_quy(buf(x_,z_),x_,z_,py,R=min(r_/0.8,24.0)))
-    if 'atiso' in LM: x_,z_,r_=LM['atiso']; SOL.append(U.atiso(buf(x_,z_),x_,z_,py,R=min(r_,11.0)))
-    for key,fk in (('daquy','dot_yellow'),('atiso','dot_violet')):
-        if key in LM:
-            x_,z_,r_=LM[key]; rr=min(r_/0.8,24.0)*0.86+1.4 if key=='daquy' else min(r_,11.0)+1.4
-            for a_ in np.arange(0,6.283,0.62/rr):
-                for dr_ in (0,0.7): flowers[fk if dr_==0 else 'dot_white'].append([round(x_+(rr+dr_)*math.cos(a_),2),round(py,2),round(z_+(rr+dr_)*math.sin(a_),2),round(rng.uniform(0,6.28),2),round(rng.uniform(0.5,0.66),2)])
-    pe=PLAZA.buffer(-2.5).exterior
-    for s_ in np.arange(0,pe.length,24.0):
-        q=np.array(pe.interpolate(s_).coords[0])
-        if lab_at(*q)=='ped': add_lamp(q)
-    chk('quangtruong','Quảng trường Lâm Viên','Quảng trường trung tâm nhìn ra hồ, có hai công trình Hoa Dã Quỳ và Nụ Atiso.',*(pc-u*45))
+_qx,_qz=LV.fw(117.0,lvx.ZF+2.4)
+chk('quangtruong','Quảng trường Lâm Viên','Quảng trường trung tâm nhìn ra hồ, có Hoa Dã Quỳ và Nụ Atisô. Bước vào sân là sang map Quảng trường.',float(_qx),float(_qz))
 vh=[p for p in B.D['pois'] if 'Vườn hoa thành phố' in p['name']]
 if vh:
     gx_,gz_=vh[0]['x'],vh[0]['z']; best=None
@@ -238,6 +232,12 @@ for g in SOL+[o['g'] for o in ob]:
     if g.geom_type=='Polygon' and not g.is_empty: B.rast(g,1,sm)
 tall|=np.array(sm)>0
 blk=isl('water')|(LR==0)|tall
+# quảng trường: không đi vào được trong map hồ, trừ dải sân sát mép trước (bước qua vạch ZIN là game chuyển sang map Quảng trường)
+_gx,_gz=np.meshgrid(B.X0+np.arange(B.NX,dtype=float),B.Z0+np.arange(B.NZ,dtype=float)); inb=isl('lvbase')
+_hv,_lx,_lz=lvx.sample(LV,LV.h,LV.walk,_gx[inb],_gz[inb]); _tv,_,_=lvx.sample(LV,LV.top,LV.tok,_gx[inb],_gz[inb])
+strip=np.zeros_like(inb); strip[inb]=(_lz>lvx.ZSTRIP)&(_lz<lvx.ZF-0.3)&np.isfinite(_hv)&(np.abs(_hv-0.84)<0.12)
+blk|=inb&~strip; _tl=np.zeros_like(inb); _tl[inb]=np.nan_to_num(_tv,nan=0.0)>0.84+3.0; tall|=_tl; del _gx,_gz
+log('quảng trường: %d ô nền, dải sân đi được %d ô, ô có vật cao %d'%(inb.sum(),strip.sum(),_tl.sum()))
 for x,z,y,s_ in pines: blk[int(round(z-B.Z0)),int(round(x-B.X0))]=True          # gốc thông: chặn một ô
 blk[:2]=blk[-2:]=True; blk[:,:2]=blk[:,-2:]=True
 hw_=HB+np.where(isl('carr','park_k'),0.0,0.10); hw_=np.where(isl('deck'),np.maximum(hw_,1.35),hw_)
@@ -294,24 +294,37 @@ W={}
 CKL=('walk','ped','deck','bank','park','garden','grass','golf','land'); TAKEN.append(sp)
 for id_,name,desc,x,z in CHKREQ: q=open_spot(x,z,CKL,half=3,rmax=160); CHK.append(dict(x=round(float(q[0]),1),z=round(float(q[1]),1),y=0.0,id=id_,name=name,desc=desc))
 W['spawn']=P3(sp); pq=open_spot(sp[0]+13,sp[1],half=3); W['portal']=P3(pq)
-if PLAZA is not None:
-    cx_=-68.0; stg=(cx_,686.0)
-    W['stage']=dict(x=stg[0],z=stg[1],y=gy(*stg),w=12,d=5,rot=0.0)
-    W['audience']=[P3((stg[0]+dx,stg[1]+6.5+dz)) for dx,dz in ((-6,0),(-3.5,1),(-1,0.3),(1.5,1.2),(4,0.2),(6.5,1),(-4.5,3),(-1.5,3.4),(2,3.2),(5,3.6))]
-    W['booths']=[P3((cx_+(k%6-2.5)*8.6,706.0 if k<6 else 722.0),face=(1 if k<6 else -1)) for k in range(12)]
-    TAKEN+= [(b_['x'],b_['z']) for b_ in W['booths']]+[(stg[0]+dx,stg[1]+dz) for dx in (-6,0,6) for dz in (0,7)]
-    for b_ in W['booths']+[W['stage']]:
-        i=int(round(b_['x']-B.X0)); j=int(round(b_['z']-B.Z0))
-        if not (reach[j-3:j+4,i-4:i+5].all() and lab_at(b_['x'],b_['z'])=='ped'): print('!! gian/sân khấu không nằm gọn trên quảng trường',b_)
-else: W['audience']=[]; W['booths']=[]
+W['audience']=[]; W['booths']=[]                       # sân khấu và gian thương hiệu nằm ở map Quảng trường
 vg=[c_ for c_ in CHK if c_['id']=='h_vuonhoa']
 wide=('ped','walk','bank','park','grass','land')
-stall=[('h_bap',(sp[0]-16,sp[1]),wide),('h_vit',(qb[0]-34,qb[1]+7),wide),('h_sua',(-20.0,678.0),('ped',)),('h_cafe',s1+o1*20,wide),('h_xedap',(-776,566),wide),('h_hong',(vg[0]['x']+10,vg[0]['z']+8) if vg else (sp[0]+40,sp[1]),wide)]
+stall=[('h_bap',(sp[0]-16,sp[1]),wide),('h_vit',(qb[0]-34,qb[1]+7),wide),('h_sua',(215.0,640.0),wide),('h_cafe',s1+o1*20,wide),('h_xedap',(-776,566),wide),('h_hong',(vg[0]['x']+10,vg[0]['z']+8) if vg else (sp[0]+40,sp[1]),wide)]
 W['stalls']={k:P3(open_spot(q[0],q[1],labs,half=4)) for k,q,labs in stall}
-W['balloon']=P3(open_spot(sp[0]+5,sp[1]+4)); W['man']=P3(open_spot(sp[0]-6,sp[1]+3)); W['gate']=P3(open_spot(-68,676,('ped',)))
-W.update(kiosks=[],checkins=CHK,routes=routes,doors=[],lanes=[],roadY=0,explore=dict(x=-9999.0,z=-9999.0,y=0.0),stamps=[W['spawn']]*8,lamps=lamps,pots=[],trees=trees,utrees=[],flowers={k:flowers.get(k,[]) for k in FK},flags=[],map_name='ho')
+W['balloon']=P3(open_spot(sp[0]+5,sp[1]+4)); W['man']=P3(open_spot(sp[0]-6,sp[1]+3)); # vật trang trí của map 1 nằm trên quảng trường: đổi sang toạ độ map hồ
+WL_=LV.W; from shapely.geometry import Point as _Pt
+def lv_in(x,z,pad=0.0): return LV.fp_lv.buffer(pad).contains(_Pt(x,z))
+def lv2(x,z): X,Z=LV.fw(x,z); return round(float(X),2),round(float(Z),2)
+def lvp(d_,**k):
+    X,Z=lv2(d_['x'],d_['z']); o=dict(x=X,z=Z,y=round(d_['y']+LV.yoff,2)); o.update(k); return o
+W['gate']=lvp(WL_['gate'])
+W.update(kiosks=[],checkins=CHK,routes=routes,doors=[],lanes=[],roadY=0,explore=dict(x=-9999.0,z=-9999.0,y=0.0),stamps=[W['spawn']]*8,lamps=lamps,trees=trees,flowers={k:flowers.get(k,[]) for k in FK},map_name='ho')
 for c_ in CHK: c_['y']=gy(c_['x'],c_['z'])
 for l_ in lamps: l_['y']=gy(l_['x'],l_['z'])
+lamps+= [lvp(l_) for l_ in WL_['lamps'] if lv_in(l_['x'],l_['z'])]
+trees+= [lvp(t_,a=round((t_['a']+LV.rot)%6.2832,2),k=t_['k'],s=t_['s']) for t_ in WL_['trees'] if lv_in(t_['x'],t_['z'])]
+W['utrees']=[lvp(t_,a=round((t_['a']+LV.rot)%6.2832,2)) for t_ in WL_['utrees'] if lv_in(t_['x'],t_['z'])]
+W['pots']=[lvp(t_) for t_ in WL_['pots'] if lv_in(t_['x'],t_['z'])]
+for k_,v_ in WL_['flowers'].items():
+    for x_,y_,z_,r_,s_ in v_:
+        if lv_in(x_,z_): X,Z=lv2(x_,z_); W['flowers'].setdefault(k_,[]); W['flowers'][k_].append([X,round(y_+LV.yoff,2),Z,round((r_+LV.rot)%6.2832,2),s_])
+W['flags']=[]
+for f_ in WL_['flags']:
+    X,Z=lv2((f_['x0']+f_['x1'])/2,(f_['z0']+f_['z1'])/2); W['flags'].append(dict(x0=X,x1=X,z0=Z,z1=Z,y0=round(f_['y0']+LV.yoff,2),y1=round(f_['y1']+LV.yoff,2)))
+_fr=open_spot(*lv2(117.0,lvx.ZF+4.5),labs=('walk','ped','lvbase'),half=1,rmax=30,gap=3.0)
+keep=lambda L_: [e_ for e_ in L_ if e_[0]-e_[3]/2<lvx.XMAX-0.5 and e_[1]+e_[4]/2<lvx.ZF]
+W['lvx']=dict(tx=round(LV.tx,3),tz=round(LV.tz,3),rot=round(LV.rot,5),y=round(LV.yoff,3),zf=lvx.ZF,zin=lvx.ZIN,xmax=lvx.XMAX,xa=round(LV.fp_lv.bounds[0],1),
+              front=dict(x=round(float(_fr[0]),1),z=round(float(_fr[1]),1)),entry=dict(x=WL_['spawn']['x'],z=WL_['spawn']['z']),
+              steps=WL_['steps'],bushes=keep(WL_['bushes']),bigtrees=keep(WL_['bigtrees']),crowns=keep(WL_['crowns']))
+log('vật của map 1 đưa sang: đèn %d, cây %d, cây tán %d, chậu %d, cờ %d, bụi %d, thông lớn %d, tán %d'%(len([1 for l_ in WL_['lamps'] if lv_in(l_['x'],l_['z'])]),len([1 for t_ in WL_['trees'] if lv_in(t_['x'],t_['z'])]),len(W['utrees']),len(W['pots']),len(W['flags']),len(W['lvx']['bushes']),len(W['lvx']['bigtrees']),len(W['lvx']['crowns'])))
 # ---------- dải đất nối ra xa ngoài mép bản đồ (cho đường chân trời), có thông ----------
 AP=1500.0; ab=M.Buf(); acol=lin('#6f9a58'); bx=[]
 for t_ in np.arange(B.X0,B.X1,20.0): bx.append((t_,B.Z0,0,-1))
@@ -352,6 +365,11 @@ mini=np.zeros((B.NZ,B.NX,3),np.uint8)+np.array([134,176,104],np.uint8)
 for l,cc in MC.items():
     if l in LID: mini[LR==LID[l]]=cc
 mini[np.array(sm)>0]=(196,150,120)
+if 'lvbase' in LID:
+    mini[LR==LID['lvbase']]=(226,216,196); _mi=Image.fromarray(mini); _d=ImageDraw.Draw(_mi)
+    for (cx_,cz_),r_,col_ in ((lvx.DQ,21,(236,190,40)),(lvx.AT,11,(70,150,170))):
+        X,Z=LV.fw(*[np.float64(v) for v in (cx_,cz_)]); _d.ellipse([X-B.X0-r_,Z-B.Z0-r_,X-B.X0+r_,Z-B.Z0+r_],fill=col_)
+    mini=np.array(_mi)
 mi=Image.fromarray(mini).resize((B.NX//2,B.NZ//2),Image.BOX).quantize(32,method=Image.MEDIANCUT,dither=Image.NONE); bb=io.BytesIO(); mi.save(bb,'PNG',optimize=True); W['map']='data:image/png;base64,'+base64.b64encode(bb.getvalue()).decode()
 open(os.path.join(OUT,'world_ho.js'),'w',encoding='utf-8').write('window.WORLD='+json.dumps(W,ensure_ascii=False,separators=(',',':'))+';')
 mi.convert('RGB').save('/tmp/ho_mini.png')
