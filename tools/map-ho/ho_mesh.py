@@ -64,6 +64,11 @@ class Buf:
             q=T['vertices'][t]; cx,cz=q.mean(0)
             if g.contains(Point(cx,cz)): s.tri([(a[0],y,a[1]) for a in q],[tile_uv(tile,.5,.5)]*3,col,np.array([0,1.0 if up else -1.0,0]))
     def arrays(s): return np.array(s.P).reshape(-1,3),np.array(s.N).reshape(-1,3),np.array(s.UV).reshape(-1,2),np.array(s.C).reshape(-1,3)
+class SplitBuf(Buf):
+    """nhận hình như Buf nhưng tách tam giác trắng (mọi kênh màu > 0,8) sang bộ đệm thứ hai (vật liệu atlas_lit)"""
+    def __init__(s,main,lit): s.main=main; s.lit=lit
+    def tri(s,p,uv,col,nh=None):
+        c=np.asarray(col,float); (s.lit if c.min()>0.8 else s.main).tri(p,uv,col,nh)
 def ground(Hl,R,noise):
     """R: [(nhãn, Polygon)] -> (lưới đất theo nhãn, Buf bó vỉa/kè, thông tin)"""
     polys=[g for _,g in R]; labs=[l for l,_ in R]
@@ -176,7 +181,7 @@ def write_glb(path,meshes,jpeg):
               dict(type='VEC2',componentType=5123,count=nv,normalized=True,bufferView=b0+1,byteOffset=12),
               dict(type='VEC4',componentType=5121,count=nv,normalized=True,bufferView=b0+1,byteOffset=16)]
         at=dict(POSITION=a0+1,NORMAL=a0+2,COLOR_0=a0+4)
-        if m['mat']==0: at['TEXCOORD_0']=a0+3
+        if m['mat'] in (0,3): at['TEXCOORD_0']=a0+3
         ms.append(dict(name=m['name'],primitives=[dict(attributes=at,mode=4,material=m['mat'],indices=a0)]))
         nodes.append(dict(name=m['name'],translation=[float(v) for v in ctr],scale=[sc,sc,sc],mesh=len(ms)-1))
     oi=len(bin_); bin_+=pad4(jpeg); bvs.append(dict(buffer=0,byteOffset=oi,byteLength=len(jpeg)))
@@ -185,7 +190,9 @@ def write_glb(path,meshes,jpeg):
            buffers=[dict(byteLength=len(bin_))],
            materials=[dict(name='atlas',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=0.9,metallicFactor=0,baseColorTexture=dict(index=0))),
                       dict(name='BASE_ground',doubleSided=False,pbrMetallicRoughness=dict(roughnessFactor=0.95,metallicFactor=0)),
-                      dict(name='Water',doubleSided=False,alphaMode='BLEND',pbrMetallicRoughness=dict(baseColorFactor=[0.10,0.30,0.36,0.86],roughnessFactor=0.12,metallicFactor=0))],
+                      dict(name='Water',doubleSided=False,alphaMode='BLEND',pbrMetallicRoughness=dict(baseColorFactor=[0.10,0.30,0.36,0.86],roughnessFactor=0.12,metallicFactor=0)),
+                      # 'atlas_lit': như 'atlas' nhưng tự sáng nhẹ theo chính ô vân, cho công trình sơn trắng (Thủy Tạ) không bị xám ở mặt khuất nắng
+                      dict(name='atlas_lit',doubleSided=True,emissiveFactor=[0.3,0.3,0.3],emissiveTexture=dict(index=0),pbrMetallicRoughness=dict(roughnessFactor=0.9,metallicFactor=0,baseColorTexture=dict(index=0)))],
            meshes=ms,nodes=nodes,scenes=[dict(name='Scene',nodes=list(range(len(nodes))))],scene=0,extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'])
     js=pad4(json.dumps(j,separators=(',',':')).encode(),b' '); total=12+8+len(js)+8+len(bin_)
     with open(path,'wb') as f:

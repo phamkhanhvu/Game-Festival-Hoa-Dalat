@@ -32,6 +32,16 @@ Quảng trường trên map hồ không dựng lại mà đặt nguyên `model.g
   bước từ vỉa hè vào sân khoảng 3 m thì game chuyển sang map Quảng trường; từ đó dùng cổng về hồ thì đứng lại ngay trước quảng trường.
   Sân khấu và gian thương hiệu vì thế chỉ có ở map Quảng trường.
 
+## Nhà hàng Thủy Tạ (`ho_build.thuy_ta`)
+Dựng theo ảnh chụp thật (7 ảnh, tháng 11/2026), kích thước ước lượng từ ảnh; vị trí theo OSM trên đảo vườn tròn.
+- `TT` trong `ho_build.py`: sàn trên cọc cao 3 m (x −378,5…−349,5; z 541,5…558,5), phòng kính + hiên kính có mái (không vào được),
+  sân lan can quanh, mái bằng có khối giật ba cấp và vòm thấp, cột tháp chữ A có thang, đầu hồi lượn sóng gắn chữ THUỶ.TẠ (ô atlas (3,3)),
+  bậc thang 10 bậc từ phía bờ (lát hồng ở giữa), giỏ hoa treo, bồn cây cắt tỉa, sàn dưới sát mặt nước.
+- Lưới đi lại: sân và bậc thang đi được (`TTR['deck']`, `TTR['stair']`), phòng/hiên và hai bồn cây chặn. Dùng `rastc` (ô tính theo tâm ô nguyên)
+  thay cho `B.rast` vì `B.rast` lệch nửa ô. Bậc thang đặt ở x −363,5…−360,5 để có hàng nút tìm đường ở x = −362.
+- Vật liệu `atlas_lit` (số 3) trong `ho_mesh.py`: các mặt màu rất sáng được tách sang lưới `lit_<ô>` có phát sáng nhẹ để nhà trắng không bị xám.
+- Kèm theo: lan can trắng dọc kè bắc của đảo, ba dù xanh có bàn ghế, cầu phao vàng với thiên nga đạp nước ở phía tây sàn, điểm check-in trên sân phía tây.
+
 ## Các bước trong `gen_ho.py`
 1. `ho_base.build_height`: mặt cao độ liên tục; `ho_base.regions`: chia mặt bằng thành các vùng có nhãn (nước, lòng đường, vỉa hè, lối đi, nhà, công viên, sân golf…).
 2. `ho_mesh.ground`: tam giác hoá có ràng buộc theo ranh vùng; mọi vùng không phải lòng đường cao hơn mặt nhựa 10 cm (có mặt bó vỉa); mép nước có kè đá.

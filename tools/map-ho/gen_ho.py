@@ -20,7 +20,10 @@ def atlas_jpeg():
         H=sum(sizes)+14*(len(lines)-1); y=y0+128-H//2
         for t,s in zip(lines,sizes):
             f=ImageFont.truetype(FB,s); bb=d.textbbox((0,0),t,font=f); d.text((x0+128-(bb[2]-bb[0])//2-bb[0],y-bb[1]),t,font=f,fill=fg); y+=s+14
-    sign((3,3),['NHÀ HÀNG','THỦY TẠ'],(250,248,242),(30,78,140),[34,52])
+    x0,y0=3*256,3*256; d.rectangle([x0,y0,x0+255,y0+255],fill=(248,247,242))
+    f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',40); t='THUỶ.TẠ'; bb=d.textbbox((0,0),t,font=f)
+    tw=bb[2]-bb[0]; tmp=Image.new('RGB',(tw+8,60),(248,247,242)); ImageDraw.Draw(tmp).text((4-bb[0],6-bb[1]+6),t,font=f,fill=(176,134,62))
+    tmp=tmp.resize((236,44),Image.LANCZOS); im.paste(tmp,(x0+10,y0+106))
     sign((2,3),['THANH','THỦY'],(123,79,163),(255,255,255),[64,64])
     sign((4,4),['VƯỜN HOA','THÀNH PHỐ','ĐÀ LẠT'],(250,246,236),(178,40,60),[40,36,46])
     b=io.BytesIO(); im.save(b,'JPEG',quality=88); return b.getvalue()
@@ -56,8 +59,9 @@ _it=LinearTriInterpolator(Triangulation(TV[:,0],TV[:,1],TT),B.bil(Hl,TV[:,0],TV[
 _gx,_gz=np.meshgrid(B.X0+np.arange(B.NX,dtype=float),B.Z0+np.arange(B.NZ,dtype=float)); _hb=_it(_gx,_gz); HB=np.where(np.ma.getmaskarray(_hb),Hl,np.ma.filled(_hb,0.0)); del _gx,_gz,_hb
 log('cao độ theo lưới tam giác: lệch so với mặt trơn tối đa %.2f m'%float(np.abs(HB-Hl)[LR>0].max()))
 def hy(x,z,off=0.10): return float(B.bil(HB,[x],[z])[0])+off
-bufs=defaultdict(M.Buf)
+bufs=defaultdict(M.Buf); bufs_lit=defaultdict(M.Buf)      # bufs_lit: phần sơn trắng của công trình, vật liệu tự sáng nhẹ
 def buf(x,z): return bufs[int(M.chunk_of(x,z))]
+def buf2(x,z): k_=int(M.chunk_of(x,z)); return M.SplitBuf(bufs[k_],bufs_lit[k_])
 SOL=[]                                                 # các đa giác đặc (chặn đi lại) dựng thêm ngoài nhà OSM
 # ---------- nhà ----------
 ob=U.osm_buildings(buf,Hl); log('nhà OSM',len(ob))
@@ -131,20 +135,35 @@ tt=[p for p in B.D['pois'] if p['name']=='Nhà hàng Thủy Tạ']; tx,tz=(tt[0]
 DECKS=[]                                               # (đa giác, cao độ): sàn/cầu đi được dựng thêm trên mặt nước
 ISL=[Polygon(i) for i in B.D['islands']]; ti=min(ISL,key=lambda g:g.distance(Point(tx,tz)))
 from shapely.ops import nearest_points
-c=np.array([tx-1.0,tz-1.5]); ax=np.array([1.0,0.0]); out=np.array([0.0,1.0])
-SOL.append(U.thuy_ta(buf(*c),c[0],c[1],ax,1.45))
-ic=np.array(ti.centroid.coords[0]); s0=np.array([c[0],c[1]+8.5]); tfront=np.array([c[0],c[1]+13.0])
+TTC=U.TT; _sxm=(TTC['sx0']+TTC['sx1'])/2; _yg=hy(_sxm,TTC['sz1']+0.6,0.0 if lab_at(_sxm,TTC['sz1']+0.6)=='carr' else 0.10)
+TTR=U.thuy_ta(buf2(-361.0,552.0),_yg); SOL.append(TTR['solid'])
+log('Thủy Tạ: sân trước bậc thang cao %.2f, sàn %.2f'%(_yg,TTC['yd']))
 pa,pb=nearest_points(ti,B.LAKE.exterior); pa=np.array(pa.coords[0]); pb=np.array(pb.coords[0]); bd=(pb-pa)/max(np.hypot(*(pb-pa)),1e-9); bn=np.array([-bd[1],bd[0]])
 qa=pa-bd*3.0; qb=pb+bd*3.0; BL=float(np.hypot(*(qb-qa)))
 DECKS.append((Polygon([qa-bn*2.6,qb-bn*2.6,qb+bn*2.6,qa+bn*2.6]),1.42))
-bb_=buf(*pa); bb_.box((qa+qb)/2,bd,BL/2,2.8,1.12,1.42,lin('#8a6a48'))
+bb_=buf(*pa); bb_.box((qa+qb)/2,bd,BL/2,2.8,1.05,1.42,lin('#d2cec3'),topcol=lin('#8f9096'))
 for k in range(int(BL//3)+1):
     q=qa+bd*min(k*3.0,BL)
     for sg in (-1,1): bb_.box(q+bn*sg*2.7,bd,0.07,0.07,1.42,2.45,lin('#f4efe4'),top=False)
     if k%2==0:
-        for sg in (-1,1): bb_.prism(q+bn*sg*2.3,0.16,0.16,-1.2,1.12,5,lin('#6d5238'),cap=False)
+        for sg in (-1,1): bb_.prism(q+bn*sg*2.3,0.2,0.2,-1.2,1.05,6,lin('#bdb8ac'),cap=False)
 for sg in (-1,1): bb_.box((qa+qb)/2+bn*sg*2.7,bd,BL/2,0.05,2.35,2.45,lin('#f4efe4'))
-chk('thuyta','Nhà hàng Thủy Tạ','Ngôi nhà trắng vươn ra mặt hồ, có từ thời Pháp với tên La Grenouillère; chỗ ngắm hồ quen thuộc của Đà Lạt.',*tfront)
+chk('thuyta','Nhà hàng Thủy Tạ','Ngôi nhà trắng trên cọc vươn ra mặt hồ, có từ thời Pháp với tên La Grenouillère; lên bậc thang ra sân lan can ngắm hồ.',TTC['x0']+4.5,550.0)
+# đảo vườn trước Thủy Tạ: lan can trắng dọc kè phía bắc, dù xanh quán nước phía đông, bè thiên nga phía tây
+_W=lin('#f8f7f2'); _ie=np.array(ti.exterior.coords)
+for k_ in range(len(_ie)-1):
+    a_,b_=_ie[k_],_ie[k_+1]; m_=(a_+b_)/2
+    if m_[1]<577 and not (TTC['x0']-1.5<m_[0]<TTC['x1']+1.5) and np.hypot(*(b_-a_))>0.8:
+        n_=np.array(ti.centroid.coords[0])-m_; n_/=np.hypot(*n_); a2=a_+n_*0.45; b2=b_+n_*0.45
+        U.rail(buf2(*m_),(a2[0],hy(*a2),a2[1]),(b2[0],hy(*b2),b2[1]),_W,h=0.95,step=2.4,lamp_every=0)
+for ux,uz in ((-340.5,567.5),(-336.0,573.0),(-333.0,579.5)):
+    if ti.buffer(-1.5).contains(Point(ux,uz)) and lab_at(ux,uz)!='carr':
+        bq=buf(ux,uz); y_=hy(ux,uz); U.beam(bq,(ux,y_,uz),(ux,y_+2.35,uz),0.07,_W); bq.prism((ux,uz),1.75,0.06,y_+2.05,y_+2.75,8,lin('#2f8a5c'),cap=False)
+        U.table_set(bq,ux+0.05,uz+0.05,y_,_W,seed=ux,n=4); SOL.append(Point(ux,uz).buffer(1.1))
+_px0,_px1,_pz=TTC['x0']-14.5,TTC['x0']-1.6,551.0
+buf(_px0,_pz).box(((_px0+_px1)/2,_pz),(1,0),(_px1-_px0)/2,1.0,-0.2,0.3,lin('#d9c66a'),topcol=lin('#cbb95c'))
+for k_,x_ in enumerate(np.arange(_px0+1.4,_px1-0.5,2.9)):
+    for sg in (-1,1): U.swan(buf(x_,_pz+sg*2.0),x_,_pz+sg*2.0,sg*math.pi/2+0.0)
 s1=nearest_shore(-638,354); o1=shore_dir(*(s1+shore_dir(*s1)*3)); c1=s1+o1*2.0; a1=np.array([-o1[1],o1[0]])
 SOL.append(U.thanh_thuy(buf(*c1),c1[0],c1[1],a1,hy(*(s1+o1*6))+0.05)); chk('thanhthuy','Nhà hàng Thanh Thủy','Quán bên bờ tây hồ, nổi bật với tông tím, hiên gỗ nhìn thẳng ra mặt nước.',*(s1+o1*14))
 _qx,_qz=LV.fw(117.0,lvx.ZF+2.4)
@@ -195,7 +214,7 @@ for a in B.D['areas']:
         for k in range(7):
             q=tip+np.array([math.cos(k*0.9),math.sin(k*0.9)])*rng.uniform(5,11)
             if B.LAKE.contains(Point(*q).buffer(2.5)): U.swan(buf(*q),q[0],q[1],rng.uniform(0,6.28)); SOL.append(Point(*q).buffer(1.6)); ns+=1
-for cx_,cz_ in ((c-out*17),(c1-o1*24)):
+for cx_,cz_ in ((c1-o1*24),):
     for k in range(6):
         q=np.array([cx_,cz_])+np.array([math.cos(k*1.05),math.sin(k*1.05)])*rng.uniform(4,12)
         if B.LAKE.contains(Point(*q).buffer(2.5)): U.swan(buf(*q),q[0],q[1],rng.uniform(0,6.28)); ns+=1
@@ -242,6 +261,14 @@ for x,z,y,s_ in pines: blk[int(round(z-B.Z0)),int(round(x-B.X0))]=True          
 blk[:2]=blk[-2:]=True; blk[:,:2]=blk[:,-2:]=True
 hw_=HB+np.where(isl('carr','park_k'),0.0,0.10); hw_=np.where(isl('deck'),np.maximum(hw_,1.35),hw_)
 for g_,y_ in DECKS: m_=B.rast(g_)&isl('water'); hw_=np.where(m_,y_,hw_); blk[m_]=False
+def rastc(g_):
+    """mặt nạ ô lưới có TÂM (toạ độ nguyên) nằm trong đa giác: chính xác theo cách game hiểu lưới, dùng cho công trình dựng bám ô"""
+    x0_,z0_,x1_,z1_=g_.bounds; i0=max(0,int(math.floor(x0_-B.X0))); i1=min(B.NX-1,int(math.ceil(x1_-B.X0))); j0=max(0,int(math.floor(z0_-B.Z0))); j1=min(B.NZ-1,int(math.ceil(z1_-B.Z0)))
+    xx,zz=np.meshgrid(B.X0+np.arange(i0,i1+1,dtype=float),B.Z0+np.arange(j0,j1+1,dtype=float)); m=np.zeros((B.NZ,B.NX),bool); m[j0:j1+1,i0:i1+1]=shapely.contains_xy(g_,xx,zz); return m
+# Thủy Tạ: sàn đi được; phòng kính + hiên có mái, bồn hoa, hàng ghế, bàn ghế thì chặn; bậc thang dốc đều từ sàn xuống sân
+_dk=rastc(TTR['deck'][0]); hw_[_dk]=TTR['deck'][1]; blk[_dk]=False; _so=rastc(TTR['solid']); blk|=_so; tall=(tall&~_dk)|_so
+for g_ in TTR['block']: blk|=rastc(g_)
+_sp,_sf=TTR['stair']; m_=rastc(_sp); _jj,_ii=np.where(m_); blk[m_]=False; hw_[_jj,_ii]=[_sf(B.Z0+j_) for j_ in _jj]
 # điểm xuất phát: vỉa hè ven hồ gần chân cầu ra đảo Thủy Tạ
 sp=None
 for r_ in range(6,80):
@@ -292,7 +319,11 @@ def open_spot(x,z,labs=('ped','walk'),half=2,rmax=70,gap=10.0):
 def P3(q,**k): d=dict(x=round(float(q[0]),1),z=round(float(q[1]),1)); d['y']=gy(d['x'],d['z']); d.update(k); return d
 W={}
 CKL=('walk','ped','deck','bank','park','garden','grass','golf','land'); TAKEN.append(sp)
-for id_,name,desc,x,z in CHKREQ: q=open_spot(x,z,CKL,half=3,rmax=160); CHK.append(dict(x=round(float(q[0]),1),z=round(float(q[1]),1),y=0.0,id=id_,name=name,desc=desc))
+def _spot(id_,x,z):
+    i=int(round(x-B.X0)); j=int(round(z-B.Z0))
+    if id_=='h_thuyta' and reach[j-2:j+3,i-2:i+3].all(): TAKEN.append((x,z)); return (x,z)
+    return open_spot(x,z,CKL,half=3,rmax=160)
+for id_,name,desc,x,z in CHKREQ: q=_spot(id_,x,z); CHK.append(dict(x=round(float(q[0]),1),z=round(float(q[1]),1),y=0.0,id=id_,name=name,desc=desc))
 W['spawn']=P3(sp); pq=open_spot(sp[0]+13,sp[1],half=3); W['portal']=P3(pq)
 W['audience']=[]; W['booths']=[]                       # sân khấu và gian thương hiệu nằm ở map Quảng trường
 vg=[c_ for c_ in CHK if c_['id']=='h_vuonhoa']
@@ -387,6 +418,8 @@ for c_ in sorted(set(kc.tolist())|set(bufs.keys())):
     if not parts: continue
     PP,NN,UU,CC=[np.concatenate([p_[k] for p_ in parts]) for k in range(4)]; ntri+=len(PP)//3
     meshes.append(dict(name=f'objects_{c_}',mat=0,P=PP,N=NN,UV=UU,C=CC,I=np.arange(len(PP)).reshape(-1,3)))
+for c_ in sorted(bufs_lit.keys()):
+    if len(bufs_lit[c_].P): PP,NN,UU,CC=bufs_lit[c_].arrays(); ntri+=len(PP)//3; meshes.append(dict(name=f'lit_{c_}',mat=3,P=PP,N=NN,UV=UU,C=CC,I=np.arange(len(PP)).reshape(-1,3)))
 tot=M.write_glb(os.path.join(OUT,'ho.glb'),meshes,atlas_jpeg())
 json.dump(pines,open(os.path.join(HERE,'pines.json'),'w'))
 np.savez_compressed(os.path.join(HERE,'stage.npz'),LR=LR,Hl=Hl,blk=blk,reach=reach,hw=hw_); json.dump(LABS,open(os.path.join(HERE,'labs.json'),'w'))
