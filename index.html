@@ -415,7 +415,7 @@ window.FB_READY = (function(){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '6bb94066'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '263fd5b1'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -3878,11 +3878,14 @@ function decorScatter(k, n){
   }
   return out;
 }
+/* bản đồ lớn: cỡ ô gom cụm và tầm nhìn (tính từ mép cụm) theo loại vật; cỏ, bụi gom ô nhỏ và tắt sớm, cây gom ô 120 */
+const DECOR_CELL = key => key === 'grass' || key === 'plant' || key === 'bush' ? 60 : key.indexOf('dot_') === 0 || key === 'lamp' ? 240 : 120;
+const DECOR_FAR = key => key === 'grass' || key === 'plant' ? 45 : key === 'bush' ? 70 : key.indexOf('dot_') === 0 ? 140 : key === 'lamp' ? 230 : 210;
 function decorPlace(key, list, opt){
   if (!list || !list.length) return;
   /* bản đồ lớn: chia theo ô 240 đơn vị, mỗi ô một cụm, để máy bỏ vẽ từng cụm khi khuất khung hình hoặc ở quá xa (xem decorCull) */
   if (BIGMAP && list.length > 12 && !(opt && opt.one)){
-    const cells = new Map(); list.forEach(a => { const k = Math.floor(a[0] / 240) * 4099 + Math.floor(a[2] / 240); (cells.get(k) || (cells.set(k, []), cells.get(k))).push(a); });
+    const cs = DECOR_CELL(key), cells = new Map(); list.forEach(a => { const k = Math.floor(a[0] / cs) * 4099 + Math.floor(a[2] / cs); (cells.get(k) || (cells.set(k, []), cells.get(k))).push(a); });
     if (cells.size > 1){ cells.forEach(l => decorPlace(key, l, Object.assign({}, opt, { one:true }))); return; }
   }
   const p = DECOR.protos[key], d = new THREE.Object3D(), byLen = opt && opt.len;
@@ -3893,7 +3896,7 @@ function decorPlace(key, list, opt){
     list.forEach((a, i) => { d.position.set(a[0], a[1], a[2]); d.rotation.set(0, a[3], 0); d.scale.setScalar(a[4] / (byLen ? p.len : p.h)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, list[0][1], cz), r + 14); /* để máy bỏ vẽ cả cụm khi ra ngoài khung hình */
     im.instanceMatrix.needsUpdate = true; im.castShadow = !!(opt && opt.shadow); im.receiveShadow = false; im.userData.decorShadow = im.castShadow;
-    if (BIGMAP){ im.userData.far = { x:cx, z:cz, r:r + (key.indexOf('dot_') === 0 ? 140 : key === 'lamp' ? 230 : 340) };
+    if (BIGMAP){ im.userData.far = { x:cx, z:cz, r:r + DECOR_FAR(key) };
       let y0 = 1e9, y1 = -1e9; list.forEach(a => { y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1] + a[4]); }); g.boundingSphere.center.y = (y0 + y1) / 2; g.boundingSphere.radius = Math.hypot(r + 14, (y1 - y0) / 2 + 2); im.frustumCulled = true; }
     scene.add(im); DECOR.meshes.push(im);
   });
@@ -4328,7 +4331,7 @@ P.y = P.h; resize(); setAvatar(); offlineEarnings(); initItems(); updateCamera(0
 if (S.quest === 0 && !S.flags.explored) setTimeout(() => toast('Chào mừng tới Quảng trường Lâm Viên! Làm theo bảng Nhiệm vụ chính bên trái.'), 400);
 $('buffs').addEventListener('click', e => { const od = e.target.closest('[data-open]'); if (od) openModal(od.dataset.open); });
 window.FB_READY.then(cloudInit);
-window.__game = { locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, TPL, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, TPL, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 /* Mô hình 3D do bạn gửi: cây và người đứng (tải bất đồng bộ, lỗi thì bỏ qua) */
 const MIXERS = [];
 (function loadUserModels(){

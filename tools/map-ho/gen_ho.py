@@ -103,9 +103,9 @@ for i_,s in enumerate(np.arange(0,RING.length,8.0)):
         if i_%4==(0 if sg>0 else 2) and dout-din>=1.4: add_lamp(q_in)
         if sg>0 and i_%6==3 and dout-din>=2.4: U.bench(buf(*q_out),q_out[0],q_out[1],hy(*q_out),t)
         g_=march(p,n*sg,grassy,maxd=dout+8.0,d0=dout)
-        if g_ is not None and g_[1]-g_[0]>=2.5 and i_%2==(0 if sg>0 else 1) and (sg>0 or i_%4==1):
+        if g_ is not None and g_[1]-g_[0]>=2.5 and (sg>0 or i_%2==1):
             q=p+n*sg*(g_[0]+1.6+rng.uniform(0,0.5))
-            if B.bil(dl,[q[0]],[q[1]])[0]>2.0: add_tree(q,'sakura' if (i_//2)%5 else 'jacaranda',rng.uniform(4.6,6.2))
+            if B.bil(dl,[q[0]],[q[1]])[0]>2.0: add_tree(q,'sakura' if i_%7 else 'jacaranda',rng.uniform(4.4,6.4))
 log('đèn',len(lamps),'cây hoa',len(trees))
 # vạch tim đường (đường chính) và vạch qua đường trên vòng hồ
 nm=0
@@ -250,6 +250,43 @@ sm=Image.new('L',(B.NX,B.NZ),0)
 for g in SOL+[o['g'] for o in ob]:
     if g.geom_type=='Polygon' and not g.is_empty: B.rast(g,1,sm)
 tall|=np.array(sm)>0
+# ---------- thêm cây quanh hồ: cụm mai anh đào, cây xanh, liễu sát nước, bụi và cỏ trên bãi cỏ ven hồ ----------
+_ban=ndimage.binary_dilation(isl('walk','ped','carr','deck','bld','water','sand','lvbase','flower','play','pitch','park_k')|tall,iterations=2)
+_occ=np.zeros_like(_ban)
+for t_ in trees: _occ[int(round(t_['z']-B.Z0)),int(round(t_['x']-B.X0))]=True
+for x_,z_,y_,h_ in pines: _occ[int(round(z_-B.Z0)),int(round(x_-B.X0))]=True
+_occ=ndimage.binary_dilation(_occ,iterations=4)
+_gr=isl('bank','park','garden','grass','land','golf')&~_ban
+def grove(mask,per_m2,pick,gap=4,cap=4000):
+    jj,ii=np.where(mask&~_occ); n=min(int(len(jj)*per_m2),cap); m=0
+    if n<=0: return 0
+    for k in rng.permutation(len(jj))[:n*3]:
+        j,i=jj[k],ii[k]
+        if _occ[j,i]: continue
+        x=B.X0+i+rng.uniform(-.3,.3); z=B.Z0+j+rng.uniform(-.3,.3); k_,s_=pick(x,z); add_tree((x,z),k_,s_)
+        _occ[max(0,j-gap):j+gap+1,max(0,i-gap):i+gap+1]=True; m+=1
+        if m>=n: break
+    return m
+_n0=len(trees)
+_golf=isl('golf')
+_ns=grove(_gr&~_golf&(dl>3)&(dl<45),1/230,lambda x,z:('sakura',rng.uniform(4.2,6.6)),gap=5)
+_ng=grove(_gr&~_golf&(dl>=6)&(dl<90),1/420,lambda x,z:(['tree_b','tree_b','birch','sakura'][rng.integers(4)],rng.uniform(5.5,8.5)),gap=6)
+_nw=grove(_gr&(dl>2.5)&(dl<6),1/160,lambda x,z:('willow',rng.uniform(5.5,7.5)),gap=9,cap=120)
+_nk=grove(_golf&~_ban&(dl>4)&(dl<40),1/900,lambda x,z:('sakura',rng.uniform(4.5,6.5)),gap=8)
+log('thêm cây: mai anh đào %d, cây xanh %d, liễu %d, mai sân golf %d; tổng cây %d'%(_ns,_ng,_nw,_nk,len(trees)))
+for t_ in trees[_n0:]: tall[int(round(t_['z']-B.Z0)),int(round(t_['x']-B.X0))]=True
+_free=_gr&~ndimage.binary_dilation(_occ&False,iterations=1)
+def tufts(key,mask,per_m2,smin,smax,cap):
+    jj,ii=np.where(mask); n=min(int(len(jj)*per_m2),cap)
+    if n<=0: return 0
+    for k in rng.choice(len(jj),n,replace=False):
+        x=B.X0+ii[k]+rng.uniform(-.5,.5); z=B.Z0+jj[k]+rng.uniform(-.5,.5)
+        flowers[key].append([round(x,2),round(hy(x,z),2),round(z,2),round(rng.uniform(0,6.28),2),round(rng.uniform(smin,smax),2)])
+    return n
+_t1=tufts('grass',_gr&~_golf&(dl<60),1/14,0.35,0.6,9000)
+_t2=tufts('bush',_gr&~_golf&(dl>2)&(dl<60),1/150,0.7,1.2,1600)
+_t3=tufts('plant',_gr&~_golf&(dl>2)&(dl<40),1/260,0.5,0.9,900)
+log('cỏ %d, bụi %d, cây bụi lá %d'%(_t1,_t2,_t3))
 blk=isl('water')|(LR==0)|tall
 # quảng trường: không đi vào được trong map hồ, trừ dải sân sát mép trước (bước qua vạch ZIN là game chuyển sang map Quảng trường)
 _gx,_gz=np.meshgrid(B.X0+np.arange(B.NX,dtype=float),B.Z0+np.arange(B.NZ,dtype=float)); inb=isl('lvbase')
@@ -337,7 +374,7 @@ def lv2(x,z): X,Z=LV.fw(x,z); return round(float(X),2),round(float(Z),2)
 def lvp(d_,**k):
     X,Z=lv2(d_['x'],d_['z']); o=dict(x=X,z=Z,y=round(d_['y']+LV.yoff,2)); o.update(k); return o
 W['gate']=lvp(WL_['gate'])
-W.update(kiosks=[],checkins=CHK,routes=routes,doors=[],lanes=[],roadY=0,explore=dict(x=-9999.0,z=-9999.0,y=0.0),stamps=[W['spawn']]*8,lamps=lamps,trees=trees,flowers={k:flowers.get(k,[]) for k in FK},map_name='ho')
+W.update(kiosks=[],checkins=CHK,routes=routes,doors=[],lanes=[],roadY=0,explore=dict(x=-9999.0,z=-9999.0,y=0.0),stamps=[W['spawn']]*8,lamps=lamps,trees=trees,flowers={k:flowers.get(k,[]) for k in FK+['grass','bush','plant']},map_name='ho')
 for c_ in CHK: c_['y']=gy(c_['x'],c_['z'])
 for l_ in lamps: l_['y']=gy(l_['x'],l_['z'])
 lamps+= [lvp(l_) for l_ in WL_['lamps'] if lv_in(l_['x'],l_['z'])]
