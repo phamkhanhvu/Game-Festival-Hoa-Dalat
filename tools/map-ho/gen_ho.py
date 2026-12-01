@@ -338,13 +338,54 @@ log('thông %d; đi tới được %.1f%% ô không chặn; vỉa hè ven hồ t
 def rle(mask):
     f=mask.ravel().astype(np.int8); ch=np.flatnonzero(np.diff(f))+1; runs=np.diff(np.r_[0,ch,len(f)]); return ('1' if f[0] else '0')+','.join(str(int(v)) for v in runs)
 def gy(x,z): return round(float(hg[int(round(z-B.Z0)),int(round(x-B.X0))])/100.0,2)
-# ---------- tuyến xe: hai chiều quanh hồ ----------
-routes=[]
-for sgn,cars,motos in ((1,5,12),(-1,5,12)):
-    pts=[]
-    for s in (np.arange(0,RING.length,14.0) if sgn>0 else np.arange(RING.length,0,-14.0)):
-        p,t,n=ring_pt(s); q=p+n*sgn*2.7; pts.append([round(q[0],1),round(q[1],1),round(hy(q[0],q[1],0.0),2)])
-    routes.append(dict(loop=True,cars=cars,motos=motos,speed=9,pts=pts))
+# ---------- tuyến xe: hai chiều quanh hồ, đi đúng tim đường ô tô ----------
+# Vòng RING lấy từ mặt đa giác nên có đoạn lệch khỏi mặt đường; ở đây ghim các mốc trên RING vào đồ thị đường ô tô thật
+# rồi nối các mốc bằng đường ngắn nhất trên đồ thị, nên xe luôn đi trên tim đường. Mỗi điểm kèm nửa bề rộng mặt đường để chọn làn.
+import networkx as nx
+from shapely.ops import unary_union as _uu
+_G=nx.Graph(); _hw={}
+_lines=_uu([r['ls'] for r in B.ROADS if r['c'] in B.CAR])
+_cls=[(r['ls'],B.RW[r['c']]/2) for r in B.ROADS if r['c'] in B.CAR]
+for ln in (_lines.geoms if hasattr(_lines,'geoms') else [_lines]):
+    c=[(round(x,1),round(z,1)) for x,z in shapely.segmentize(ln,5.0).coords]
+    mid=Point((c[0][0]+c[-1][0])/2,(c[0][1]+c[-1][1])/2); hw_r=min(_cls,key=lambda t:t[0].distance(mid))[1]
+    for u,v in zip(c[:-1],c[1:]):
+        if u!=v: _G.add_edge(u,v,w=float(np.hypot(u[0]-v[0],u[1]-v[1])),hw=hw_r)
+# nối các đầu mút gần nhau (OSM có chỗ đường không chạm hẳn), rồi chỉ dùng mảng liên thông lớn nhất
+_deg1=[k for k in _G.nodes if _G.degree(k)==1]; _all=np.array(list(_G.nodes)); _ak=list(_G.nodes)
+for k in _deg1:
+    d_=np.hypot(_all[:,0]-k[0],_all[:,1]-k[1]); d_[_ak.index(k)]=1e9
+    for j in np.where(d_<4.0)[0]:
+        if not _G.has_edge(k,_ak[j]): _G.add_edge(k,_ak[j],w=float(d_[j]),hw=3.0)
+_G=_G.subgraph(max(nx.connected_components(_G),key=len)).copy()
+_nodes=np.array(list(_G.nodes)); _keys=list(_G.nodes)
+def _snap(q):
+    k=int(np.argmin(np.hypot(_nodes[:,0]-q[0],_nodes[:,1]-q[1]))); return _keys[k]
+_wp=[]
+for s_ in np.arange(0,RING.length,120.0):
+    k=_snap(ring_pt(s_)[0])
+    if not _wp or k!=_wp[-1]: _wp.append(k)
+if _wp[0]==_wp[-1]: _wp.pop()
+_path=[]
+for u,v in zip(_wp,_wp[1:]+_wp[:1]):
+    seg=nx.shortest_path(_G,u,v,weight='w'); _path+=seg[:-1] if _path else seg[:-1]
+# bỏ đoạn quay đầu (đi ra rồi quay lại cùng đường): cắt vòng lặp khi một đỉnh xuất hiện lại
+_seen={}; _clean=[]
+for k in _path:
+    if k in _seen and len(_clean)-_seen[k]<60:
+        _clean=_clean[:_seen[k]+1]; _seen={q:i for i,q in enumerate(_clean)}; continue
+    _seen[k]=len(_clean); _clean.append(k)
+log('mốc %d, đường thô %d đỉnh, sau lọc %d; đồ thị %d đỉnh'%(len(_wp),len(_path),len(_clean),_G.number_of_nodes())); _path=_clean
+# lấy mẫu lại mỗi ~6 m, giữ đỉnh ở chỗ rẽ gắt
+_ls=LineString(_path+[_path[0]]); _L=_ls.length
+_ss=np.arange(0,_L,6.0)
+_xy=[_ls.interpolate(t).coords[0] for t in _ss]
+def _hw_at(x,z):
+    near=min(_cls,key=lambda t:t[0].distance(Point(x,z))); return near[1]
+_pts=[[round(x,1),round(z,1),round(hy(x,z,0.0),2),round(_hw_at(x,z),1)] for x,z in _xy]
+_on=np.mean([isl('carr')[int(round(z-B.Z0)),int(round(x-B.X0))] for x,z in _xy])
+log('tuyến xe quanh hồ dài %.0f m, %d điểm, trên mặt đường %.1f%%'%(_L,len(_pts),100*_on))
+routes=[dict(loop=True,cars=5,motos=12,speed=9,pts=_pts),dict(loop=True,cars=5,motos=12,speed=9,pts=_pts[::-1])]
 # ---------- khu sự kiện trên quảng trường, quầy ở các điểm mốc ----------
 TAKEN=[]                                               # chỗ đã đặt (điểm check-in, quầy, cổng...): cách nhau ít nhất 10 m
 def open_spot(x,z,labs=('ped','walk'),half=2,rmax=70,gap=10.0):

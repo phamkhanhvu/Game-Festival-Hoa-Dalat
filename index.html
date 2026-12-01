@@ -415,7 +415,7 @@ window.FB_READY = (function(){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '263fd5b1'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '05361728'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -3930,22 +3930,27 @@ function decorVehicle(key, len, z, y, dir, speed, x0){
   scene.add(g); DECOR.traffic.push({ g, dir, speed });
 }
 /* xe chạy theo tuyến phố (map Chợ): mỗi tuyến là đường gấp khúc trên mặt đường; xe đi bên phải, hết tuyến thì quay đầu sang làn ngược lại; vòng xoay bùng binh chạy vòng mãi */
-const ROUTES = (WORLD.routes || []).map(r => { const p = r.pts.map(a => ({ x:a[0], z:a[1], y:a[2] })); if (r.loop) p.push(p[0]); const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)); return Object.assign({}, r, { p, cum, L:cum[cum.length - 1] }); });
+const ROUTES = (WORLD.routes || []).map(r => { const p = r.pts.map(a => ({ x:a[0], z:a[1], y:a[2], w:a[3] || 0 })); if (r.loop) p.push(p[0]); const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)); return Object.assign({}, r, { p, cum, L:cum[cum.length - 1] }); });
 const ROUTE_CARS = ['car_sedan', 'car_taxi', 'car_hatch', 'car_suv', 'car_van'];
 const ROUTE_VEH = [];
 ROUTES.forEach((r, ri) => { const n = r.cars + r.motos; for (let k = 0; k < n; k++){ const moto = k >= r.cars; ROUTE_VEH.push({ key:moto ? 'moto' : ROUTE_CARS[(ri + k) % ROUTE_CARS.length], len:moto ? 1.9 : 4.4, r, s:r.L * ((k * 0.618) % 1), dir:r.loop ? 1 : (k % 2 ? 1 : -1), sp:r.speed * (moto ? 1.15 : 1), lane:moto ? 2.6 : 1.4, g:null }); } });
 function routeAt(r, s, out){
   let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++;
   const a = r.p[i - 1], b = r.p[i], seg = r.cum[i] - r.cum[i - 1] || 1, t = Math.min(1, Math.max(0, (s - r.cum[i - 1]) / seg));
-  out.x = a.x + (b.x - a.x) * t; out.z = a.z + (b.z - a.z) * t; out.y = a.y + (b.y - a.y) * t; out.hx = (b.x - a.x) / seg; out.hz = (b.z - a.z) / seg; return out;
+  out.x = a.x + (b.x - a.x) * t; out.z = a.z + (b.z - a.z) * t; out.y = a.y + (b.y - a.y) * t; out.w = a.w + (b.w - a.w) * t; out.hx = (b.x - a.x) / seg; out.hz = (b.z - a.z) / seg; return out;
 }
-const RT_TMP = {};
+const RT_TMP = {}, RT_TMP2 = {};
 function updateRouteVeh(v, dt){
   const r = v.r; v.s += v.sp * v.dir * dt;
   if (r.loop){ v.s = ((v.s % r.L) + r.L) % r.L; } else if (v.s > r.L){ v.s = r.L; v.dir = -1; } else if (v.s < 0){ v.s = 0; v.dir = 1; }
-  const q = routeAt(r, v.s, RT_TMP), hx = q.hx * v.dir, hz = q.hz * v.dir;
-  /* làn bên phải theo hướng chạy */
-  v.g.position.set(q.x - hz * v.lane, q.y + 0.02, q.z + hx * v.lane); v.g.rotation.y = Math.atan2(hx, hz);
+  const q = routeAt(r, v.s, RT_TMP);
+  /* hướng xe lấy theo điểm phía trước ~3 m để vào cua mượt, không giật góc ở từng đỉnh */
+  const q2 = routeAt(r, r.loop ? (((v.s + 3 * v.dir) % r.L) + r.L) % r.L : Math.min(r.L, Math.max(0, v.s + 3 * v.dir)), RT_TMP2);
+  let hx = q2.x - q.x, hz = q2.z - q.z;
+  const hl = Math.hypot(hx, hz); if (hl > 1e-4){ hx /= hl; hz /= hl; } else { hx = q.hx * v.dir; hz = q.hz * v.dir; }
+  /* làn bên phải theo hướng chạy; đường có ghi nửa bề rộng (map hồ) thì ô tô ở giữa làn phải, xe máy sát lề phải */
+  const lane = q.w ? (v.key === 'moto' ? Math.min(q.w - 0.9, Math.max(2.4, q.w * 0.72)) : Math.min(2.6, Math.max(1.3, q.w * 0.42))) : v.lane;
+  v.g.position.set(q.x - hz * lane, q.y + 0.02, q.z + hx * lane); v.g.rotation.y = Math.atan2(hx, hz);
 }
 function updateTraffic(dt){
   for (const v of ROUTE_VEH) if (v.g) updateRouteVeh(v, dt);
