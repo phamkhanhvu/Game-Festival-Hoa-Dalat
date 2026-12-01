@@ -34,6 +34,26 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #cv{position:fixed;inset:0;display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;font-family:var(--font-display)}
 #hud > *{position:absolute;pointer-events:auto}
+/* dải chữ chạy trên cùng: gom các thông báo trạng thái (vị trí, giờ, mùa, thời tiết, đăng nhập...) thành một dòng; cả giao diện dời xuống bằng chiều cao dải */
+#hud{top:1.75rem}
+.ticker{top:calc(env(safe-area-inset-top,0px) - 1.75rem);left:0;right:0;height:1.75rem;overflow:hidden;background:linear-gradient(90deg,rgba(12,24,46,.82),rgba(12,24,46,.62));border-bottom:.08rem solid rgba(255,200,61,.55);display:flex;align-items:center;pointer-events:auto}
+.tk-track{display:flex;width:max-content;white-space:nowrap;animation:tk var(--tkd,30s) linear infinite;will-change:transform}
+.tk-seg{display:flex;align-items:center;min-width:100vw;padding-right:2.5rem;font-size:.98rem;font-weight:800;color:#ffe08a;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tk-seg i{font-style:normal;color:rgba(255,255,255,.55);margin:0 .7rem}
+.tk-seg [data-sky],.tk-seg [data-open]{cursor:pointer}
+.tk-seg [data-open].chip{background:#d7ff6b;color:#052b78;border-radius:1rem;padding:0 .6rem;text-shadow:none;border:0;box-shadow:none}
+.ticker:active .tk-track{animation-play-state:paused}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* thu gọn nhiệm vụ, truy tìm, sự kiện thành biểu tượng sát lề trái */
+.q-min{margin-left:auto;font-size:1.5rem;line-height:1;font-weight:800;color:#dfe9f8;background:rgba(255,255,255,.14);border-radius:.5rem;padding:0 .55rem .15rem}
+body.side-min .quest{width:3.3rem;height:3.3rem;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
+body.side-min .quest .qh-t,body.side-min .quest .q-min,body.side-min .quest .q-body,body.side-min .quest .q-go{display:none}
+body.side-min .quest .q-head{gap:0}
+body.side-min .hunt{width:auto;padding:.45rem;border-radius:50%;top:calc(env(safe-area-inset-top,0px) + 10.5rem)}
+body.side-min .hunt .ht{display:none}
+body.side-min .event{padding:.25rem;border-radius:50%;top:calc(env(safe-area-inset-top,0px) + 14.3rem)}
+body.side-min .event span{display:none}
+body.side-min .event svg{width:2.6rem;height:2.6rem}
 .T{--t:calc(env(safe-area-inset-top,0px) + .7rem)}
 .outline{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.6)}
 
@@ -179,7 +199,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .quest{top:calc(env(safe-area-inset-top,0px) + 9.4rem);width:15.5rem}
   .hunt{top:calc(env(safe-area-inset-top,0px) + 17.2rem);width:15.5rem}
   .event{top:calc(env(safe-area-inset-top,0px) + 21.2rem)}
-  .buffs{top:calc(env(safe-area-inset-top,0px) + 25.8rem)}
+  body.side-min .hunt{top:calc(env(safe-area-inset-top,0px) + 13.3rem)}
+  body.side-min .event{top:calc(env(safe-area-inset-top,0px) + 17.1rem)}
   .ctx{bottom:calc(env(safe-area-inset-bottom,0px) + 12.5rem);width:calc(100vw - 2rem)}
   .toasts{top:42%}
 }
@@ -188,7 +209,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .menu{top:calc(env(safe-area-inset-top,0px) + 4.7rem);left:calc(env(safe-area-inset-left,0px) + 20.5rem);right:auto;gap:.4rem}
   .mbtn{min-width:3.6rem;font-size:.95rem}
   .mbtn svg{width:2.6rem;height:2.6rem}
-  .buffs{top:calc(env(safe-area-inset-top,0px) + 9.6rem);left:calc(env(safe-area-inset-left,0px) + 20.5rem);flex-direction:row;flex-wrap:wrap;width:44rem;gap:.3rem .4rem}
   .joy{left:calc(env(safe-area-inset-left,0px) + 19rem);bottom:calc(env(safe-area-inset-bottom,0px) + .8rem);width:9rem;height:9rem}
 }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
@@ -234,7 +254,6 @@ button.stamp{font:inherit;color:#fff;border:0;cursor:pointer;padding:0}
 .stamp.ask{outline-style:solid;outline-color:#ffd23f}
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none!important;z-index:9;transition:opacity .35s}
 .flash.on{opacity:.9;transition:none}
-.buffs [data-open],.buffs [data-sky]{pointer-events:auto!important}
 
 /* giao diện kính trong suốt (glassmorphism) */
 :root{
@@ -337,7 +356,7 @@ button.stamp{font:inherit;color:#fff;border:0;cursor:pointer;padding:0}
   </div>
 
   <div class="quest" id="quest">
-    <div class="q-head outline"><span class="bang">!</span>Nhiệm vụ chính</div>
+    <div class="q-head outline"><span class="bang">!</span><span class="qh-t">Nhiệm vụ chính</span><button class="q-min" id="qMin" aria-label="Thu gọn sát lề">‹</button></div>
     <div class="q-body"><span id="qText"></span><span class="q-prog" id="qProg"></span></div>
     <button class="q-go" id="qGo" aria-label="Nhiệm vụ">›</button>
   </div>
@@ -351,7 +370,7 @@ button.stamp{font:inherit;color:#fff;border:0;cursor:pointer;padding:0}
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="20" width="36" height="24" rx="3" fill="#e2453b"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#f25a4e"/><rect x="21" y="13" width="6" height="31" fill="#ffc83d"/><path d="M24 13c-4-8-13-8-12-2 1 4 8 3 12 2zM24 13c4-8 13-8 12-2-1 4-8 3-12 2z" fill="#ffc83d" stroke="#d98f0e" stroke-width="1.5"/></svg>
     <span class="outline">Sự kiện<br>Hấp dẫn<em id="evTimer"></em></span>
   </button>
-  <div class="buffs" id="buffs"></div>
+  <div class="ticker" id="ticker" aria-live="off"><div class="tk-track" id="buffs"></div></div>
 
   <div class="joy" id="joy" aria-label="Cần điều khiển">
     <span class="arw u"></span><span class="arw d"></span><span class="arw l"></span><span class="arw r"></span>
@@ -4006,7 +4025,7 @@ function updateHud(){
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
   if (CLOUD.status) chips.push(CLOUD.status);
   if (fbAuth && !fbAuth.currentUser) chips.push('<b data-open="settings" class="chip" style="background:#d7ff6b;color:#052b78;cursor:pointer">Đăng ký / Đăng nhập</b>');
-  const ch = chips.join('|'); if (hudCache.buffs !== ch){ hudCache.buffs = ch; $('buffs').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join(''); }
+  const ch = chips.join('|'); if (hudCache.buffs !== ch){ hudCache.buffs = ch; tickerSet(chips); }
   refreshLabels(); drawMinimap();
   if (!$('modal').hidden && modalTick) modalTick();
 }
@@ -4285,6 +4304,19 @@ function resetGame(){
 }
 $('mClose').addEventListener('click', closeModal);
 $('buffs').addEventListener('click', e => { if (e.target.closest('[data-sky]')) skyToggle(); });
+/* dải chữ chạy: hai bản giống nhau nối đuôi, trượt nửa chiều dài thì lặp lại liền mạch; tốc độ ~45 px/giây, chỉ đổi thời lượng khi độ dài đổi nhiều để chữ không giật */
+var tkDur = 0;
+function tickerSet(chips){
+  const html = chips.map(c => `<span>${c}</span>`).join('<i>•</i>') + '<i>•</i>', tr = $('buffs');
+  tr.innerHTML = `<span class="tk-seg">${html}</span><span class="tk-seg" aria-hidden="true">${html}</span>`;
+  const w = tr.firstChild.offsetWidth || 600, d = Math.max(12, w / 45);
+  if (!tkDur || Math.abs(d - tkDur) / tkDur > 0.2){ tkDur = d; tr.style.setProperty('--tkd', d.toFixed(1) + 's'); }
+}
+/* thu gọn / mở lại khung nhiệm vụ bên trái; nhớ lựa chọn trên máy */
+function sideMin(v){ document.body.classList.toggle('side-min', v); try { localStorage.setItem('dl_sidemin', v ? '1' : '0'); } catch (e) {} }
+try { if (localStorage.getItem('dl_sidemin') === '1') document.body.classList.add('side-min'); } catch (e) {}
+$('qMin').addEventListener('click', e => { e.stopPropagation(); sideMin(true); });
+$('quest').addEventListener('click', e => { if (document.body.classList.contains('side-min')){ e.stopPropagation(); e.preventDefault(); sideMin(false); } }, true);
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
 $('btnProfile').addEventListener('click', () => openModal('settings'));
