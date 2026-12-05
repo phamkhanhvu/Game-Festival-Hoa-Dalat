@@ -3325,7 +3325,7 @@ function upgrade(id){
   if (s.level >= MAXLV){ toast('Quầy đã đạt cấp tối đa.'); return; }
   const c = upgCost(d);
   if (S.coins < c){ toast(`Cần ${fmt(c)} xu để nâng cấp, còn thiếu ${fmt(c - S.coins)} xu.`, 'bad'); sfx('bad'); return; }
-  S.coins -= c; s.level++; toast(`${d.name} lên cấp ${s.level}! Giá bán ${fmt(lvlPrice(d))} xu`, 'gold'); sfx('level'); save();
+  S.coins -= c; s.level++; toast(d.farm ? `${d.name} lên cấp ${s.level}! Bày được ${maxStock(d)} nông sản, giá bán +${Math.round((lvlPrice(d) / d.price - 1) * 100)}%` : `${d.name} lên cấp ${s.level}! Giá bán ${fmt(lvlPrice(d))} xu`, 'gold'); sfx('level'); save();
 }
 
 /* ================= Nông trại trong mơ =================
