@@ -228,6 +228,9 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 .lbl.tag .s.gold{color:#ffd84a}.lbl.tag .s.red{color:#ff9f94}
 .lbl.tag .pb{display:block;height:.3rem;border-radius:1rem;background:rgba(255,255,255,.2);margin-top:.15rem;overflow:hidden}
 .lbl.tag .pb i{display:block;height:100%;width:0;background:var(--ok)}
+.lbl.tag.fm{font-size:.86rem;padding:.08rem .5rem .16rem;background:rgba(38,33,30,.8);margin-top:0}.lbl.tag.fm::after{display:none}.lbl.tag.fm b{font-size:.92rem}.lbl.tag.fm .s{font-size:.82rem}
+.row.fr{flex-wrap:wrap}.row.fr .rt{flex:1 1 60%}.row.fr .fbt{flex:1 0 100%;display:flex;gap:.45rem;margin-top:.4rem}.row.fr .fbt .gbtn{flex:1;min-width:0}
+.ftabs{display:flex;gap:.4rem;margin-bottom:.7rem}.ftabs .gbtn{flex:1;min-width:0;padding-left:.3rem;padding-right:.3rem}
 .lbl.wait{background:#fff;color:#555;border-radius:.5rem;padding:0 .45rem;font-weight:800;font-size:.95rem;line-height:1.3}
 .lbl.wait.out{background:var(--danger);color:#fff}
 .lbl.name{background:rgba(14,28,52,.72);border-radius:1rem;padding:0 .6rem;font-size:.95rem;font-weight:700}
@@ -335,6 +338,10 @@ button.stamp{font:inherit;color:#fff;border:0;cursor:pointer;padding:0}
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="5" fill="#fff" stroke="#9aa6b8" stroke-width="2"/><path d="M6 14a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v5H6z" fill="#e2453b"/><rect x="13" y="4" width="4" height="10" rx="2" fill="#5b6576"/><rect x="31" y="4" width="4" height="10" rx="2" fill="#5b6576"/><g fill="#c7ced9"><rect x="11" y="24" width="6" height="5" rx="1"/><rect x="21" y="24" width="6" height="5" rx="1"/><rect x="31" y="24" width="6" height="5" rx="1"/><rect x="11" y="32" width="6" height="5" rx="1"/><rect x="31" y="32" width="6" height="5" rx="1"/></g><rect x="21" y="32" width="6" height="5" rx="1" fill="#e2453b"/></svg>
       Phúc Lợi<span class="dot" id="dotWelfare" hidden></span>
     </button>
+    <button class="mbtn outline" data-open="farm">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40h38" stroke="#7a4a06" stroke-width="3" stroke-linecap="round"/><path d="M8 40V25l8-8 8 8v15z" fill="#d9483b" stroke="#8a1f18" stroke-width="2"/><path d="M6 26l10-10 10 10" fill="none" stroke="#8a1f18" stroke-width="2.4" stroke-linejoin="round"/><rect x="13" y="30" width="6" height="10" fill="#fff4e6" stroke="#8a1f18" stroke-width="1.4"/><path d="M34 40V28" stroke="#3f8a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M34 31c-5 0-7-3-7-6 4 0 7 2 7 6zM34 28c0-5 3-7 7-7 0 4-2 7-7 7z" fill="#6fbf4f" stroke="#2f6b2a" stroke-width="1.4"/><circle cx="34" cy="18" r="4" fill="#ffd23f" stroke="#c47a0a" stroke-width="1.4"/></svg>
+      Nông Trại<span class="dot" id="dotFarm" hidden></span>
+    </button>
     <button class="mbtn outline" data-open="quay">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20 L24 6 L42 20 Z" fill="#e2382f" stroke="#8a1f18" stroke-width="2"/><path d="M15 20 L24 6 L33 20 Z" fill="#fff4e6"/><rect x="22.5" y="20" width="3" height="10" fill="#8d9299"/><rect x="9" y="30" width="30" height="11" rx="2" fill="#d9a868" stroke="#8a5a2b" stroke-width="2"/></svg>
       Quầy
@@ -434,15 +441,16 @@ window.FB_READY = (function(){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '05361728'; window.MAP_ID = (/[?&]map=(cho|ho)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'eb436aef'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const MAP = window.MAP_ID || 'lv';   /* lv: Quảng trường Lâm Viên · cho: Chợ Đà Lạt – Khu Hòa Bình · ho: một vòng Hồ Xuân Hương */
-const MAPS = [{ id:'lv', url:'index.html', name:'Quảng trường Lâm Viên' }, { id:'cho', url:'index.html?map=cho', name:'Chợ Đà Lạt · Khu Hòa Bình' }, { id:'ho', url:'index.html?map=ho', name:'Hồ Xuân Hương' }];
-const MAP_NAME = (MAPS.find(m => m.id === MAP) || MAPS[0]).name, BIGMAP = MAP === 'ho';   /* BIGMAP: bản đồ rộng gần 2 km, cần chia cụm và giới hạn tầm vẽ */
+const MAP = window.MAP_ID || 'lv';   /* lv: Quảng trường Lâm Viên · cho: Chợ Đà Lạt – Khu Hòa Bình · ho: một vòng Hồ Xuân Hương · farm: Nông trại trong mơ */
+const MAPS = [{ id:'lv', url:'index.html', name:'Quảng trường Lâm Viên' }, { id:'cho', url:'index.html?map=cho', name:'Chợ Đà Lạt · Khu Hòa Bình' }, { id:'ho', url:'index.html?map=ho', name:'Hồ Xuân Hương' }, { id:'farm', url:'index.html?map=farm', name:'Nông trại trong mơ' }];
+const MAP_NAME = (MAPS.find(m => m.id === MAP) || MAPS[0]).name, BIGMAP = MAP === 'ho', FARM = MAP === 'farm';   /* BIGMAP: bản đồ rộng gần 2 km, cần chia cụm và giới hạn tầm vẽ · FARM: đang ở map nông trại */
 if (MAP === 'ho'){ document.title = 'DalatEvent · Hồ Xuân Hương'; const ln = document.getElementById('loadName'); if (ln) ln.textContent = 'Đang tải một vòng Hồ Xuân Hương… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
+if (FARM){ document.title = 'DalatEvent · Nông trại trong mơ'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Nông trại trong mơ…'; }
 if (MAP === 'cho'){ document.title = 'DalatEvent · Chợ Đà Lạt'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Chợ Đà Lạt – Khu Hòa Bình… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
 const TAU = Math.PI * 2;
 const fmt = n => Math.floor(n).toLocaleString('en-US');
@@ -543,6 +551,8 @@ const STALLS_ALL = [
   { id:'h_cafe', map:'ho', name:'Cà Phê Ven Hồ', short:'CÀ PHÊ', nv:'06', cost:18000, lv:5, price:220, ing:70, serve:3.0, xp:6, umb:['#7b4fa3','#fff4e6'], sign:'#4a2f6b', vendor:'#6d4c41' },
   { id:'h_xedap', map:'ho', name:'Xe Đạp Đôi', short:'XE ĐẠP ĐÔI', nv:'09', cost:25000, lv:6, price:300, ing:110, serve:3.2, xp:7, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
   { id:'h_hong', map:'ho', name:'Hoa Hồng Đà Lạt', short:'HOA HỒNG', nv:'03', cost:50000, lv:8, price:450, ing:180, serve:2.8, xp:9, umb:['#d93a5a','#fff4e6'], sign:'#9a1f3a', vendor:'#d977a0' },
+  /* Quầy Nông Sản ở map nông trại: có sẵn, hàng lấy từ nông sản tự trồng (không nhập bằng xu); mỗi món bán theo giá của loại nông sản */
+  { id:'f_nongsan', map:'farm', farm:true, name:'Quầy Nông Sản', short:'NÔNG SẢN', nv:'07', cost:0, lv:1, price:100, ing:0, serve:2.2, xp:3, umb:['#6fae3c','#fff4e6'], sign:'#3f7a2a', vendor:'#5f8f3e' },
   { id:'xeday', name:'Xe Đẩy Khoai Nướng', short:'KHOAI NƯỚNG', nv:'10', cost:0, lv:1, price:55, ing:15, serve:2.2, xp:3, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a', cart:true },
   { id:'khoai',     name:'Hoa Đà Lạt',       short:'HOA ĐÀ LẠT', nv:'07', x:-24, z:49, cost:5000,  lv:3, price:90,  ing:25,  serve:2.3, xp:3, umb:['#e86aa6','#fff4e6'], sign:'#a23a6e', vendor:'#5f8f3e' },
   { id:'banhtrang', name:'Bánh Tráng Nướng', short:'BÁNH TRÁNG', nv:'10', x:-8,  z:49, cost:1000,  lv:1, price:120, ing:40,  serve:3.0, xp:4, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
@@ -574,7 +584,7 @@ const PANTS = ['#2b2f3a','#3d4f7a','#5a4636','#20242c','#6b6f78','#34435e'];
 const HAIRS = ['#1f1a17','#2b1d14','#3a2a1e','#141414'];
 
 function freshState(){
-  const stalls = {}; STALLS_ALL.forEach(d => stalls[d.id] = { owned:!!d.cart, level:1, stock:d.cart ? 20 : 0 });
+  const stalls = {}; STALLS_ALL.forEach(d => stalls[d.id] = { owned:!!d.cart || !!d.farm, level:1, stock:d.cart ? 20 : 0 });
   return { blocked:{}, reported:{}, v:5, name:'Chủ Quầy', level:1, exp:0, coins:2000, gems:20, sold:0,
     stats:{ earned:0, restocks:0, missed:0, jackpots:0, served:0, photos:0, bulk:0 },
     stalls, quest:0, flags:{}, brands:{}, stage:{}, achv:{}, outfit:'blue', outfits:['blue'], order:null, nextOrder:0, quiz:{},
@@ -588,7 +598,7 @@ function normalize(s){
   m.flags = m.flags || {}; m.brands = m.brands || {}; m.blocked = (m.blocked && typeof m.blocked === 'object') ? m.blocked : {}; m.reported = (m.reported && typeof m.reported === 'object') ? m.reported : {}; m.stage = m.stage || {}; m.achv = m.achv || {}; m.hunts = m.hunts || {}; m.quiz = m.quiz || {};
   m.inv = Object.assign(freshState().inv, s.inv || {}); m.found = Object.assign(freshState().found, s.found || {});
   m.stamps = Array.isArray(s.stamps) && s.stamps.length === 8 ? s.stamps : freshState().stamps;
-  STALLS_ALL.forEach(d => { if (!m.stalls[d.id]) m.stalls[d.id] = { owned:!!d.cart, level:1, stock:d.cart ? 20 : 0 }; });
+  STALLS_ALL.forEach(d => { if (!m.stalls[d.id]) m.stalls[d.id] = { owned:!!d.cart || !!d.farm, level:1, stock:d.cart ? 20 : 0 }; });
   if (!m.player || typeof m.player.z !== 'number' || m.v !== 5 || hAt(m.player.x, m.player.z) < -50) m.player = { x:SPAWN.x, z:SPAWN.z };
   m.v = 5;
   return m;
@@ -932,7 +942,7 @@ const ACHV = [
 ];
 const SHOP = [
   { id:'rush',   t:'Thẻ khách đông', d:'Khách đến gấp đôi trong 2 phút.', g:20, buy:() => { S.rushEnd = Math.max(now(), S.rushEnd) + 120000; } },
-  { id:'refill', t:'Xe nguyên liệu', d:'Nhập đầy hàng cho mọi quầy bạn đang có.', g:15, can:() => ownedCount() > 0, buy:() => { STALLS.forEach(d => { if (st(d.id).owned) st(d.id).stock = maxStock(d); }); } },
+  { id:'refill', t:'Xe nguyên liệu', d:'Nhập đầy hàng cho mọi quầy bạn đang có.', g:15, can:() => ownedCount() > 0, buy:() => { STALLS.forEach(d => { if (d.farm) farmStockAll(true); else if (st(d.id).owned) st(d.id).stock = maxStock(d); }); } },
   { id:'exch',   t:'Đổi xu', d:'Đổi 10 kim cương lấy 3,000 xu.', g:10, buy:() => { S.coins += 3000; } },
 ];
 
@@ -1381,11 +1391,11 @@ function loadPlaza(fixMesh, onp){
 }
 function loadModel(){
   const el = $('loading'), pct = $('loadPct');
-  const MODEL = { cho:['market.glb', 5.8e6], ho:['ho.glb', 8.0e6] }[MAP] || ['model.glb', 4.7e6];
+  const MODEL = { cho:['market.glb', 5.8e6], ho:['ho.glb', 8.0e6], farm:['farm.glb', 2.1e6] }[MAP] || ['model.glb', 4.7e6];
   const PLAZA_IN = BIGMAP && !!WORLD.lvx, K1 = PLAZA_IN ? 0.64 : 1;   /* map hồ: 64% đầu là mô hình hồ, phần còn lại là mô hình Quảng trường đặt vào */
   const fixMesh = o => {
       if (!o.isMesh) return; const m = o.material, nm = m.name || '';
-      if (BIGMAP && nm === 'Water'){ o.material = new THREE.MeshStandardMaterial({ color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }); o.castShadow = false; o.receiveShadow = true; return; }   /* mặt hồ: bóng như mặt hồ ở map Quảng trường */
+      if ((BIGMAP || FARM) && nm === 'Water'){ o.material = new THREE.MeshStandardMaterial({ color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }); o.castShadow = false; o.receiveShadow = true; return; }   /* mặt hồ: bóng như mặt hồ ở map Quảng trường */
       if (/^background_/.test(nm)){ o.visible = false; return; }      /* ba tấm ảnh cây nền đen dựng đứng ở góc đông bắc của mô hình gốc: bỏ */
       if ('metalness' in m){ m.metalness = 0; m.roughness = Math.max(m.roughness, 0.8); m.envMapIntensity = /Glass|Water/.test(nm) ? 0.9 : 0.18; }
       if (m.map) m.map.anisotropy = ANISO;
@@ -1400,7 +1410,7 @@ function loadModel(){
     if (WORLD.pines) buildPines(model);
     return PLAZA_IN ? loadPlaza(fixMesh, f => { pct.textContent = Math.min(99, Math.round((K1 + f * (1 - K1)) * 100)) + '%'; }).catch(e => { console.warn('plaza', e); toast('Không tải được mô hình Quảng trường Lâm Viên.'); }) : null;
   }).then(() => {
-    scene.add(model); buildFlags(); el.hidden = true; document.body.dataset.ready = '1';
+    scene.add(model); buildFlags(); if (FARM) farmModelReady(); el.hidden = true; document.body.dataset.ready = '1';
     const bad = [];
     Promise.all([loadBin('character.glb').then(b => { CHAR_BUF = b; return parseGlb(b); }), loadImg('character4.jpg')]).then(([c, img]) => { CHAR_IMG = img; upgradePlayerSkinned(c.scene, img); }).catch(e => { console.warn('nv chính', e); bad.push('nhân vật chính'); })
       .then(() => Promise.all(CROWD.map(k => tplChar(k).catch(e => { console.warn('nv', k, e); bad.push(k); }))))
@@ -1431,7 +1441,7 @@ if (!BIGMAP){
     HILLS.forEach(h => { const cx = h[0] * 1.5 + 150, cy = -h[3] * 0.18, cz = h[1] * 1.5 - 100;
       for (let i = 0; i < 95; i++){ const a = RP() * TAU, r = Math.sqrt(RP()) * 0.93, sx = Math.cos(a) * r, sz = Math.sin(a) * r, y = cy + h[3] * Math.sqrt(1 - sx * sx - sz * sz); if (y > 1.5) L.push([cx + sx * h[2], y - 1.2, cz + sz * h[4], 15 + RP() * 16]); } });
     const bx0 = WORLD.x0 - 28, bx1 = WORLD.x0 + WORLD.nx * WORLD.step + 28, bz0 = WORLD.z0 - 28, bz1 = WORLD.z0 + WORLD.nz * WORLD.step + 28, mx = (bx0 + bx1) / 2, mz = (bz0 + bz1) / 2, rin = Math.min(bx1 - bx0, bz1 - bz0) / 2;
-    for (let i = 0, n = 0; i < 6000 && n < 900; i++){ const a = RP() * TAU, r = rin + Math.pow(RP(), 0.7) * 420, x = mx + Math.cos(a) * r, z = mz + Math.sin(a) * r;
+    for (let i = 0, n = 0; i < 6000 && n < 900 && !FARM; i++){ const a = RP() * TAU, r = rin + Math.pow(RP(), 0.7) * 420, x = mx + Math.cos(a) * r, z = mz + Math.sin(a) * r;
       if ((x > bx0 && x < bx1 && z > bz0 && z < bz1) || (z > -6 && z < 332)) continue;
       const grove = Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.027 - 0.4) + Math.sin((x + z) * 0.013); if (grove < -0.35 && RP() < 0.8) continue;      /* cây mọc thành cụm, có khoảng trống */
       L.push([x, 0.5, z, 9 + RP() * 9 + Math.min(8, Math.max(0, r - rin) * 0.02)]); n++; }
@@ -1560,6 +1570,7 @@ const ZONES = (() => {
   const z = { low:[], up:[], steps:[] };
   for (let c = 0; c < NAV.n; c++){ if (!NAV.valid[c]) continue; const i = c % NAV.cnx, j = (c - i) / NAV.cnx, x = NAV.X(i), zz = NAV.Z(j), h = NAV.hh[c];
     if (BIGMAP){ if (Math.hypot(x - SPAWN.x, zz - SPAWN.z) < 130 || (WORLD.stage && Math.hypot(x - WORLD.stage.x, zz - WORLD.stage.z) < 95)) z.low.push(c); continue; }   /* map hồ: quanh điểm xuất phát và quảng trường */
+    if (FARM){ if (zz > -124) z.low.push(c); continue; }   /* nông trại: sân, ruộng, triền hoa; không rải lên đồi thông phía sau */
     if (MAP !== 'lv'){ if (Math.hypot(x, zz) < 140) z.low.push(c); continue; }
     if (h < 1.2 && Math.hypot(x - 117, zz + 22) < 78) z.low.push(c); else if (h > 13.5 && h < 14.2 && x > 62 && x < 176) z.up.push(c); else if (h > 1.2 && x > 40) z.steps.push(c); }
   return z;
@@ -1878,7 +1889,7 @@ function dcBuild(d, g, put, metal){
 }
 /* ----- bảng "Quầy Hàng Của Tôi": mua quầy từ xa và mở trang trí ----- */
 function quayRender(){
-  let h = `<p>Mua thêm quầy khi đủ cấp, rồi trang trí để bán được giá hơn. ${MAP === 'cho' ? 'Đây là các sạp ở Chợ Đà Lạt.' : MAP === 'ho' ? 'Đây là các quầy quanh Hồ Xuân Hương.' : 'Đây là các quầy ở Quảng trường Lâm Viên.'}</p>`;
+  let h = `<p>Mua thêm quầy khi đủ cấp, rồi trang trí để bán được giá hơn. ${MAP === 'cho' ? 'Đây là các sạp ở Chợ Đà Lạt.' : MAP === 'ho' ? 'Đây là các quầy quanh Hồ Xuân Hương.' : FARM ? 'Đây là quầy ở Nông trại trong mơ.' : 'Đây là các quầy ở Quảng trường Lâm Viên.'}</p>`;
   STALLS.forEach(d => {
     const s = st(d.id);
     if (s.owned) h += row(d.name, `Cấp ${s.level} · kho ${s.stock}/${maxStock(d)} · giá ${fmt(salePrice(d))} xu · trang trí +${decoCount(d.id) * 5}%`, `<button class="gbtn green" data-act="dcopen:${d.id}">Trang trí</button>`);
@@ -1936,6 +1947,7 @@ function buildStall(d){
   if (own){
     if (d.id === 'banhtrang'){ put(new THREE.BoxGeometry(1.2, 0.16, 0.7), dark, -0.6, 1.34, 0); for (let i = 0; i < 3; i++) put(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 14), std('#e8902f'), -1.0 + i * 0.4, 1.44, 0.02); put(new THREE.BoxGeometry(0.5, 0.3, 0.5), std('#f2efe6'), 0.75, 1.41, 0); }
     else if (d.id === 'khoai'){ const fc = ['#f06ba8', '#ffd23f', '#9b6be0', '#e8453c', '#ffffff', '#ff9a3c']; for (let i = 0; i < 5; i++){ put(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 10), std('#c9a66b'), -1.15 + i * 0.57, 1.41, 0); for (let k = 0; k < 7; k++) put(new THREE.SphereGeometry(0.1, 7, 6), std(fc[(i + k) % 6]), -1.15 + i * 0.57 + Math.cos(k * 0.9) * 0.15, 1.66 + (k % 3) * 0.07, Math.sin(k * 0.9) * 0.15); put(new THREE.SphereGeometry(0.2, 7, 6), std('#3f8a3c'), -1.15 + i * 0.57, 1.58, 0); } }
+    else if (d.farm){ const fc = [['#7fc24a', '#b9e36d'], ['#f08a2a', '#f6a94a'], ['#e0283a', '#f0485a'], ['#7fa8f0', '#c59be8']]; for (let i = 0; i < 4; i++){ put(new THREE.BoxGeometry(0.6, 0.16, 0.86), std('#c9a66b'), -1.02 + i * 0.68, 1.34, 0); for (let k = 0; k < 12; k++) put(new THREE.IcosahedronGeometry(i === 0 ? 0.11 : 0.085, 0), std(fc[i][k % 2], { flatShading:true }), -1.22 + i * 0.68 + (k % 3) * 0.2, 1.47 + (i === 0 ? 0.02 : 0), -0.3 + Math.floor(k / 3) * 0.2); } }
     else if (d.cart){ put(new THREE.BoxGeometry(1.5, 0.12, 0.8), dark, -0.35, 1.32, 0); for (let i = 0; i < 6; i++){ const k = put(new THREE.SphereGeometry(0.13, 9, 7), std(i % 2 ? '#7a3f2a' : '#9a5a34', { roughness:0.9 }), -0.9 + (i % 3) * 0.42, 1.46, (i < 3 ? -0.17 : 0.17)); k.scale.set(1.6, 0.8, 0.9); } put(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), metal, 1.45, 1.2, -0.55).rotation.z = 1.1; }
     else if (d.id === 'cafe'){ for (let i = 0; i < 6; i++) put(new THREE.CylinderGeometry(0.07, 0.055, 0.17, 10), std('#ffffff'), -1.1 + i * 0.24, 1.35, 0.3); put(new THREE.BoxGeometry(0.55, 0.6, 0.45), dark, 0.75, 1.56, -0.1); put(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 10), metal, 0.1, 1.44, -0.15); }
     else { for (let i = 0; i < 4; i++){ put(new THREE.BoxGeometry(0.58, 0.1, 0.8), std('#c9a66b'), -1.02 + i * 0.68, 1.31, 0); for (let k = 0; k < 12; k++) put(new THREE.SphereGeometry(0.075, 7, 6), std(k % 5 ? '#d92b2b' : '#e8554a'), -1.22 + i * 0.68 + (k % 3) * 0.2, 1.41, -0.28 + Math.floor(k / 3) * 0.19); } }
@@ -2180,7 +2192,7 @@ function setExit(p){
   if (!setPath(p, path) && !setPath(p, NAV.wander(p.x, p.z, 14, 20, false))) p.dead = true;
 }
 function leaveQueue(p, msg){ const q = RT[p.stall].queue, i = q.indexOf(p); if (i >= 0) q.splice(i, 1); if (msg) floatText(p.x, p.y + 2.2, p.z, msg, '#ff8a80'); setExit(p); }
-for (let i = 0; i < 22; i++){ const p = makePerson('wander'); p.zone = i % 5 < 3 ? 'low' : 'up'; placePerson(p, randomSpot(p.zone)); people.push(p); }
+for (let i = 0; i < (FARM ? 7 : 22); i++){ const p = makePerson('wander'); p.zone = i % 5 < 3 ? 'low' : 'up'; placePerson(p, randomSpot(p.zone)); people.push(p); }
 /* Festival Hoa: chậu hoa rực rỡ quanh sân trên và cổng hoa ở đầu cầu thang lớn, chỉ có trong mùa festival */
 if (festOn()){
   const cols = [0xff6fa8, 0xffd23f, 0xb07cff, 0xff8a3d, 0x6fd3ff];
@@ -2213,7 +2225,7 @@ if (festOn()){
   }
 }
 /* người bán vé số đi rong ở sân dưới, thỉnh thoảng rao */
-for (let i = 0; i < 3; i++){ const p = makePerson('wander'); p.seller = true; p.call = rand(2, 6); p.zone = 'low'; placePerson(p, randomSpot('low')); p.sp = rand(1.0, 1.4); p.lbl = mkLabel('tag', '<b>Bán vé số</b>'); people.push(p); }
+for (let i = 0; i < (FARM ? 0 : 3); i++){ const p = makePerson('wander'); p.seller = true; p.call = rand(2, 6); p.zone = 'low'; placePerson(p, randomSpot('low')); p.sp = rand(1.0, 1.4); p.lbl = mkLabel('tag', '<b>Bán vé số</b>'); people.push(p); }
 let spawnAcc = 0;
 function spawnCustomer(list){
   const cands = list.filter(d => RT[d.id].queue.length < 6); if (!cands.length) return;
@@ -3246,13 +3258,15 @@ function placeCheckins(){ CHECKINS.forEach(c => place(c.lbl, c.x, c.y + 3.85, c.
 /* ================= Hành động quầy ================= */
 let nearId = null, T = 0, ctxKey = '', nearSeller = false;
 function sell(d, manual){
-  const s = st(d.id), r = RT[d.id]; const c = r.queue.shift(); if (!c) return;
-  s.stock--; if (festOn()) S.stats.festSold = (S.stats.festSold || 0) + 1; let price = salePrice(d); if (manual) price = price * 1.2 * comboMul();
+  const s = st(d.id), r = RT[d.id]; let fc = null; if (!r.queue.length) return;
+  if (d.farm){ fc = farmTake(); if (!fc) return; }   /* quầy nông sản: lấy một món đang bày, bán theo giá loại đó */
+  const c = r.queue.shift();
+  if (!fc) s.stock--; if (festOn()) S.stats.festSold = (S.stats.festSold || 0) + 1; let price = fc ? fc.sell * salePrice(d) / d.price : salePrice(d); if (manual) price = price * 1.2 * comboMul();
   if (c.vip){ price *= 3; S.gems += 2; S.stats.vip = (S.stats.vip || 0) + 1; toast('Khách sộp ghé quầy: giá gấp 3, thưởng 2 kim cương!', 'gold'); }
   price = Math.round(price);
   S.coins += price; S.stats.earned += price; S.sold++; if (manual) S.stats.served++; if (d.cart) S.stats.cartSold = (S.stats.cartSold || 0) + 1;
   if (S.order && S.order.stall === d.id) S.order.n++;
-  addExp(d.xp); floatText(d.x, d.y + 2.6, d.z + 0.8, '+' + fmt(price), '#ffd84a');
+  addExp(d.xp); floatText(d.x, d.y + 2.6, d.z + 0.8, (fc ? fc.name + ' ' : '') + '+' + fmt(price), '#ffd84a');
   if (d.id === 'veso' && Math.random() < 0.05){ S.gems += 2; S.stats.jackpots++; floatText(c.x, c.y + 2.6, c.z, 'Khách sộp! +2 kim cương', '#7fe3ff'); toast('Khách mua dâu boa bạn 2 kim cương!', 'gold'); }
   setExit(c); r.flash = 0.35; r.prog = 0;
   if (manual || nearId === d.id) sfx('coin');
@@ -3274,10 +3288,14 @@ function buyStall(id){
   toast(`Đã mở quầy ${d.name}!`, 'gold'); sfx('buy'); save(); ctxKey = '';
 }
 function restock(id){
-  const d = byId[id], s = st(id), need = maxStock(d) - s.stock;
+  const d = byId[id], s = st(id); if (d.farm){ farmStockAll(); return; }
+  let need = maxStock(d) - s.stock;
   if (need <= 0){ toast('Kho đã đầy.'); return; }
+  /* hàng nhà trồng: quầy cùng loại lấy nông sản trong kho nông trại trước, không tốn xu */
+  const fk = FARM_SUPPLY[id], FF = fk ? farmS() : null, own = fk ? Math.min(need, FF.kho[fk] || 0) : 0;
+  if (own > 0){ FF.kho[fk] -= own; s.stock += own; need -= own; farmStat(FF, 'supply', own); S.stats.restocks++; toast(`Đã nhập ${own} phần từ ${CROP[fk].name} nhà trồng (không tốn xu)`, 'gold'); sfx('buy'); save(); if (need <= 0) return; }
   const a = Math.min(need, Math.floor(S.coins / d.ing));
-  if (a <= 0){ toast(`Không đủ xu. Mỗi phần nguyên liệu giá ${fmt(d.ing)} xu.`, 'bad'); sfx('bad'); return; }
+  if (a <= 0){ if (!own){ toast(`Không đủ xu. Mỗi phần nguyên liệu giá ${fmt(d.ing)} xu.`, 'bad'); sfx('bad'); } return; }
   S.coins -= a * d.ing; s.stock += a; S.stats.restocks++; toast(`Đã nhập ${a} phần (-${fmt(a * d.ing)} xu)`); sfx('buy'); save();
 }
 function hireStaff(id){
@@ -3310,12 +3328,433 @@ function upgrade(id){
   S.coins -= c; s.level++; toast(`${d.name} lên cấp ${s.level}! Giá bán ${fmt(lvlPrice(d))} xu`, 'gold'); sfx('level'); save();
 }
 
+/* ================= Nông trại trong mơ =================
+   Vòng chơi: gieo hạt -> tưới, bón phân, bắt sâu -> thu hoạch vào kho -> bày lên Quầy Nông Sản bán cho khách, giao đơn hàng hoặc bán sỉ
+   -> lấy xu nâng cấp nông trại (thêm luống, mở giống mới, giếng, bù nhìn, nhà kính, tưới phun) và làm chuỗi nhiệm vụ nông trại.
+   Cây lớn theo giờ thật kể cả khi vắng mặt. Trạng thái nằm trong S.farm nên lưu chung với tiến trình, mở bảng Nông Trại ở map nào cũng được;
+   riêng gieo trồng phải đứng cạnh luống ở map nông trại. */
+const CROPS = [
+  { id:'xalach',   name:'Xà lách',        lv:1, seed:60,   t:60,   y:6, sell:60,   xp:4 },
+  { id:'carot',    name:'Cà rốt',         lv:1, seed:100,  t:120,  y:6, sell:90,   xp:6 },
+  { id:'dau',      name:'Dâu tây',        lv:2, seed:180,  t:240,  y:6, sell:150,  xp:10 },
+  { id:'camtucau', name:'Cẩm tú cầu',     lv:3, seed:260,  t:480,  y:5, sell:240,  xp:15 },
+  { id:'atiso',    name:'Atisô',          lv:4, seed:420,  t:900,  y:5, sell:380,  xp:24 },
+  { id:'hong',     name:'Hoa hồng',       lv:5, seed:650,  t:1800, y:5, sell:560,  xp:36 },
+  { id:'oaihuong', name:'Oải hương',      lv:6, seed:950,  t:3600, y:5, sell:800,  xp:55 },
+  { id:'caphe',    name:'Cà phê Arabica', lv:7, seed:1500, t:7200, y:5, sell:1200, xp:80 },
+];
+const CROP = {}; CROPS.forEach(c => { CROP[c.id] = c; });
+/* cấp nông trại: số luống, giá nâng lên cấp đó, cấp nhân vật cần có */
+const FARM_LV = [{ beds:4, cost:0, plv:1 }, { beds:6, cost:2500, plv:2 }, { beds:8, cost:8000, plv:3 }, { beds:10, cost:20000, plv:5 }, { beds:12, cost:45000, plv:7 }, { beds:14, cost:90000, plv:9 }, { beds:16, cost:180000, plv:11 }];
+const FARM_UP = [
+  { id:'well',   name:'Giếng nước',          d:'Tưới một lần đủ ẩm cho cả vụ. Đứng cạnh giếng có nút tưới mọi luống cùng lúc.', cost:4000,  flv:2 },
+  { id:'scare',  name:'Bù nhìn rơm',         d:'Đuổi sâu bọ: các luống gieo từ nay không còn bị sâu.', cost:6000,  flv:2 },
+  { id:'green',  name:'Nhà kính ươm giống',  d:'Cây giống khỏe hơn: mọi luống lớn nhanh hơn 25%.', cost:25000, flv:3 },
+  { id:'sprink', name:'Tưới phun tự động',   d:'Mọi luống luôn đủ ẩm, không cần tưới tay nữa.', cost:30000, flv:4, need:'well' },
+];
+const FARM_DRY = 0.35, FARM_BUG = 0.4, FARM_WHOLE = 0.6, FARM_ORDER_K = 1.5, FARM_STALL = 'f_nongsan';
+/* quầy ở các map khác nhập được hàng nhà trồng (không tốn xu): quầy -> loại nông sản */
+const FARM_SUPPLY = { veso:'dau', khoai:'camtucau', c_hoa:'camtucau', c_atiso:'atiso', h_hong:'hong', cafe:'caphe', h_cafe:'caphe' };
+function farmS(){
+  if (!S.farm || typeof S.farm !== 'object') S.farm = {};
+  const F = S.farm; F.lv = clamp(F.lv | 0, 1, FARM_LV.length); if (!Array.isArray(F.beds)) F.beds = [];
+  ['kho', 'shelf', 'up', 'st'].forEach(k => { if (!F[k] || typeof F[k] !== 'object') F[k] = {}; });
+  F.q = F.q | 0; if (!Array.isArray(F.orders)) F.orders = [];
+  return F;
+}
+const farmBedsOpen = F => FARM_LV[F.lv - 1].beds;
+const farmWetMs = (F, cr) => (F.up.well ? cr.t * 1.25 : Math.max(40, cr.t * 0.5)) * 1000;
+const farmFertCost = cr => Math.round(cr.seed * 0.6 / 10) * 10;
+const farmYield = b => Math.round(CROP[b.c].y * (b.f ? 1.5 : 1));
+const farmKhoTotal = () => { const k = farmS().kho; return CROPS.reduce((a, c) => a + (k[c.id] || 0), 0); };
+const farmShelfTotal = () => { const k = farmS().shelf; return CROPS.reduce((a, c) => a + (k[c.id] || 0), 0); };
+const farmStallDef = () => STALLS_ALL.find(d => d.id === FARM_STALL);
+const farmShelfCap = () => maxStock(farmStallDef());
+function farmShelfSync(){ st(FARM_STALL).stock = farmShelfTotal(); }
+function fmtDur(s){ s = Math.max(0, Math.round(s)); if (s < 60) return s + ' giây'; if (s < 3600) return Math.round(s / 60) + ' phút'; const h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60); return h + ' giờ' + (m ? ' ' + m + ' phút' : ''); }
+/* cây lớn từ lần cập nhật trước tới t1: đất ẩm lớn đủ tốc độ, đất khô còn 35%, có sâu còn 40%; nhà kính và phân bón mỗi thứ +25% */
+function farmGrow(F, b, t1){
+  const cr = CROP[b.c]; if (!cr) return; const TT = cr.t; let t = b.u || t1;
+  if (t1 <= t || b.g >= TT){ b.u = Math.max(t, t1); return; }
+  const base = (F.up.green ? 1.25 : 1) * (b.f ? 1.25 : 1), auto = !!F.up.sprink;
+  for (let k = 0; k < 8 && t < t1 && b.g < TT; k++){
+    const wet = auto || t < (b.w || 0), sp = base * (wet ? 1 : FARM_DRY) * (b.bug ? FARM_BUG : 1);
+    let tn = t1, hit = false; if (wet && !auto) tn = Math.min(tn, b.w);
+    if (b.ba && !b.bug && !b.bd){ const tb = t + Math.max(0, b.ba * TT - b.g) / sp * 1000; if (tb <= tn){ tn = tb; hit = true; } }
+    const tr = t + (TT - b.g) / sp * 1000; if (tr < tn){ tn = tr; hit = false; }
+    b.g = Math.min(TT, b.g + (tn - t) / 1000 * sp); t = tn; if (hit) b.bug = 1;
+  }
+  b.u = t1;
+}
+function farmTick(){ const F = farmS(), t = now(); for (let i = 0; i < F.beds.length; i++){ const b = F.beds[i]; if (b && b.c) farmGrow(F, b, t); } return F; }
+/* thời gian còn lại (giây) nếu giữ nguyên tình trạng hiện giờ */
+function farmLeft(F, b){ const cr = CROP[b.c], wet = F.up.sprink || now() < (b.w || 0), sp = (F.up.green ? 1.25 : 1) * (b.f ? 1.25 : 1) * (wet ? 1 : FARM_DRY) * (b.bug ? FARM_BUG : 1); return (cr.t - b.g) / sp; }
+const farmRipe = b => !!(b && b.c && b.g >= CROP[b.c].t);
+const farmDry = (F, b) => !!(b && b.c && !farmRipe(b) && !F.up.sprink && now() >= (b.w || 0));
+function farmStat(F, k, n){ F.st[k] = (F.st[k] || 0) + (n || 1); }
+function farmPlant(i, id){
+  const F = farmS(), cr = CROP[id]; if (!cr || i < 0 || i >= farmBedsOpen(F)) return false;
+  if (F.beds[i] && F.beds[i].c){ toast('Luống này đang có cây.'); return false; }
+  if (cr.lv > F.lv){ toast(`${cr.name} cần nông trại cấp ${cr.lv}.`, 'bad'); sfx('bad'); return false; }
+  if (S.coins < cr.seed){ toast(`Cần ${fmt(cr.seed)} xu mua hạt, còn thiếu ${fmt(cr.seed - S.coins)} xu.`, 'bad'); sfx('bad'); return false; }
+  S.coins -= cr.seed; F.beds[i] = { c:id, g:0, u:now(), w:0, ba:F.up.scare ? 0 : (Math.random() < 0.45 ? Math.round(rand(0.3, 0.7) * 100) / 100 : 0) };
+  F.last = id; farmStat(F, 'planted'); sfx('buy'); farmFloat(i, 'Gieo ' + cr.name, '#b6f08a'); save(); return true;
+}
+function farmWater(i, quiet){
+  const F = farmS(), b = F.beds[i]; if (!b || !b.c || farmRipe(b)) return false;
+  if (F.up.sprink){ if (!quiet) toast('Đã có tưới phun tự động.'); return false; }
+  farmGrow(F, b, now()); b.w = now() + farmWetMs(F, CROP[b.c]); farmStat(F, 'watered');
+  if (!quiet){ sfx('coin'); farmFloat(i, 'Tưới nước', '#8fd8ff'); save(); } return true;
+}
+function farmWaterAll(){
+  const F = farmS(); let n = 0; for (let i = 0; i < F.beds.length; i++){ const b = F.beds[i]; if (b && b.c && !farmRipe(b) && farmDry(F, b) && farmWater(i, true)) n++; }
+  if (n){ toast(`Đã tưới ${n} luống.`, 'gold'); sfx('coin'); save(); } else toast('Không có luống nào đang khô.');
+}
+function farmFert(i){
+  const F = farmS(), b = F.beds[i]; if (!b || !b.c || b.f || farmRipe(b)) return false; const cr = CROP[b.c], c = farmFertCost(cr);
+  if (S.coins < c){ toast(`Cần ${fmt(c)} xu mua phân bón.`, 'bad'); sfx('bad'); return false; }
+  farmGrow(F, b, now()); S.coins -= c; b.f = 1; farmStat(F, 'fert'); sfx('buy'); farmFloat(i, 'Bón phân: +50% sản lượng', '#ffe27a'); save(); return true;
+}
+function farmBugOff(i){
+  const F = farmS(), b = F.beds[i]; if (!b || !b.bug) return false;
+  farmGrow(F, b, now()); b.bug = 0; b.bd = 1; farmStat(F, 'bugs'); addExp(3); sfx('coin'); farmFloat(i, 'Bắt sâu xong  +3 EXP', '#b6f08a'); save(); return true;
+}
+function farmHarvest(i){
+  const F = farmS(), b = F.beds[i]; if (!b || !b.c) return false; farmGrow(F, b, now()); if (!farmRipe(b)) return false;
+  const cr = CROP[b.c], n = farmYield(b); F.kho[cr.id] = (F.kho[cr.id] || 0) + n; farmStat(F, 'harv'); farmStat(F, 'h_' + cr.id); farmStat(F, 'units', n);
+  F.beds[i] = null; addExp(cr.xp); sfx('level'); farmFloat(i, `+${n} ${cr.name}`, '#ffd84a'); save(); return true;
+}
+/* ----- kho, quầy, bán sỉ ----- */
+function farmToShelf(id, quiet){
+  const F = farmS(), free = farmShelfCap() - farmShelfTotal(), n = Math.min(free, F.kho[id] || 0);
+  if (n <= 0){ if (!quiet) toast(free <= 0 ? 'Quầy đã đầy. Nâng cấp quầy để bày thêm.' : 'Kho không còn loại này.'); return 0; }
+  F.kho[id] -= n; F.shelf[id] = (F.shelf[id] || 0) + n; farmStat(F, 'stocked', n); farmShelfSync(); return n;
+}
+function farmStockAll(quiet){
+  let n = 0; CROPS.slice().reverse().forEach(c => { n += farmToShelf(c.id, true); });   /* hàng giá cao lên quầy trước */
+  if (!quiet){ if (n){ toast(`Đã bày ${n} nông sản lên quầy.`, 'gold'); sfx('buy'); save(); } else toast(farmKhoTotal() ? 'Quầy đã đầy.' : 'Kho đang trống. Thu hoạch rồi quay lại bày hàng.'); }
+  return n;
+}
+/* lấy một món trên quầy cho khách: ngẫu nhiên theo số lượng đang bày */
+function farmTake(){
+  const F = farmS(), tot = farmShelfTotal(); if (tot <= 0){ farmShelfSync(); return null; }
+  let r = Math.random() * tot; for (const c of CROPS){ const n = F.shelf[c.id] || 0; if (n <= 0) continue; r -= n; if (r <= 0){ F.shelf[c.id] = n - 1; farmShelfSync(); farmStat(F, 'sold'); return c; } }
+  return null;
+}
+function farmWholesale(id){
+  const F = farmS(), n = F.kho[id] || 0, cr = CROP[id]; if (!n || !cr) return;
+  const v = Math.round(n * cr.sell * FARM_WHOLE); F.kho[id] = 0; S.coins += v; S.stats.earned += v; farmStat(F, 'whole', n); toast(`Bán sỉ ${n} ${cr.name}: +${fmt(v)} xu`, 'gold'); sfx('coin');
+}
+/* ----- đơn hàng ----- */
+const FARM_BUYERS = ['Quán cà phê ven hồ', 'Tiệm hoa Khu Hòa Bình', 'Bếp nhà hàng bên hồ', 'Sạp rau Chợ Đà Lạt', 'Homestay đồi thông', 'Tiệm mứt Đà Lạt', 'Đoàn khách tham quan', 'Tiệm bánh góc phố'];
+function farmOrderNew(F){
+  const av = CROPS.filter(c => c.lv <= F.lv), need = {}, k = av.length > 1 && Math.random() < 0.45 ? 2 : 1; let val = 0, xp = 0;
+  for (let j = 0; j < k; j++){ const c = av[Math.max(0, av.length - 1 - Math.floor(Math.pow(Math.random(), 1.6) * av.length))]; if (need[c.id]) continue; const n = Math.round(rand(4, 9) * (c.lv <= 2 ? 1.3 : 1)); need[c.id] = n; val += n * c.sell; xp += Math.round(n * c.xp / 3); }
+  const r = { coins:Math.round(val * FARM_ORDER_K / 10) * 10, exp:Math.max(5, xp) }; if (Math.random() < 0.3) r.gems = clamp(2 + Math.floor(val / 2500), 2, 8);
+  return { who:pick(FARM_BUYERS), need, r };
+}
+function farmOrders(){ const F = farmS(); for (let i = 0; i < 3; i++){ const o = F.orders[i]; if (!o || (o.wait && now() >= o.wait) || (!o.wait && !o.need)) F.orders[i] = farmOrderNew(F); } return F.orders; }
+const farmOrderOk = (F, o) => !!(o && o.need && Object.keys(o.need).every(k => (F.kho[k] || 0) >= o.need[k]));
+function farmOrderGive(i){
+  const F = farmS(), o = farmOrders()[i]; if (!o || !o.need) return;
+  if (!farmOrderOk(F, o)){ toast('Kho chưa đủ hàng cho đơn này.', 'bad'); sfx('bad'); return; }
+  Object.keys(o.need).forEach(k => { F.kho[k] -= o.need[k]; }); give(o.r); S.stats.earned += o.r.coins || 0; farmStat(F, 'orders'); F.orders[i] = { wait:now() + 45000 };
+  toast(`Đã giao đơn cho ${o.who}: +${rewardText(o.r)}`, 'gold'); sfx('level');
+}
+function farmOrderSkip(i){ const F = farmS(); if (F.orders[i] && F.orders[i].need){ F.orders[i] = { wait:now() + 90000 }; toast('Đã bỏ đơn. Đơn mới sẽ tới sau ít phút.'); } }
+/* ----- nâng cấp ----- */
+function farmLevelUp(){
+  const F = farmS(); if (F.lv >= FARM_LV.length){ toast('Nông trại đã đạt cấp tối đa.'); return; } const nx = FARM_LV[F.lv];
+  if (S.level < nx.plv){ toast(`Cần nhân vật cấp ${nx.plv} để nâng nông trại.`, 'bad'); sfx('bad'); return; }
+  if (S.coins < nx.cost){ toast(`Cần ${fmt(nx.cost)} xu, còn thiếu ${fmt(nx.cost - S.coins)} xu.`, 'bad'); sfx('bad'); return; }
+  S.coins -= nx.cost; F.lv++; const un = CROPS.filter(c => c.lv === F.lv).map(c => c.name);
+  toast(`Nông trại lên cấp ${F.lv}: ${nx.beds} luống` + (un.length ? ', mở hạt ' + un.join(', ') : ''), 'gold'); sfx('level'); if (FARM) farmLookAll();
+}
+function farmBuild(id){
+  const F = farmS(), u = FARM_UP.find(x => x.id === id); if (!u || F.up[id]) return;
+  if (F.lv < u.flv){ toast(`Cần nông trại cấp ${u.flv}.`, 'bad'); sfx('bad'); return; }
+  if (u.need && !F.up[u.need]){ toast('Cần xây ' + FARM_UP.find(x => x.id === u.need).name + ' trước.', 'bad'); sfx('bad'); return; }
+  if (S.coins < u.cost){ toast(`Cần ${fmt(u.cost)} xu, còn thiếu ${fmt(u.cost - S.coins)} xu.`, 'bad'); sfx('bad'); return; }
+  farmTick(); S.coins -= u.cost; F.up[id] = 1;
+  if (id === 'scare') F.beds.forEach(b => { if (b && b.c){ b.bug = 0; b.bd = 1; } });
+  if (id === 'well') F.beds.forEach(b => { if (b && b.c && now() < (b.w || 0)) b.w = now() + farmWetMs(F, CROP[b.c]); });
+  toast('Đã xây ' + u.name + '!', 'gold'); sfx('level'); if (FARM) farmLookAll();
+}
+/* ----- chuỗi nhiệm vụ nông trại ----- */
+const fst = k => F => F.st[k] || 0;
+const FQ = [
+  { t:'Gieo luống rau đầu tiên', tg:'bed', goal:1, p:fst('planted'), hint:'Đi qua sân tới các luống đất phía sau, đứng cạnh một luống rồi bấm Gieo hạt và chọn Xà lách.', r:{ coins:300, exp:10 } },
+  { t:'Tưới nước cho luống 2 lần', tg:'bed', goal:2, p:fst('watered'), hint:'Đứng cạnh luống đang khô, bấm Tưới nước. Đất ẩm thì cây lớn nhanh gần gấp ba.', r:{ coins:300, exp:10 } },
+  { t:'Thu hoạch 2 luống', tg:'bed', goal:2, p:fst('harv'), hint:'Cây chín thì bấm Thu hoạch. Nông sản được cất vào Kho nông sản.', r:{ coins:500, exp:15 } },
+  { t:'Bày nông sản lên Quầy Nông Sản', tg:'stall', goal:1, p:fst('stocked'), hint:'Tới Quầy Nông Sản ở mép sân phía cổng, bấm Bày hàng.', r:{ coins:400, exp:10 } },
+  { t:'Bán 10 nông sản ở quầy', tg:'stall', goal:10, p:fst('sold'), hint:'Khách tự tới xếp hàng. Đứng cạnh quầy để bán nhanh hơn, hoặc bấm Phục vụ để nhận thêm tiền boa.', r:{ coins:800, gems:5, exp:20 } },
+  { t:'Bón phân cho 2 luống', tg:'bed', goal:2, p:fst('fert'), hint:'Bón phân khi cây đang lớn: lớn nhanh hơn 25% và thu thêm một nửa sản lượng.', r:{ coins:600, exp:15 } },
+  { t:'Giao 1 đơn hàng', tg:'board', goal:1, p:fst('orders'), hint:'Mở Bảng nông trại (cạnh nhà gỗ, hoặc nút Nông Trại), vào tab Đơn hàng.', r:{ coins:800, gems:5 } },
+  { t:'Nâng nông trại lên cấp 2', tg:'board', goal:2, p:F => F.lv, hint:'Mở tab Nâng cấp trong bảng Nông Trại. Cấp 2 thêm 2 luống và mở hạt Dâu tây.', r:{ coins:1000, gems:5, exp:30 } },
+  { t:'Thu hoạch 3 luống dâu tây', tg:'bed', goal:3, p:fst('h_dau'), hint:'Dâu tây mở ở nông trại cấp 2, chín sau 4 phút nếu đủ nước.', r:{ coins:1500, exp:30 } },
+  { t:'Xây giếng nước', tg:'board', goal:1, p:F => F.up.well ? 1 : 0, hint:'Tab Nâng cấp: giếng giúp tưới một lần đủ ẩm cả vụ và tưới mọi luống cùng lúc.', r:{ gems:10 } },
+  { t:'Thu hoạch tổng 25 luống', goal:25, p:fst('harv'), hint:'Trồng xen cây ngắn ngày và dài ngày để lúc nào cũng có luống chín.', r:{ coins:4000, gems:10 } },
+  { t:'Nâng nông trại lên cấp 4', goal:4, p:F => F.lv, hint:'Cấp 4 mở hàng luống thứ hai và hạt Atisô.', r:{ gems:15, exp:60 } },
+  { t:'Giao 8 đơn hàng', goal:8, p:fst('orders'), hint:'Đơn hàng trả cao gấp rưỡi giá bán thường.', r:{ coins:8000, gems:10 } },
+  { t:'Dựng nhà kính ươm giống', goal:1, p:F => F.up.green ? 1 : 0, hint:'Nhà kính nằm phía đông ruộng, giúp mọi luống lớn nhanh hơn 25%.', r:{ gems:20 } },
+  { t:'Bán 300 nông sản ở quầy', goal:300, p:fst('sold'), hint:'Nâng cấp Quầy Nông Sản để bày được nhiều hàng và bán giá cao hơn.', r:{ coins:15000, gems:20 } },
+  { t:'Thu hoạch 5 luống hoa hồng', goal:5, p:fst('h_hong'), hint:'Hoa hồng mở ở nông trại cấp 5.', r:{ coins:10000, gems:15 } },
+  { t:'Nâng nông trại lên cấp tối đa', goal:FARM_LV.length, p:F => F.lv, hint:'Cấp 7 có đủ 16 luống và hạt Cà phê Arabica.', r:{ gems:60 } },
+  { t:'Thu hoạch 5 luống cà phê Arabica', goal:5, p:fst('h_caphe'), hint:'Cà phê cần 2 giờ, cứ gieo rồi quay lại sau.', r:{ coins:30000, gems:30 } },
+];
+function farmQuestClaim(){
+  const F = farmS(), q = FQ[F.q]; if (!q){ toast('Bạn đã xong chuỗi nhiệm vụ nông trại.'); return; }
+  if (q.p(F) >= q.goal){ give(q.r); toast('Hoàn thành nhiệm vụ nông trại: +' + rewardText(q.r), 'gold'); sfx('level'); F.q++; save(); updateHud(); const nq = FQ[F.q]; if (nq) setTimeout(() => toast('Nhiệm vụ mới: ' + nq.t), 600); }
+  else toast(q.hint);
+}
+/* dấu chỉ đường của nhiệm vụ nông trại: tới ruộng, tới quầy hoặc tới bảng nông trại */
+function farmQuestTarget(){
+  const F = farmS(), q = FQ[F.q]; if (!q || !q.tg || q.p(F) >= q.goal || !WORLD.farm) return null;
+  if (q.tg === 'stall'){ const d = byId[FARM_STALL]; return d ? { x:d.x, z:d.z, stall:d.id } : null; }
+  if (q.tg === 'board') return { x:WORLD.farm.board.x, z:WORLD.farm.board.z, label:'Bảng nông trại' };
+  const b0 = WORLD.farm.beds[0]; return { x:b0.x + 1, z:b0.z + b0.l / 2 + 1.6, label:'Ruộng rau' };
+}
+/* có việc cần làm ở nông trại: luống chín, nhận thưởng nhiệm vụ, hoặc đủ hàng giao đơn (chấm đỏ trên nút Nông Trại) */
+function farmAlert(){
+  const F = farmTick(), q = FQ[F.q]; if (q && q.p(F) >= q.goal) return true;
+  for (let i = 0; i < farmBedsOpen(F); i++) if (farmRipe(F.beds[i])) return true;
+  return F.orders.some(o => farmOrderOk(F, o));
+}
+/* ----- bảng Nông Trại (bốn tab) và bảng chọn hạt giống ----- */
+let farmTab = 'home', farmSel = -1;
+function frow(title, sub, btns, extra){ return `<div class="row fr">${extra || ''}<div class="rt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${btns ? `<div class="fbt">${btns}</div>` : ''}</div>`; }
+function farmBedText(F, i){
+  const b = F.beds[i]; if (i >= farmBedsOpen(F)) return 'Chưa mở';
+  if (!b || !b.c) return 'Luống trống'; const cr = CROP[b.c];
+  if (farmRipe(b)) return `<b style="color:#ffe27a">${cr.name}: thu hoạch được</b>`;
+  return `${cr.name} · còn <span data-fleft="${i}">${fmtDur(farmLeft(F, b))}</span>` + (b.bug ? ' · <span style="color:#ff9f94">có sâu</span>' : '') + (farmDry(F, b) ? ' · <span style="color:#9fd8ff">cần tưới</span>' : '') + (b.f ? ' · đã bón phân' : '');
+}
+function farmRender(){
+  const F = farmTick(), tabs = [['home', 'Tổng quan'], ['kho', 'Kho'], ['don', 'Đơn hàng'], ['up', 'Nâng cấp']]; farmOrders();
+  let h = '<div class="ftabs">' + tabs.map(([k, t]) => `<button class="gbtn${farmTab === k ? ' green' : ''}" data-act="fmtab:${k}">${t}</button>`).join('') + '</div>';
+  if (farmTab === 'home'){
+    const q = FQ[F.q], open = farmBedsOpen(F); let ripe = 0, grow = 0; for (let i = 0; i < open; i++){ const b = F.beds[i]; if (farmRipe(b)) ripe++; else if (b && b.c) grow++; }
+    h += row(`Nông trại cấp ${F.lv}`, `${open} luống · ${ripe} luống chín · ${grow} luống đang lớn · kho ${farmKhoTotal()} nông sản`, FARM ? '' : `<button class="gbtn green" data-act="fmgo">Về nông trại</button>`);
+    if (q){ const p = Math.min(q.p(F), q.goal), done = p >= q.goal; h += row('Nhiệm vụ: ' + q.t, (done ? 'Hoàn thành! ' : q.hint + ' ') + `Thưởng: ${rewardText(q.r)}<span class="pbar"><i style="width:${p / q.goal * 100}%"></i></span>`, done ? `<button class="gbtn" data-act="fmquest">Nhận</button>` : `<button class="gbtn" disabled>${fmt(p)}/${fmt(q.goal)}</button>`); }
+    else h += row('Nhiệm vụ nông trại', 'Bạn đã hoàn thành cả chuỗi nhiệm vụ nông trại.', '');
+    h += '<h3>Các luống</h3><div class="kv">'; for (let i = 0; i < open; i++) h += `<span>Luống ${i + 1}</span><b style="font-weight:600">${farmBedText(F, i)}</b>`; h += '</div>';
+    h += '<p>Gieo hạt, tưới và thu hoạch thì phải đứng cạnh luống ở nông trại. Cây vẫn lớn khi bạn sang map khác hoặc thoát game. Đất khô cây lớn rất chậm.</p>';
+  } else if (farmTab === 'kho'){
+    const cap = farmShelfCap(), on = farmShelfTotal(), sd = farmStallDef();
+    h += row('Quầy Nông Sản', `Đang bày ${on}/${cap} · quầy cấp ${st(FARM_STALL).level} · khách mua theo giá từng loại` + (FARM ? '' : ' · quầy chỉ bán khi bạn ở nông trại'), `<button class="gbtn green" data-act="fmstockall" ${farmKhoTotal() && on < cap ? '' : 'disabled'}>Bày tất cả</button>`);
+    let any = false;
+    CROPS.forEach(c => { const n = F.kho[c.id] || 0, m = F.shelf[c.id] || 0; if (!n && !m && c.lv > F.lv) return; any = true;
+      h += frow(`${c.name} × ${n}`, `Trên quầy ${m} · giá quầy ${fmt(Math.round(c.sell * salePrice(sd) / sd.price))} xu · bán sỉ ${fmt(Math.round(c.sell * FARM_WHOLE))} xu`,
+        `<button class="gbtn blue" data-act="fmshelf:${c.id}" ${n && on < cap ? '' : 'disabled'}>Bày quầy<small>${n && on < cap ? 'bày ' + Math.min(n, cap - on) + ' phần' : n ? 'quầy đầy' : 'kho hết'}</small></button><button class="gbtn" data-act="fmwhole:${c.id}" ${n ? '' : 'disabled'}>Bán sỉ<small>${n ? '+' + fmt(Math.round(n * c.sell * FARM_WHOLE)) + ' xu' : 'kho hết'}</small></button>`, `<span class="sw" style="background:${CROP_COL[c.id]}"></span>`); });
+    if (!any) h += '<p>Kho đang trống.</p>';
+    h += '<p>Bán ở quầy được giá cao nhất, bán sỉ cho thương lái thì có xu ngay nhưng chỉ được 60% giá. Dâu tây, cẩm tú cầu, atisô, hoa hồng và cà phê trong kho còn dùng để nhập hàng miễn phí cho các quầy cùng loại ở Quảng trường, Chợ và Hồ.</p>';
+  } else if (farmTab === 'don'){
+    h += '<p>Khách đặt hàng lấy thẳng từ kho, trả cao gấp rưỡi giá thường. Giao xong sẽ có đơn mới.</p>';
+    farmOrders().forEach((o, i) => {
+      if (!o.need){ h += row('Đang chờ đơn mới', `Đơn tiếp theo sau <span data-fwait="${i}">${mmss(o.wait - now())}</span>`, ''); return; }
+      const ok = farmOrderOk(F, o), need = Object.keys(o.need).map(k => `${o.need[k]} ${CROP[k].name} <span style="color:${(F.kho[k] || 0) >= o.need[k] ? '#b6f08a' : '#ff9f94'}">(có ${F.kho[k] || 0})</span>`).join(' + ');
+      h += frow(o.who, `Cần ${need}<br>Thưởng: ${rewardText(o.r)}`, `<button class="gbtn${ok ? ' green' : ' poor'}" data-act="fmorder:${i}" ${ok ? '' : 'disabled'}>Giao hàng<small>${ok ? 'đủ hàng' : 'chưa đủ hàng'}</small></button><button class="gbtn" data-act="fmskip:${i}">Bỏ đơn<small>đợi đơn khác</small></button>`);
+    });
+  } else {
+    if (F.lv < FARM_LV.length){ const nx = FARM_LV[F.lv], un = CROPS.filter(c => c.lv === F.lv + 1).map(c => c.name), ok = S.level >= nx.plv && S.coins >= nx.cost;
+      h += row(`Nông trại cấp ${F.lv} → ${F.lv + 1}`, `Thêm ${nx.beds - FARM_LV[F.lv - 1].beds} luống (tổng ${nx.beds})` + (un.length ? ' · mở hạt ' + un.join(', ') : '') + ` · cần nhân vật cấp ${nx.plv}`, `<button class="gbtn${ok ? ' green' : ' poor'}" data-act="fmlv">Nâng cấp<small>${S.level < nx.plv ? 'Cần cấp ' + nx.plv : fmt(nx.cost) + ' xu'}</small></button>`); }
+    else h += row(`Nông trại cấp ${F.lv}`, 'Đã đạt cấp tối đa: đủ 16 luống và mọi loại hạt.', '<button class="gbtn" disabled>Tối đa</button>');
+    h += '<h3>Công trình</h3>';
+    FARM_UP.forEach(u => { const has = !!F.up[u.id], lock = F.lv < u.flv || (u.need && !F.up[u.need]), ok = !lock && S.coins >= u.cost;
+      h += row(u.name, u.d + (has ? '' : ` · cần nông trại cấp ${u.flv}` + (u.need ? ' và ' + FARM_UP.find(x => x.id === u.need).name : '')), has ? '<button class="gbtn" disabled>Đã xây</button>' : `<button class="gbtn${ok ? ' green' : ' poor'}" data-act="fmbuild:${u.id}">Xây<small>${lock ? (F.lv < u.flv ? 'Cần cấp ' + u.flv : 'Cần giếng') : fmt(u.cost) + ' xu'}</small></button>`); });
+    const sd = farmStallDef(), ss = st(FARM_STALL);
+    h += '<h3>Quầy Nông Sản</h3>' + row(`Quầy cấp ${ss.level}/${MAXLV}`, `Bày được ${farmShelfCap()} nông sản · giá bán +${Math.round((lvlPrice(sd) / sd.price - 1) * 100)}% · mỗi cấp thêm 10 chỗ bày và +22% giá`, ss.level >= MAXLV ? '<button class="gbtn" disabled>Tối đa</button>' : `<button class="gbtn${S.coins >= upgCost(sd) ? ' green' : ' poor'}" data-act="fmstallup">Nâng cấp<small>${fmt(upgCost(sd))} xu</small></button>`);
+  }
+  modalTick = () => { const FF = farmTick(); let redo = false;
+    document.querySelectorAll('[data-fleft]').forEach(el => { const b = FF.beds[+el.dataset.fleft]; if (!b || !b.c || farmRipe(b)) redo = true; else el.textContent = fmtDur(farmLeft(FF, b)); });
+    document.querySelectorAll('[data-fwait]').forEach(el => { const o = FF.orders[+el.dataset.fwait]; if (!o || !o.wait || now() >= o.wait) redo = true; else el.textContent = mmss(o.wait - now()); });
+    if (redo) renderModal(); };
+  return h;
+}
+function seedRender(){
+  const F = farmS(); let h = `<p>Chọn hạt để gieo vào luống ${farmSel + 1}. Bạn đang có ${fmt(S.coins)} xu.</p>`;
+  CROPS.forEach(c => { const lock = c.lv > F.lv, ok = !lock && S.coins >= c.seed;
+    h += row(c.name, lock ? `Mở ở nông trại cấp ${c.lv}` : `Chín sau ${fmtDur(c.t)} · thu ${c.y} phần · bán ${fmt(c.sell)} xu/phần · +${c.xp} EXP`, lock ? `<button class="gbtn" disabled>Cấp ${c.lv}</button>` : `<button class="gbtn${ok ? ' green' : ' poor'}" data-act="fmplant:${c.id}">Gieo<small>${fmt(c.seed)} xu</small></button>`, `<span class="sw" style="background:${CROP_COL[c.id]}"></span>`); });
+  return h;
+}
+/* trả về true nếu hộp thoại đã tự xử lý xong (đóng hoặc chuyển bảng), không cần vẽ lại */
+function farmModalAct(a, id){
+  if (a === 'fmtab'){ farmTab = id; }
+  else if (a === 'fmgo'){ closeModal(); portalGo(MAPS.find(m => m.id === 'farm')); return true; }
+  else if (a === 'fmquest'){ farmQuestClaim(); }
+  else if (a === 'fmstockall'){ farmStockAll(); }
+  else if (a === 'fmshelf'){ const n = farmToShelf(id); if (n){ toast(`Đã bày ${n} ${CROP[id].name} lên quầy.`, 'gold'); sfx('buy'); } }
+  else if (a === 'fmwhole'){ farmWholesale(id); }
+  else if (a === 'fmorder'){ farmOrderGive(+id); }
+  else if (a === 'fmskip'){ farmOrderSkip(+id); }
+  else if (a === 'fmlv'){ farmLevelUp(); }
+  else if (a === 'fmbuild'){ farmBuild(id); }
+  else if (a === 'fmstallup'){ const sd = farmStallDef(), ss = st(FARM_STALL), c = upgCost(sd); if (ss.level >= MAXLV) toast('Quầy đã đạt cấp tối đa.'); else if (S.coins < c){ toast(`Cần ${fmt(c)} xu để nâng cấp quầy.`, 'bad'); sfx('bad'); } else { S.coins -= c; ss.level++; toast(`Quầy Nông Sản lên cấp ${ss.level}: bày được ${farmShelfCap()} nông sản`, 'gold'); sfx('level'); } }
+  else if (a === 'fmplant'){ if (farmPlant(farmSel, id)){ closeModal(); updateHud(); ctxKey = ''; return true; } }
+  return false;
+}
+/* ----- hình 3D của luống và cây (chỉ ở map nông trại) ----- */
+const CROP_COL = { xalach:'#8fd05a', carot:'#f08a2a', dau:'#e0283a', camtucau:'#7fa8f0', atiso:'#8fae8a', hong:'#e0263f', oaihuong:'#8f6ad6', caphe:'#7a3b22' };
+const FV = { beds:[], near:null, acc:9, sel:null, blades:null, nodes:null, lbls:[] };
+const CG = { cache:{}, ico:null, cone:null, mat:null, soilD:null, soilW:null, lockM:null };
+function cropGeo(id, stg, bug, len){
+  const key = id + stg + (bug ? 'b' : ''); if (CG.cache[key]) return CG.cache[key];
+  if (!CG.ico){ CG.ico = new THREE.IcosahedronGeometry(1, 0); const c = new THREE.ConeGeometry(1, 1, 5).toNonIndexed(); c.translate(0, 0.5, 0); CG.cone = c; }
+  const pos = [], col = [], R = rng(id.length * 131 + stg * 17 + id.charCodeAt(0));
+  const add = (g, x, y, z, sx, sy, sz, hex) => { const p = g.attributes.position, c = C(hex), k = 0.9 + R() * 0.2; for (let i = 0; i < p.count; i++){ pos.push(p.getX(i) * sx + x, p.getY(i) * sy + y, p.getZ(i) * sz + z); col.push(c.r * k, c.g * k, c.b * k); } };
+  const ico = (x, y, z, r, hex, fy) => add(CG.ico, x, y, z, r, r * (fy || 1), r, hex), cone = (x, y, z, r, hgt, hex) => add(CG.cone, x, y, z, r, hgt, r, hex);
+  const two = id === 'xalach' || id === 'carot' || id === 'dau' || id === 'oaihuong', k = [0.3, 0.55, 0.82, 1][stg], y0 = 0.24, n = two ? 9 : 8, sp = (len - 0.9) / (n - 1);
+  for (let row = 0; row < (two ? 2 : 1); row++) for (let i = 0; i < n; i++){
+    const x = (two ? (row ? 0.24 : -0.24) : 0) + (R() - 0.5) * 0.06, z = -len / 2 + 0.45 + i * sp + (two && row ? sp * 0.5 - 0.2 : 0) + (R() - 0.5) * 0.08;
+    if (stg === 0){ cone(x - 0.03, y0, z, 0.03, 0.13, '#7fcf55'); cone(x + 0.03, y0, z + 0.02, 0.03, 0.1, '#6fbf4f'); continue; }
+    if (id === 'xalach'){ ico(x, y0 + 0.08 * k, z, 0.21 * k, '#6fb944', 0.6); if (stg >= 2) ico(x, y0 + 0.13 * k, z, 0.12 * k, '#b9e36d', 0.8); }
+    else if (id === 'carot'){ for (let q = 0; q < 3; q++) cone(x + Math.cos(q * 2.1) * 0.05, y0, z + Math.sin(q * 2.1) * 0.05, 0.05, 0.4 * k, q ? '#4f9a3a' : '#63b04a'); if (stg === 3) ico(x, y0 + 0.02, z, 0.075, '#f08a2a', 0.7); }
+    else if (id === 'dau'){ ico(x, y0 + 0.07 * k, z, 0.2 * k, '#3f8a3a', 0.55); if (stg === 2) ico(x + 0.08, y0 + 0.16, z, 0.04, '#ffffff'); if (stg === 3) for (let q = 0; q < 3; q++) ico(x + Math.cos(q * 2.1 + i) * 0.15, y0 + 0.07, z + Math.sin(q * 2.1 + i) * 0.15, 0.055, q % 2 ? '#e0283a' : '#f0485a'); }
+    else if (id === 'camtucau'){ ico(x, y0 + 0.22 * k, z, 0.3 * k, '#3f8f45', 0.85); if (stg === 2) ico(x, y0 + 0.5 * k, z, 0.1, '#cfe3f5'); if (stg === 3) [['#7fa8f0', 0, 0.56, 0], ['#c59be8', 0.2, 0.42, 0.12], ['#f0a3c8', -0.18, 0.44, -0.12]].forEach(([c, dx, dy, dz], q) => ico(x + dx, y0 + dy, z + dz, 0.16, [c, '#7fa8f0', '#a8c4f5'][(i + q) % 3]));  }
+    else if (id === 'atiso'){ for (let q = 0; q < 5; q++){ const a = q * 1.257 + i; cone(x + Math.cos(a) * 0.14 * k, y0, z + Math.sin(a) * 0.14 * k, 0.09 * k, 0.5 * k, q % 2 ? '#8fae8a' : '#a3bf9d'); } if (stg >= 2) cone(x, y0, z, 0.04, 0.72 * k, '#7d9a72'); if (stg === 3){ ico(x, y0 + 0.78, z, 0.13, '#7d8f5a', 1.15); ico(x, y0 + 0.93, z, 0.06, '#8a5fb0'); } }
+    else if (id === 'hong'){ cone(x, y0, z, 0.03, 0.34 * k, '#5a4630'); ico(x, y0 + 0.36 * k, z, 0.27 * k, '#2f7a3a', 0.9); if (stg === 3) [[0, 0.62, 0], [0.19, 0.46, 0.08], [-0.17, 0.5, -0.1], [0.04, 0.5, -0.2]].forEach(([dx, dy, dz], q) => ico(x + dx, y0 + dy, z + dz, 0.085, (i + q) % 3 ? '#e0263f' : '#f47a9a')); }
+    else if (id === 'oaihuong'){ for (let q = 0; q < 4; q++){ const a = q * 1.57 + i; cone(x + Math.cos(a) * 0.07, y0, z + Math.sin(a) * 0.07, 0.07 * k, 0.34 * k, '#7f9f6a'); if (stg === 3) cone(x + Math.cos(a) * 0.09, y0 + 0.28, z + Math.sin(a) * 0.09, 0.04, 0.34, q % 2 ? '#8f6ad6' : '#a98be0'); } }
+    else { cone(x, y0, z, 0.04, 0.5 * k, '#5a4630'); ico(x, y0 + 0.56 * k, z, 0.36 * k, '#2a6b35', 1.15); if (stg === 3) for (let q = 0; q < 6; q++){ const a = q * 1.05 + i; ico(x + Math.cos(a) * 0.3, y0 + 0.4 + (q % 3) * 0.14, z + Math.sin(a) * 0.3, 0.05, '#c8202f'); } }
+  }
+  if (bug) for (let i = 0; i < 6; i++) ico((R() - 0.5) * 0.6, y0 + 0.35 + R() * 0.4, -len / 2 + 0.6 + R() * (len - 1.2), 0.06, '#4a2416');
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); g.computeBoundingSphere();
+  return (CG.cache[key] = g);
+}
+function farmFloat(i, txt, colr){ const v = FV.beds[i]; if (v) floatText(v.d.x, v.d.y + 1.5, v.d.z, txt, colr); }
+function farmBedLook(i){
+  const v = FV.beds[i]; if (!v) return; const F = farmS(), b = F.beds[i], open = i < farmBedsOpen(F), t = now();
+  const stg = b && b.c ? (farmRipe(b) ? 3 : b.g / CROP[b.c].t < 0.3 ? 0 : b.g / CROP[b.c].t < 0.65 ? 1 : 2) : -1, wet = !!(b && b.c && (F.up.sprink || t < (b.w || 0)));
+  const key = !open ? 'L' : stg < 0 ? 'E' : b.c + stg + (b.bug ? 'b' : '') + (wet ? 'w' : '');
+  if (v.key === key) return; v.key = key;
+  v.soil.visible = open; v.lock.visible = !open; v.soil.material = wet ? CG.soilW : CG.soilD;
+  if (v.crop){ v.g.remove(v.crop); v.crop = null; }
+  if (open && stg >= 0){ v.crop = new THREE.Mesh(cropGeo(b.c, stg, !!b.bug, v.d.l), CG.mat); v.crop.castShadow = true; v.g.add(v.crop); }
+}
+function farmLookAll(){
+  FV.beds.forEach((v, i) => { v.key = ''; farmBedLook(i); }); const F = farmS(), N = FV.nodes; if (!N) return;
+  const set = (k, on) => { if (N[k]) N[k].visible = on; };
+  set('pre_green', !F.up.green); set('up_green', !!F.up.green); set('up_green_glass', !!F.up.green); set('pre_well', !F.up.well); set('up_well', !!F.up.well); set('up_scare', !!F.up.scare); set('up_sprink', !!F.up.sprink);
+}
+function farmModelReady(){
+  FV.nodes = {}; ['pre_green', 'up_green', 'up_green_glass', 'pre_well', 'up_well', 'up_scare', 'up_sprink', 'windmill_blades'].forEach(k => { FV.nodes[k] = model.getObjectByName(k) || null; });
+  FV.blades = FV.nodes.windmill_blades; farmLookAll();
+}
+if (FARM && WORLD.farm){
+  { const qh = document.querySelector('#quest .qh-t'); if (qh) qh.textContent = 'Việc nông trại'; }
+  CG.mat = new THREE.MeshLambertMaterial({ vertexColors:true }); CG.soilD = lamb('#8a623f'); CG.soilW = lamb('#54392a'); CG.lockM = lamb('#7c9a58');
+  WORLD.farm.beds.forEach((d, i) => {
+    const g = new THREE.Group(); g.position.set(d.x, d.y, d.z);
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.26, d.l), CG.soilD); soil.position.y = 0.12; soil.receiveShadow = true; g.add(soil);
+    const lock = new THREE.Group(), lb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.07, d.l), CG.lockM); lb.position.y = 0.04; lock.add(lb);
+    [[-0.5, -d.l / 2], [0.5, -d.l / 2], [-0.5, d.l / 2], [0.5, d.l / 2]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), lamb('#c79a63')); p.position.set(x, 0.25, z); lock.add(p); }); g.add(lock);
+    scene.add(g); FV.beds.push({ g, soil, lock, crop:null, key:'', d, lbl:mkLabel('tag fm', ''), txt:'' });
+  });
+  { const sel = new THREE.Group(), sm = new THREE.MeshBasicMaterial({ color:0xffd23f }), L = WORLD.farm.beds[0].l;
+    [[0.64, 0, 0.07, L + 0.5], [-0.64, 0, 0.07, L + 0.5], [0, L / 2 + 0.22, 1.35, 0.07], [0, -L / 2 - 0.22, 1.35, 0.07]].forEach(([x, z, w, dp]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, dp), sm); m.position.set(x, 0.04, z); sel.add(m); });
+    sel.visible = false; scene.add(sel); FV.sel = sel; }
+  const W = WORLD.farm; [['board', 'Bảng nông trại', 'Đơn hàng · Nâng cấp · Nhiệm vụ', 2.9], ['kho', 'Kho nông sản', 'Xem kho · Bày quầy · Bán sỉ', 4.2]].forEach(([k, t, s, hgt]) => { FV.lbls.push({ el:mkLabel('tag', `<b>${t}</b><span class="s gold">${s}</span>`), x:W[k].x - (k === 'board' ? 1.4 : -1.6), y:W[k].y + hgt, z:W[k].z }); });
+  farmLookAll();
+}
+/* điểm tương tác gần người chơi nhất: luống (ưu tiên luống trước mặt), bảng nông trại, cửa kho, giếng */
+function farmNearest(){
+  const F = farmS(); let best = null, bs = 1.75;
+  FV.beds.forEach((v, i) => { const dx = Math.max(Math.abs(P.x - v.d.x) - 0.5, 0), dz = Math.max(Math.abs(P.z - v.d.z) - v.d.l / 2, 0), d = Math.hypot(dx, dz); if (d > 1.75) return;
+    const fx = v.d.x - P.x, fl = Math.abs(fx) || 1, sc = d - 0.35 * (fx / fl) * Math.sin(P.ang); if (sc < bs){ bs = sc; best = { type:'bed', i }; } });
+  if (best) return best; const W = WORLD.farm;
+  if (Math.hypot(P.x - W.board.x, P.z - W.board.z) < 3.2) return { type:'board' };
+  if (Math.hypot(P.x - W.kho.x, P.z - W.kho.z) < 3.6) return { type:'kho' };
+  if (Math.hypot(P.x - W.well.x, P.z - W.well.z) < 3.4) return { type:'well' };
+  return null;
+}
+function updateFarm(dt){
+  if (FV.blades) FV.blades.rotation.z += dt * 0.55;
+  FV.acc += dt; if (FV.acc < 0.3) return; FV.acc = 0;
+  const F = farmTick(); for (let i = 0; i < FV.beds.length; i++) farmBedLook(i);
+  FV.near = farmNearest(); const nb = FV.near && FV.near.type === 'bed' ? FV.beds[FV.near.i] : null;
+  FV.sel.visible = !!nb; if (nb) FV.sel.position.set(nb.d.x, nb.d.y, nb.d.z);
+  /* nhãn trên luống: luống đang đứng cạnh ghi đủ tên cây và thời gian; các luống khác chỉ báo một chữ khi có việc cần làm */
+  const open = farmBedsOpen(F);
+  FV.beds.forEach((v, i) => { const b = F.beds[i], me = nb === v; let h = '';
+    if (i >= open){ if (me) h = `<span class="s">Mở ở nông trại cấp ${v.d.lv}</span>`; }
+    else if (!b || !b.c){ if (me) h = '<span class="s">Luống trống</span>'; }
+    else { const cr = CROP[b.c];
+      if (farmRipe(b)) h = me ? `<b>${cr.name}</b><span class="s gold">Thu hoạch được</span>` : '<span class="s gold">Chín</span>';
+      else if (b.bug) h = me ? `<b>${cr.name}</b><span class="s red">Có sâu · còn ${fmtDur(farmLeft(F, b))}</span>` : '<span class="s red">Sâu</span>';
+      else if (farmDry(F, b)) h = me ? `<b>${cr.name}</b><span class="s" style="color:#9fd8ff">Cần tưới · còn ${fmtDur(farmLeft(F, b))}</span>` : '<span class="s" style="color:#9fd8ff">Khô</span>';
+      else if (me) h = `<b>${cr.name}</b><span class="s">còn ${fmtDur(farmLeft(F, b))}</span>`; }
+    if (v.txt !== h){ v.txt = h; v.lbl.innerHTML = h; } });
+}
+function placeFarm(){
+  FV.beds.forEach(v => { if (v.txt) place(v.lbl, v.d.x, v.d.y + 1.55, v.d.z, 26); else if (v.lbl.style.display !== 'none') v.lbl.style.display = 'none'; });
+  FV.lbls.forEach(l => place(l.el, l.x, l.y, l.z, 34));
+}
+/* bảng thao tác khi đứng cạnh luống, bảng nông trại, kho, giếng; trả về true nếu đã vẽ */
+function farmCtx(el){
+  const nr = FV.near; if (!nr) return false; const F = farmS(); el.hidden = false;
+  const setHTML = (id, v) => { if (hudCache[id] !== v){ hudCache[id] = v; $(id).innerHTML = v; } };
+  const btns = (key, html) => { if (ctxKey !== key){ ctxKey = key; $('cBtns').innerHTML = html; Object.keys(hudCache).filter(k => k.startsWith('c')).forEach(k => delete hudCache[k]); } };
+  if (nr.type === 'board' || nr.type === 'kho'){
+    const kho = nr.type === 'kho'; btns('farm:' + nr.type, `<button class="gbtn green" data-act="${kho ? 'fmkho' : 'fmopen'}">${kho ? 'Mở kho' : 'Mở bảng'}<small>${kho ? 'Bày quầy · Bán sỉ' : 'Nhiệm vụ · Đơn hàng · Nâng cấp'}</small></button>` + (kho ? '<button class="gbtn blue" data-act="fmstockall">Bày tất cả lên quầy<small>Hàng giá cao bày trước</small></button>' : '<button class="gbtn blue" data-act="fmdon">Đơn hàng<small>Giao hàng lấy thưởng</small></button>'));
+    setHTML('cName', kho ? 'Kho nông sản' : 'Bảng nông trại'); setHTML('cLv', `Nông trại cấp ${F.lv}`);
+    setHTML('cStats', kho ? `Trong kho <b>${farmKhoTotal()}</b> nông sản · trên quầy <b>${farmShelfTotal()}/${farmShelfCap()}</b>` : `${farmBedsOpen(F)} luống · ${F.orders.filter(o => farmOrderOk(F, o)).length} đơn đủ hàng giao`);
+    return true;
+  }
+  if (nr.type === 'well'){
+    const dry = F.beds.filter(b => farmDry(F, b)).length;
+    btns('farm:well:' + !!F.up.well + !!F.up.sprink, F.up.well ? (F.up.sprink ? '<button class="gbtn" disabled>Đang tưới tự động<small>Không cần tưới tay</small></button>' : '<button class="gbtn green" data-act="fmwaterall" id="cWall"></button>') : '<button class="gbtn" data-act="fmup">Xây giếng nước<small>Mở tab Nâng cấp</small></button>');
+    setHTML('cName', 'Giếng nước'); setHTML('cLv', F.up.well ? 'Đã xây' : 'Chưa xây'); setHTML('cStats', F.up.well ? `Đang có <b>${dry}</b> luống khô` : `Giếng giúp tưới một lần đủ ẩm cả vụ và tưới mọi luống cùng lúc · ${fmt(FARM_UP[0].cost)} xu, cần nông trại cấp ${FARM_UP[0].flv}`);
+    if (F.up.well && !F.up.sprink){ setHTML('cWall', `Tưới tất cả luống<small>${dry} luống đang khô</small>`); $('cWall').disabled = !dry; }
+    return true;
+  }
+  const i = nr.i, b = F.beds[i], open = i < farmBedsOpen(F), d = FV.beds[i].d;
+  setHTML('cName', `Luống ${i + 1}`);
+  if (!open){ btns('farm:lock:' + i, '<button class="gbtn" data-act="fmup">Nâng cấp nông trại<small>Mở thêm luống</small></button>'); setHTML('cLv', 'Chưa mở'); setHTML('cStats', `Luống này mở khi nông trại đạt <b>cấp ${d.lv}</b>.`); return true; }
+  if (!b || !b.c){
+    const last = CROP[F.last] && CROP[F.last].lv <= F.lv ? CROP[F.last] : null;
+    btns('farm:empty:' + i + ':' + (last ? last.id : ''), '<button class="gbtn green" data-act="fmseed">Gieo hạt<small>Chọn loại cây</small></button>' + (last ? `<button class="gbtn blue" data-act="fmre" id="cRe"></button>` : ''));
+    setHTML('cLv', 'Luống trống'); setHTML('cStats', 'Đất đã xới sẵn. Chọn hạt giống để gieo.'); if (last){ setHTML('cRe', `Gieo lại ${last.name}<small>${fmt(last.seed)} xu</small>`); $('cRe').classList.toggle('poor', S.coins < last.seed); }
+    return true;
+  }
+  const cr = CROP[b.c], ripe = farmRipe(b), dry = farmDry(F, b);
+  if (ripe){ btns('farm:ripe:' + i, '<button class="gbtn green" data-act="fmharv" id="cHarv"></button>'); setHTML('cLv', 'Đã chín'); setHTML('cStats', `<b>${cr.name}</b> đã chín, thu được <b>${farmYield(b)}</b> phần · +${cr.xp} EXP`); setHTML('cHarv', `Thu hoạch<small>+${farmYield(b)} ${cr.name}</small>`); return true; }
+  btns('farm:grow:' + i + ':' + !!b.bug + ':' + !!b.f + ':' + !!F.up.sprink, (b.bug ? '<button class="gbtn green" data-act="fmbug">Bắt sâu<small>+3 EXP</small></button>' : '') + (F.up.sprink ? '' : '<button class="gbtn blue" data-act="fmwater" id="cWater"></button>') + (b.f ? '<button class="gbtn" disabled>Đã bón phân<small>+50% sản lượng</small></button>' : '<button class="gbtn" data-act="fmfert" id="cFert"></button>'));
+  setHTML('cLv', b.bug ? 'Có sâu' : dry ? 'Đất khô' : 'Đang lớn');
+  setHTML('cStats', `<b>${cr.name}</b> · ${Math.floor(b.g / cr.t * 100)}% · còn <b>${fmtDur(farmLeft(F, b))}</b>` + (b.bug ? ' · sâu làm cây lớn chậm' : dry ? ' · đất khô, cây lớn rất chậm' : F.up.sprink ? ' · tưới tự động' : ` · đất ẩm thêm ${fmtDur((b.w - now()) / 1000)}`));
+  if (!F.up.sprink){ setHTML('cWater', dry ? 'Tưới nước<small>Cây lớn nhanh gần gấp 3</small>' : 'Tưới thêm<small>Đất đang ẩm</small>'); $('cWater').classList.toggle('green', dry); $('cWater').classList.toggle('blue', !dry); }
+  if (!b.f){ setHTML('cFert', `Bón phân<small>${fmt(farmFertCost(cr))} xu · +50% sản lượng</small>`); $('cFert').classList.toggle('poor', S.coins < farmFertCost(cr)); }
+  return true;
+}
+function farmCtxAct(a){
+  const nr = FV.near, i = nr && nr.type === 'bed' ? nr.i : -1;
+  if (a === 'fmopen'){ farmTab = 'home'; openModal('farm'); }
+  else if (a === 'fmkho'){ farmTab = 'kho'; openModal('farm'); }
+  else if (a === 'fmdon'){ farmTab = 'don'; openModal('farm'); }
+  else if (a === 'fmup'){ farmTab = 'up'; openModal('farm'); }
+  else if (a === 'fmstockall') farmStockAll();
+  else if (a === 'fmwaterall') farmWaterAll();
+  else if (i < 0) return false;
+  else if (a === 'fmseed'){ farmSel = i; openModal('seed'); }
+  else if (a === 'fmre'){ farmPlant(i, farmS().last); }
+  else if (a === 'fmwater') farmWater(i);
+  else if (a === 'fmfert') farmFert(i);
+  else if (a === 'fmbug') farmBugOff(i);
+  else if (a === 'fmharv') farmHarvest(i);
+  else return false;
+  FV.acc = 9; ctxKey = ''; return true;
+}
+/* phím E ở nông trại: làm việc cần nhất với luống đang đứng cạnh */
+function farmPrimary(){
+  const nr = FV.near; if (!nr) return; if (nr.type !== 'bed'){ farmCtxAct(nr.type === 'kho' ? 'fmkho' : nr.type === 'well' ? (farmS().up.well ? 'fmwaterall' : 'fmup') : 'fmopen'); return; }
+  const F = farmS(), b = F.beds[nr.i]; if (nr.i >= farmBedsOpen(F)) return;
+  farmCtxAct(!b || !b.c ? (CROP[F.last] ? 'fmre' : 'fmseed') : farmRipe(b) ? 'fmharv' : b.bug ? 'fmbug' : farmDry(F, b) ? 'fmwater' : 'fmfert');
+}
+
 /* ================= Điều khiển & camera ================= */
 const keys = {}, J = { x:0, y:0 };
 let runOn = false, yaw = 0, pitch = 0.2, camDist = 7.5, dragging = false;
 function jump(){ if (P.j <= 0 && P.vy === 0) P.vy = 5.6; }
 function setRunBtn(){ const b = $('btnRun'); b.classList.toggle('on', runOn); b.setAttribute('aria-pressed', runOn ? 'true' : 'false'); }
-function interact(){ if (!nearId) return; if (!st(nearId).owned) buyStall(nearId); else serveNow(nearId); }
+function interact(){ if (FARM && !nearId){ farmPrimary(); updateHud(); updateCtx(); return; } if (!nearId) return; if (!st(nearId).owned) buyStall(nearId); else serveNow(nearId); }
 let rotateDismissed = false;
 function applyGfx(){
   const hi = S.gfx !== 'low';
@@ -3385,7 +3824,7 @@ cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', p
 cv.addEventListener('wheel', e => { camDist = clamp(camDist + Math.sign(e.deltaY) * 0.8, 4, 16); }, { passive:true });
 
 /* ================= Cập nhật ================= */
-function questTarget(){ if (MAP !== 'lv') return null; const q = QUESTS[S.quest]; if (!q || !q.tgt || q.p() >= q.goal) return null; return q.tgt(); }
+function questTarget(){ if (FARM) return farmQuestTarget(); if (MAP !== 'lv') return null; const q = QUESTS[S.quest]; if (!q || !q.tgt || q.p() >= q.goal) return null; return q.tgt(); }
 /* đi bộ: chia nhỏ quãng đường, trượt dọc vật cản thay vì đứng khựng */
 /* đi hai tầng: bước tới (nx,nz) hợp lệ thì trả về cao độ mặt sẽ đứng (pUpN = mặt đó thuộc tầng trên), không thì NaN.
    Chỗ có mảng tầng trên vừa tầm bước thì đi trên mảng (mặt cầu che mặt đất); đang đẩy xe thì không lên tầng trên. */
@@ -3659,7 +4098,8 @@ function update(dt){
     if (!s.owned) continue;
     if (!stallOpen(d)){ if (r.queue.length) r.queue.slice().forEach(p => leaveQueue(p, 'Quầy đóng')); r.prog = 0; continue; }
     const head = r.queue[0];
-    if (s.staff && s.stock <= 2 && S.coins >= d.ing * 5){ const a = Math.min(5, maxStock(d) - s.stock); s.stock += a; S.coins -= a * d.ing; S.stats.restocks++; floatText(d.x, d.y + 2.6, d.z, 'Nhân viên nhập hàng', '#9be7ff'); }
+    if (d.farm){ if (s.staff && s.stock <= 2 && farmKhoTotal() > 0 && farmStockAll(true)) floatText(d.x, d.y + 2.6, d.z, 'Nhân viên bày thêm hàng', '#9be7ff'); }
+    else if (s.staff && s.stock <= 2 && S.coins >= d.ing * 5){ const a = Math.min(5, maxStock(d) - s.stock); s.stock += a; S.coins -= a * d.ing; S.stats.restocks++; floatText(d.x, d.y + 2.6, d.z, 'Nhân viên nhập hàng', '#9be7ff'); }
     if (head && head.state === 'queue' && s.stock > 0){ r.prog += dt / serveTime(d) * (near ? 1.6 : (s.staff ? 1.5 : 1)); if (r.prog >= 1) sell(d, false); } else r.prog = 0;
   }
   questRing.visible = !!(qt && !qt.stall); if (questRing.visible){ questRing.position.set(qt.x, hAt(qt.x, qt.z) + 0.08, qt.z); questRing.material.opacity = 0.6 + Math.sin(T * 5) * 0.3; questRing.scale.setScalar(1 + Math.sin(T * 3) * 0.08); }
@@ -3672,7 +4112,7 @@ function update(dt){
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate();
+  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM) updateFarm(dt);
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
@@ -3686,7 +4126,7 @@ function refreshLabels(){
     if (!s.owned) h += S.level >= d.lv ? `<span class="s gold">Mở: ${fmt(d.cost)} xu</span>` : `<span class="s red">Cần cấp ${d.lv}</span>`;
     else if (!stallOpen(d)) h += d.cart ? `<span class="s gold">Đang đẩy xe</span>` : `<span class="s night">Mở lúc 18:00</span>`;
     else if (s.stock <= 0) h += `<span class="s red">Hết hàng</span>`;
-    else h += `<span class="s">Kho ${s.stock}/${maxStock(d)}</span><span class="pb"><i id="pb_${d.id}"></i></span>`;
+    else h += `<span class="s">${d.farm ? 'Đang bày' : 'Kho'} ${s.stock}/${maxStock(d)}</span><span class="pb"><i id="pb_${d.id}"></i></span>`;
     const bo = S.order && S.order.stall === d.id ? S.order : null; if (bo) h += `<span class="s gold">Đơn đoàn ${bo.n}/${bo.need}</span>`;
     if (lblCache[d.id] !== h){ lblCache[d.id] = h; stallLbl[d.id].innerHTML = h; }
   });
@@ -3707,7 +4147,7 @@ function placeLabels(){
   } else if (bangLbl.style.display !== 'none') bangLbl.style.display = 'none';
   for (const p of people){ if (p.seller && p.lbl) place(p.lbl, p.x, p.y + 2.5, p.z, 45); }
   place(nameLbl, P.x, P.y + 2.05, P.z, 60);
-  placeOnline(); placePortal(); placeCheckins(); placeEdge();
+  placeOnline(); placePortal(); placeCheckins(); placeEdge(); if (FARM) placeFarm();
   for (const f of floats){ if (place(f.el, f.x, f.y, f.z, 70)) f.el.style.opacity = clamp(f.life, 0, 1); }
 }
 const MAPIMG = new Image(); MAPIMG.src = WORLD.map;
@@ -3715,13 +4155,13 @@ function drawMinimap(){
   const g = mctx, s = mmc.width, sc = s / MM_SPAN, c = s / 2;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s, s); g.save(); g.beginPath(); g.arc(c, c, s / 2, 0, TAU); g.clip();
   g.fillStyle = '#6fae52'; g.fillRect(0, 0, s, s); g.translate(c - P.x * sc, c - P.z * sc); g.scale(sc, sc);
-  if (!BIGMAP){ g.fillStyle = '#4f93bd'; g.fillRect(-400, 5, 1200, 400); g.fillStyle = '#6a6f78'; g.fillRect(-400, -20.5, 1200, 19.5); }
+  if (!BIGMAP){ g.fillStyle = '#4f93bd'; g.fillRect(-400, 5, 1200, 400); if (!FARM){ g.fillStyle = '#6a6f78'; g.fillRect(-400, -20.5, 1200, 19.5); } }
   if (MAPIMG.complete && MAPIMG.naturalWidth) g.drawImage(MAPIMG, GR.x0, GR.z0, (GR.nx - 1) * GR.cs, (GR.nz - 1) * GR.cs);
   if (WORLD.stage){ const t = WORLD.stage; g.fillStyle = '#b0246a'; g.fillRect(t.x - t.w / 2, t.z - t.d / 2, t.w, t.d); }
   BRANDS.forEach(b => { g.fillStyle = b.sponsor ? '#2f6fc0' : BOWN[b.id] && BOWN[b.id].uid === myUid() ? '#c8f03c' : b.T.color; g.strokeStyle = '#10243f'; g.lineWidth = 0.6; g.fillRect(b.x - 2.6, b.z - 2, 5.2, 4); g.strokeRect(b.x - 2.6, b.z - 2, 5.2, 4); });
   STALLS.forEach(d => { g.fillStyle = st(d.id).owned ? '#ffc83d' : '#8d8a85'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.7; g.fillRect(d.x - 3, d.z - 3, 6, 6); g.strokeRect(d.x - 3, d.z - 3, 6, 6); });
   items.forEach(it => { if (Math.abs(it.x - P.x) > 90 || Math.abs(it.z - P.z) > 90) return; g.fillStyle = ITEM_DEF[it.type].color; g.strokeStyle = '#1d2c45'; g.lineWidth = 0.5; g.beginPath(); g.arc(it.x, it.z, it.type === 'tem' || it.type === 'qua' ? 2.8 : 2.1, 0, TAU); g.fill(); g.stroke(); }); dvMini(g); if (PORTAL){ g.fillStyle = '#8a5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.beginPath(); g.arc(PORTAL.x, PORTAL.z, 3.4, 0, TAU); g.fill(); g.stroke(); }
-  if (BIGMAP) CHECKINS.forEach(k => { g.fillStyle = ckDone(k) ? '#9fc7b0' : '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.z, 5, 0, TAU); g.fill(); g.stroke(); });
+  if (BIGMAP || FARM) CHECKINS.forEach(k => { g.fillStyle = ckDone(k) ? '#9fc7b0' : '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.z, 5, 0, TAU); g.fill(); g.stroke(); });
   const hq = curHunt();
   if (hq && huntP(hq) < hq.goal){
     const want = hq.type === 'open' ? 'qua' : hq.type; let best = null, bd = 1e9;
@@ -3765,7 +4205,7 @@ function openBigMap(){
   o.addEventListener('click', e => { e.stopPropagation(); o.remove(); });
   document.body.appendChild(o);
 }
-if (BIGMAP){ mmc.style.cursor = 'pointer'; mmc.style.pointerEvents = 'auto'; ['pointerdown', 'touchstart', 'mousedown'].forEach(tp => mmc.addEventListener(tp, e => e.stopPropagation())); mmc.addEventListener('click', e => { e.stopPropagation(); openBigMap(); }); }
+if (BIGMAP || FARM){ mmc.style.cursor = 'pointer'; mmc.style.pointerEvents = 'auto'; ['pointerdown', 'touchstart', 'mousedown'].forEach(tp => mmc.addEventListener(tp, e => e.stopPropagation())); mmc.addEventListener('click', e => { e.stopPropagation(); openBigMap(); }); }
 
 /* ================= Sự kiện: đơn đoàn, chợ đêm, câu đố, ảnh bưu thiếp ================= */
 let lastNight = null;
@@ -3781,7 +4221,7 @@ function updateEvents(){
   }
   if (!S.nextOrder){ S.nextOrder = now() + 90000; return; }
   if (now() < S.nextOrder) return;
-  const open = STALLS.filter(d => st(d.id).owned && !d.night); if (!open.length) return;
+  const open = STALLS.filter(d => st(d.id).owned && !d.night && !(d.farm && st(d.id).stock < 6 + 2 * st(d.id).level)); if (!open.length) return;   /* quầy nông sản chỉ nhận đơn đoàn khi đang bày đủ hàng */
   const d = pick(open), lv = st(d.id).level, need = 6 + 2 * lv, secs = 120 + need * 5;
   const reward = Math.round(need * lvlPrice(d) * 1.35 / 10) * 10 + 300;
   S.order = { stall:d.id, need, n:0, end:now() + secs * 1000, reward, exp:8 + lv * 2 };
@@ -4007,12 +4447,13 @@ function updateHud(){
   setText('hLv', 'Lv.' + S.level); setText('hName', S.name);
   setWidth('hSta', P.sta / 100); setWidth('hXp', S.exp / expNeed(S.level));
   setText('hCoins', fmt(S.coins)); setText('hGems', fmt(S.gems));
-  const q = QUESTS[S.quest], qEl = $('quest');
+  const FQS = FARM ? farmS() : null, q = FARM ? FQ[FQS.q] : QUESTS[S.quest], qEl = $('quest');
   if (q){
-    const p = Math.min(q.p(), q.goal), done = p >= q.goal;
+    const p = Math.min(q.p(FQS), q.goal), done = p >= q.goal;
     setText('qText', q.t); setText('qProg', done ? 'Hoàn thành! Thưởng: ' + rewardText(q.r) : `(${fmt(p)} / ${fmt(q.goal)})`);
     qEl.classList.toggle('done', done); setText('qGo', done ? 'Nhận' : '›');
-  } else { setText('qText', 'Bạn đã hoàn thành mọi nhiệm vụ chính.'); setText('qProg', 'Tiếp tục kinh doanh và săn thành tựu.'); qEl.classList.remove('done'); setText('qGo', '›'); }
+  } else { setText('qText', FARM ? 'Bạn đã hoàn thành mọi nhiệm vụ nông trại.' : 'Bạn đã hoàn thành mọi nhiệm vụ chính.'); setText('qProg', FARM ? 'Tiếp tục trồng trọt và giao đơn hàng.' : 'Tiếp tục kinh doanh và săn thành tựu.'); qEl.classList.remove('done'); setText('qGo', '›'); }
+  $('dotFarm').hidden = !farmAlert();
   $('dotAchv').hidden = !ACHV.some(a => !S.achv[a.id] && a.p() >= a.goal);
   const hq = curHunt(), hEl = $('hunt');
   if (hq){ const hp = huntP(hq), hd = hp >= hq.goal; setText('hHead', hd ? 'Truy tìm: xong, nhận thưởng' : 'Truy tìm'); setText('hText', `${hq.t} (${fmt(hp)}/${fmt(hq.goal)})`); hEl.classList.toggle('done', hd); }
@@ -4021,7 +4462,7 @@ function updateHud(){
   $('dotWelfare').hidden = !welfareReady();
   const t = now();
   setText('evTimer', eventOn() ? 'Đang diễn ra ' + mmss(S.eventEnd - t) : t < S.eventReady ? 'Hồi ' + mmss(S.eventReady - t) : 'Sẵn sàng');
-  const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : 'Hồ Xuân Hương'); if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
+  const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : MAP_NAME); if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
   if (CLOUD.status) chips.push(CLOUD.status);
   if (fbAuth && !fbAuth.currentUser) chips.push('<b data-open="settings" class="chip" style="background:#d7ff6b;color:#052b78;cursor:pointer">Đăng ký / Đăng nhập</b>');
@@ -4067,6 +4508,7 @@ function updateCtx(){
     if (hudCache.sv !== sv){ hudCache.sv = sv; $('cLv').textContent = 'Vé số kiến thiết'; $('cStats').innerHTML = `Giá <b>${fmt(LOTTO_PRICE)}</b> xu/vé · Hôm nay <b>${cnt}/${LOTTO_MAX}</b> vé · ${drawn ? 'Đã quay số hôm nay' : 'Quay số lúc <b>' + LOTTO_HOUR + ':00</b>'}`; const bb = $('cBuy'); bb.innerHTML = `Mua vé số<small>${fmt(LOTTO_PRICE)} xu</small>`; bb.disabled = drawn || cnt >= LOTTO_MAX; }
     return;
   }
+  if (!nearId && FARM && farmCtx(el)) return;
   if (!nearId){ if (!el.hidden){ el.hidden = true; ctxKey = ''; } return; }
   const d = byId[nearId], s = st(nearId), key = nearId + ':' + s.owned; el.hidden = false;
   if (key !== ctxKey){
@@ -4080,12 +4522,14 @@ function updateCtx(){
   if (s.owned){
     const q = RT[nearId].queue, ready = q[0] && q[0].state === 'queue';
     setHTML('cLv', `Cấp ${s.level}/${MAXLV}`);
-    setHTML('cStats', `Giá bán <b>${fmt(salePrice(d))}</b> xu · Kho <b>${s.stock}/${maxStock(d)}</b> · Khách chờ <b>${q.length}</b>`);
+    setHTML('cStats', d.farm ? `Đang bày <b>${s.stock}/${maxStock(d)}</b> · trong kho <b>${farmKhoTotal()}</b> nông sản · giá +${Math.round((salePrice(d) / d.price - 1) * 100)}% · Khách chờ <b>${q.length}</b>` : `Giá bán <b>${fmt(salePrice(d))}</b> xu · Kho <b>${s.stock}/${maxStock(d)}</b> · Khách chờ <b>${q.length}</b>` + (FARM_SUPPLY[nearId] && (farmS().kho[FARM_SUPPLY[nearId]] || 0) > 0 ? ` · nhà trồng có <b>${farmS().kho[FARM_SUPPLY[nearId]]}</b> ${CROP[FARM_SUPPLY[nearId]].name}` : ''));
     const open = stallOpen(d);
     setHTML('cServe', open ? `Phục vụ<small>+20% tiền boa</small>` : (d.cart ? `Đang đẩy<small>Đỗ xe để bán</small>` : `Đóng cửa<small>Mở 18:00 – 23:00</small>`)); $('cServe').disabled = !(open && ready && s.stock > 0);
     const need = maxStock(d) - s.stock;
-    setHTML('cRestock', need > 0 ? `Nhập hàng<small>${fmt(need * d.ing)} xu</small>` : `Kho đầy<small>${s.stock} phần</small>`);
-    $('cRestock').disabled = need <= 0; $('cRestock').classList.toggle('poor', need > 0 && S.coins < d.ing);
+    if (d.farm){ const kt = farmKhoTotal(); setHTML('cRestock', need <= 0 ? `Quầy đầy<small>${s.stock} nông sản</small>` : `Bày hàng<small>${kt ? 'Kho có ' + kt + ' nông sản' : 'Kho trống, đi thu hoạch'}</small>`); $('cRestock').disabled = need <= 0 || !kt; $('cRestock').classList.remove('poor'); }
+    else { const fo = FARM_SUPPLY[nearId] ? Math.min(need, farmS().kho[FARM_SUPPLY[nearId]] || 0) : 0;
+    setHTML('cRestock', need > 0 ? `Nhập hàng<small>${fo ? (fo >= need ? 'Hàng nhà trồng · 0 xu' : fmt((need - fo) * d.ing) + ' xu + ' + fo + ' nhà trồng') : fmt(need * d.ing) + ' xu'}</small>` : `Kho đầy<small>${s.stock} phần</small>`);
+    $('cRestock').disabled = need <= 0; $('cRestock').classList.toggle('poor', need > 0 && !fo && S.coins < d.ing); }
     if (s.level >= MAXLV){ setHTML('cUp', 'Cấp tối đa<small>Đã nâng hết</small>'); $('cUp').disabled = true; }
     else { setHTML('cUp', `Nâng cấp<small>${fmt(upgCost(d))} xu</small>`); $('cUp').disabled = false; $('cUp').classList.toggle('poor', S.coins < upgCost(d)); }
     if (s.staff){ setHTML('cStaff', 'Có nhân viên<small>Đang làm việc</small>'); $('cStaff').disabled = true; }
@@ -4102,11 +4546,13 @@ function updateCtx(){
 }
 $('cBtns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
+  if (FARM && !nearId && a && a.indexOf('fm') === 0){ farmCtxAct(a); updateHud(); updateCtx(); return; }
   if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') buyBooth(); else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') openModal('bdeco'); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
   if (a === 'serve') serveNow(nearId); else if (a === 'restock') restock(nearId); else if (a === 'upgrade') upgrade(nearId); else if (a === 'buy') buyStall(nearId); else if (a === 'staff') hireStaff(nearId); else if (a === 'deco'){ decoId = nearId; dcDraft = null; openModal('deco'); }
   updateHud(); updateCtx();
 });
 $('qGo').addEventListener('click', () => {
+  if (FARM){ farmQuestClaim(); return; }
   const q = QUESTS[S.quest];
   if (!q){ toast('Bạn đã xong chuỗi nhiệm vụ. Hãy xem Thành Tựu.'); return; }
   if (q.p() >= q.goal){
@@ -4117,7 +4563,7 @@ $('qGo').addEventListener('click', () => {
 
 /* ================= Hộp thoại ================= */
 let modalType = null, resetAsk = false;
-const TITLES = { mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
+const TITLES = { farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
 function openModal(type){ modalType = type; resetAsk = false; $('mTitle').textContent = TITLES[type]; $('modal').hidden = false; renderModal(); }
 function closeModal(){ $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
 function row(title, sub, btn, extra){ return `<div class="row">${extra || ''}<div class="rt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${btn || ''}</div>`; }
@@ -4196,6 +4642,10 @@ function renderModal(){
     own.forEach(d => { const s = st(d.id); h += row(`${d.name} · Cấp ${s.level}`, `Kho ${s.stock}/${maxStock(d)} · Giá ${fmt(lvlPrice(d))} xu · ${serveTime(d).toFixed(1)} giây/khách`, ''); });
     h += '<h3>Thống kê</h3><div class="kv">';
     h += `<span>Đã bán</span><b>${fmt(S.sold)} phần</b><span>Tổng thu</span><b>${fmt(S.stats.earned)} xu</b><span>Tự tay phục vụ</span><b>${fmt(S.stats.served)} khách</b><span>Khách bỏ đi vì hết hàng</span><b>${fmt(S.stats.missed)}</b><span>Trang phục</span><b>${S.outfits.length}/${OUTFITS.length}</b></div>`;
+  } else if (modalType === 'farm'){
+    h += farmRender();
+  } else if (modalType === 'seed'){
+    h += seedRender();
   } else if (modalType === 'songs'){
     h += songsRender();
   } else if (modalType === 'bdeco'){
@@ -4259,6 +4709,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'gift'){ openGift(); }
   else if (a === 'quiz'){ openQuiz(+id); }
   else if (a === 'qa'){ if (!quizRes){ const [qi, qo] = id.split('-').map(Number); const ok = STAMP_QUIZ[qi].ok === qo, r = ok ? { coins:1500, exp:15 } : { coins:300, exp:5 }; S.quiz[qi] = ok ? 1 : 0; quizRes = { ok, r }; give(r); toast(ok ? 'Đúng rồi! +' + rewardText(r) : 'Chưa đúng, vẫn nhận thưởng an ủi: +' + rewardText(r), ok ? 'gold' : ''); sfx(ok ? 'level' : 'coin'); } }
+  else if (a.indexOf('fm') === 0){ if (farmModalAct(a, id)) return; }
   else if (a === 'dcopen'){ decoId = id; dcDraft = null; openModal('deco'); return; }
   else if (a === 'dcback'){ openModal('quay'); return; }
   else if (a === 'qbuy'){ buyStall(id); }
@@ -4297,7 +4748,7 @@ $('mBody').addEventListener('click', e => {
   if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(unzoom, 250));
   window.__unzoom = unzoom; })();
 function resetGame(){
-  const gfx = S.gfx; S = freshState(); S.gfx = gfx; S.resetAt = now(); P.x = S.player.x; P.z = S.player.z; P.h = Math.max(0, hAt(P.x, P.z)); P.goto = null; people.forEach(q => { q.stall = q.state === 'wander' ? null : q.stall; }); P.sta = 100; yaw = 0;
+  const gfx = S.gfx; S = freshState(); S.gfx = gfx; if (FARM) setTimeout(farmLookAll, 0); S.resetAt = now(); P.x = S.player.x; P.z = S.player.z; P.h = Math.max(0, hAt(P.x, P.z)); P.goto = null; people.forEach(q => { q.stall = q.state === 'wander' ? null : q.stall; }); P.sta = 100; yaw = 0;
   STALLS.forEach(d => { RT[d.id].queue.slice().forEach(p => setExit(p)); RT[d.id].queue = []; RT[d.id].prog = 0; buildStall(d); });
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('quayhang-dalat-v2'); } catch(e){}
   pendingQuiz.length = 0; quizRes = null; lastNight = null; ctxKey = ''; setAvatar(); initItems(); closeModal(); toast('Đã bắt đầu lại từ đầu.'); save();
@@ -4361,14 +4812,17 @@ addEventListener('resize', resize);
 function offlineEarnings(){
   const away = Math.min(7200, (now() - (S.savedAt || now())) / 1000); if (away < 30) return;
   let total = 0, n = 0;
-  STALLS.forEach(d => { const s = st(d.id); if (!s.owned) return; const k = Math.min(s.stock, Math.floor(away / (serveTime(d) * 4))); if (k > 0){ s.stock -= k; total += lvlPrice(d) * k; n += k; } });
+  STALLS.forEach(d => { const s = st(d.id); if (!s.owned) return; let k = Math.min(s.stock, Math.floor(away / (serveTime(d) * 4)));
+    if (d.farm){ farmShelfSync(); k = Math.min(k, s.stock); while (k-- > 0){ const c = farmTake(); if (!c) break; total += Math.round(c.sell * lvlPrice(d) / d.price); n++; } return; }
+    if (k > 0){ s.stock -= k; total += lvlPrice(d) * k; n += k; } });
   if (n > 0){ S.coins += total; S.stats.earned += total; S.sold += n; setTimeout(() => toast(`Lúc bạn vắng, các quầy bán được ${n} phần: +${fmt(total)} xu`, 'gold'), 500); }
 }
 P.y = P.h; resize(); setAvatar(); offlineEarnings(); initItems(); updateCamera(0, true); updateHud();
-if (S.quest === 0 && !S.flags.explored) setTimeout(() => toast('Chào mừng tới Quảng trường Lâm Viên! Làm theo bảng Nhiệm vụ chính bên trái.'), 400);
+if (FARM){ if (!(farmS().st.planted > 0)) setTimeout(() => toast('Chào mừng tới Nông trại trong mơ! Đi qua sân tới các luống đất để gieo hạt đầu tiên.'), 400); }
+else if (S.quest === 0 && !S.flags.explored) setTimeout(() => toast('Chào mừng tới Quảng trường Lâm Viên! Làm theo bảng Nhiệm vụ chính bên trái.'), 400);
 $('buffs').addEventListener('click', e => { const od = e.target.closest('[data-open]'); if (od) openModal(od.dataset.open); });
 window.FB_READY.then(cloudInit);
-window.__game = { DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, TPL, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, TPL, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 /* Mô hình 3D do bạn gửi: cây và người đứng (tải bất đồng bộ, lỗi thì bỏ qua) */
 const MIXERS = [];
 (function loadUserModels(){

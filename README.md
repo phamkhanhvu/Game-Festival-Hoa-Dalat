@@ -10,7 +10,10 @@ Game 3D chạy trên trình duyệt: kinh doanh quầy hàng trên Quảng trư�
 ## Bản đồ Hồ Xuân Hương (`?map=ho`)
 Một vòng hồ dài khoảng 5 km theo địa hình thật: `ho.glb` + `world_ho.js`, sinh bằng `tools/map-ho/gen_ho.py`. Hình hồ, mạng đường, tên đường, đường bao nhà, sân golf, công viên lấy từ OpenStreetMap (© OpenStreetMap contributors, giấy phép ODbL); cao độ từ lưới SRTM 50 m; mặt đứng nhà, nhà lấp dọc phố và dáng các công trình mốc là dựng ước lượng. Chi tiết trong `tools/map-ho/README.md`.
 
-Ba map nối nhau bằng cổng dịch chuyển (bước vào cổng thì chọn nơi đến): `index.html` (Quảng trường Lâm Viên), `index.html?map=cho`, `index.html?map=ho`.
+Bốn map nối nhau bằng cổng dịch chuyển (bước vào cổng thì chọn nơi đến): `index.html` (Quảng trường Lâm Viên), `index.html?map=cho`, `index.html?map=ho`, `index.html?map=farm`.
+
+## Nông trại trong mơ (`?map=farm`)
+Map tự dựng: `farm.glb` + `world_farm.js`, sinh bằng `tools/map-farm/gen_farm.py`. Người chơi gieo hạt trên các luống, tưới nước, bón phân, bắt sâu, thu hoạch vào kho; nông sản bày lên Quầy Nông Sản bán cho khách, giao theo đơn hàng, bán sỉ, hoặc nhập miễn phí cho các quầy cùng loại ở ba map kia. Xu kiếm được dùng nâng cấp nông trại (thêm luống, mở giống mới) và xây giếng, bù nhìn, nhà kính, tưới phun. Cây lớn theo giờ thật kể cả khi thoát game. Nút Nông Trại trên menu mở bảng quản lý ở mọi map. Chi tiết trong `tools/map-farm/README.md`.
 
 ## Bản đồ Chợ Đà Lạt
 Mạng đường và đường bao nhà khu Chợ Đà Lạt – Khu Hòa Bình lấy từ OpenStreetMap (© OpenStreetMap contributors, giấy phép ODbL). Cao độ, mặt đứng nhà và các dãy nhà phố lấp thêm là dựng ước lượng.
