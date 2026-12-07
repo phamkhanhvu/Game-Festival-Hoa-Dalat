@@ -28,5 +28,10 @@ Cầu đi bộ từ Khu Hòa Bình vào tầng trên chợ (mặt cầu lát g�
 
 Khu đầu cầu phía Khu Hòa Bình (nhà xám cũ ba tầng, ki-ốt, đảo cây bách, sân nhựa trước cầu, bồn hoa và đèn cầu trắng dọc cầu, băng lam và tường tấm bê tông của khối rạp Hòa Bình) dựng theo ảnh chụp góc nhìn đường phố do chủ dự án cung cấp. Biển hiệu là chữ chung (TIỆM ẢNH, CÀ PHÊ, KI-ỐT SỐ 1, BÃI ĐẬU XE). Trên toàn bản đồ Chợ, lề chỉ là một viền hẹp ôm chân công trình; phần còn lại giữa đường và nhà là mặt đường nhựa (trừ khu cầu thang chợ đã lát riêng).
 
+## Minigame vật lý (`minigame.js`)
+Vật lý dùng Rapier 0.14 (`lib/rapier.es.js`, giấy phép Apache-2.0 trong `lib/rapier-LICENSE.txt`), chỉ tải khi bắt đầu chơi. Mỗi trò có 3 lượt có thưởng mỗi ngày (`S.mg`), chơi thêm vẫn được nhưng không thưởng.
+- **Ném Lon Chợ Đêm** (map Chợ): quầy đặt cạnh Xiên Nướng Chợ Đêm. Vuốt lên để ném; hướng vuốt chọn trái phải, độ dài vuốt chọn độ cao. 3 vòng, mỗi vòng 3 bóng; lon rơi khỏi bàn hoặc nằm lăn ra được 10 điểm, sạch bàn được thưởng thêm.
+- **Đua Xe Đẩy Bờ Hồ** (map Hồ): cổng xuất phát trên đường ven hồ gần chỗ xuất hiện. 1 km, cổng mỗi 100 m; cọc, thùng gỗ, cuộn rơm văng theo vật lý và làm xe chậm lại; đụng xe máy, ô tô thì bật lại; mỗi bông dã quỳ nhặt được trừ 1 giây.
+
 ## Triển khai
 Push lên nhánh `main` là dalatevent.com/game cập nhật sau vài giây (webhook `https://dalatevent.com/hooks/github`).
