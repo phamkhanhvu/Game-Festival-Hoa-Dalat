@@ -5,7 +5,11 @@ Game 3D chạy trên trình duyệt: kinh doanh quầy hàng trên Quảng trư�
 - `index.html`: toàn bộ luật chơi và giao diện
 - `world.js`: lưới độ cao, vùng đi được và vị trí quầy, tem, cây, đèn (nướng từ mô hình quảng trường)
 - `model.glb`: quảng trường; `character.glb`: nhân vật chính; `cast/`: nhân vật đám đông
-- `decor.json`: cây, hoa, đèn đường, xe cộ; `bgm.mp3`: nhạc nền
+- `decor.json`: cây, hoa, đèn đường, xe cộ; `music/`: các bài hát sân khấu
+- `lib/gsap.min.js`: GSAP 3.12.5, hiệu ứng giao diện (xu bay vào ví, lên cấp, mở quầy, pháo giấy)
+- `lib/bloom.js`: bộ hậu kỳ three.js r128 (EffectComposer + UnrealBloomPass), chỉ tải khi trời tối và đồ họa Cao; thêm `?nobloom` vào địa chỉ để tắt
+
+Âm thanh hiệu ứng và âm thanh môi trường (gió, sóng hồ, mưa, chim, dế) tổng hợp bằng Web Audio ngay trong `index.html`, không có file âm thanh riêng.
 
 ## Bản đồ Hồ Xuân Hương (`?map=ho`)
 Một vòng hồ dài khoảng 5 km theo địa hình thật: `ho.glb` + `world_ho.js`, sinh bằng `tools/map-ho/gen_ho.py`. Hình hồ, mạng đường, tên đường, đường bao nhà, sân golf, công viên lấy từ OpenStreetMap (© OpenStreetMap contributors, giấy phép ODbL); cao độ từ lưới SRTM 50 m; mặt đứng nhà, nhà lấp dọc phố và dáng các công trình mốc là dựng ước lượng. Chi tiết trong `tools/map-ho/README.md`.
