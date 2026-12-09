@@ -2653,12 +2653,13 @@ function onlineStop(keepDb){
 function onlineSend(force){
   if (!ON.me || ON.hidden) return;
   const t = now();
-  const d = { n:String(S.name || 'Chủ Quầy').slice(0, 16), x:Math.round(P.x * 100) / 100, z:Math.round(P.z * 100) / 100, a:Math.round(P.ang * 100) / 100, m:P.moving ? 1 : 0, o:NV.ready ? playerLook() : '', lv:S.level, mp:MAP };
+  const d = { n:String(S.name || 'Chủ Quầy').slice(0, 16), x:Math.round(P.x * 100) / 100, z:Math.round(P.z * 100) / 100, a:Math.round(P.ang * 100) / 100, m:P.moving ? 1 : 0, o:NV.ready && !ON.noLook ? playerLook() : '', lv:S.level, mp:MAP };
   if (P.up && P.gy === P.gy) d.u = Math.round(P.gy * 10) / 10;   /* đang ở tầng trên (cầu đi bộ, sân thượng): gửi kèm cao độ */
   const L = ON.last, changed = !L || L.u !== d.u || L.n !== d.n || L.o !== d.o || L.m !== d.m || L.lv !== d.lv || L.mp !== d.mp || Math.hypot(L.x - d.x, L.z - d.z) > 0.04 || Math.abs(L.a - d.a) > 0.06;
   if (!force && (t - ON.sentAt < ON_SEND_MS || (!changed && t - ON.sentAt < ON_BEAT_MS))) return;
   ON.sentAt = t; ON.last = d;
-  ON.me.set(Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, d)).catch(e => { console.warn('online ghi', e && e.code); });
+  /* nếu quy tắc cơ sở dữ liệu không nhận mã ngoại hình trong trường o thì gửi lại không kèm mã, để người chơi vẫn thấy nhau */
+  ON.me.set(Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, d)).catch(e => { console.warn('online ghi', e && e.code); if (d.o && !ON.noLook && /PERMISSION/i.test(String(e && e.code))){ ON.noLook = true; ON.last = null; ON.sentAt = 0; } });
 }
 /* vỏ nhân vật cho người chơi khác: ngoại hình lấy từ mã người đó gửi lên (trường o); bản game cũ chỉ gửi màu áo thì dùng màu ấy cho áo */
 function onlineLook(r){
