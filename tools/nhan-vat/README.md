@@ -5,7 +5,7 @@ Mọi nhân vật trong game (người chơi, người đi đường, người b
 ## Nguồn và giấy phép
 - Lưới thân, tóc và các đoạn chuyển động: **Quaternius, Ultimate Animated Character Pack**, giấy phép **CC0 1.0** (xem `LICENSE-Quaternius.txt`).
 - Tệp GLB gốc lấy qua hai kho GitHub sao lại bộ này (trang quaternius.com không vào được từ máy dựng): `Yametech12/ghostname-3d-assets` (14 nhân vật, thư mục `models/`) và `embetoon/cnt-campus-assets` (thân và tóc tách rời, thư mục `model/characters/`). Nên đối chiếu với bản tải trực tiếp từ quaternius.com khi có dịp.
-- Phần "Đà Lạt hoá" do `build_nv.py` tự dựng bằng mã: mũ len, mũ nồi, nón lá, mũ cói, mũ lưỡi trai, mũ bảo hiểm, khăn đội đầu thổ cẩm, khăn len, ba lô, gùi hoa, kính, máy ảnh, tà áo dài, váy và thắt lưng thổ cẩm K'Ho, bo tay áo len, miệng cười.
+- Phần "Đà Lạt hoá" do `build_nv.py` tự dựng bằng mã: mũ len, mũ nồi, nón lá, mũ cói, mũ lưỡi trai, mũ bảo hiểm, khăn đội đầu thổ cẩm, giày (bộ gốc không có bàn chân), khăn len, ba lô, gùi hoa, kính, máy ảnh, tà áo dài, váy và thắt lưng thổ cẩm K'Ho, bo tay áo len, miệng cười.
 
 ## Dựng lại
 ```

@@ -273,6 +273,20 @@ def knit_cuffs(slot='top2'):          # bo cổ tay áo len
         b = 'LowerArm.L' if sx > 0 else 'LowerArm.R'; ax = lambda c: np.stack([c[:, 0], c[:, 1] * 0 + 1.885, c[:, 2] * 0 - 0.015], 1); r = 0.165
         parts.append(gen(orient(loft([rg(1.1, r - 0.05), rg(1.1, r), rg(1.25, r), rg(1.25, r - 0.05)]), ax), slot, {b:1}, 50))
     return concat(parts)
+def shoes():                          # bàn chân: bộ gốc chỉ có ống chân thon nhọn, thêm đôi giày gắn vào xương bàn chân
+    parts = []; y0 = -0.012; zc = -0.04
+    sec = [(-0.15, 0.07, 0.12), (-0.11, 0.105, 0.175), (0.09, 0.12, 0.17), (0.17, 0.122, 0.118), (0.27, 0.105, 0.088), (0.32, 0.06, 0.062)]
+    for sx in (1, -1):
+        rings = []
+        for dz, w, h in sec:
+            pts = [(-w * 0.8, y0), (w * 0.8, y0), (w, y0 + 0.035), (w, h * 0.72), (w * 0.7, h), (-w * 0.7, h), (-w, h * 0.72), (-w, y0 + 0.035)]
+            rings.append([[sx * 0.268 + px, py, zc + dz] for px, py in pts])
+        rings = np.array(rings); c0 = rings[0].mean(0); c1 = rings[-1].mean(0)
+        t = np.concatenate([loft(rings), fan(c0, rings[0]), fan(c1, rings[-1], True)])
+        t = orient(t, lambda c: np.stack([c[:, 0] * 0 + sx * 0.268, c[:, 1] * 0 + 0.07, np.clip(c[:, 2], zc - 0.1, zc + 0.26)], 1))
+        parts.append(gen(t, 'shoes', {'Foot.L' if sx > 0 else 'Foot.R': 1}, 42))
+    return concat(parts)
+
 def body_aodai():
     p = from_mats(B_CAS2, STD); rule_shoes(p); rule_sleeves(p, 'top'); p['fs'][p['fs'] == SI['detail']] = SI['top']; return [p, flaps()]
 def body_kho_nu():
@@ -380,9 +394,9 @@ def main():
     for i in range(len(BONES)):
         M = np.linalg.inv(B[i]); ibq.append(mat2q(M[:3, :3])); ibt.append(M[:3, 3] * K)
     H['ibq'] = bl.add(np.array(ibq, '<f4')); H['ibt'] = bl.add(np.array(ibt, '<f4'))
-    H['body'] = []; H['hair'] = []; H['hat'] = []; H['acc'] = []; stat = []
+    H['body'] = []; H['hair'] = []; H['hat'] = []; H['acc'] = []; stat = []; SHOES = shoes()
     for bid, name, fn, col in BODIES:
-        ps = fn(); ps = ps if isinstance(ps, list) else [ps]
+        ps = fn(); ps = (ps if isinstance(ps, list) else [ps]) + [SHOES]
         H['body'].append(dict(id=bid, name=name, col=col, items=[put_part(bl, compact(p)) for p in ps])); stat.append((bid, sum(len(p['idx']) for p in ps)))
     for hid, name, path in HAIRS:
         part, n0 = hair_part(path); H['hair'].append(dict(id=hid, name=name, items=[put_part(bl, part)])); stat.append((hid, len(part['pos']), len(part['idx']), 'gốc %d' % n0))
