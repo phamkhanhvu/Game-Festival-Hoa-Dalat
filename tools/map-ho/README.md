@@ -7,7 +7,7 @@ python3 decode.py            # a1.txt + a2.txt + a3.txt -> osm_ho.json (kiểm t
 python3 gen_ho.py <thư mục>  # -> <thư mục>/ho.glb, <thư mục>/world_ho.js  (khoảng 15 giây)
 ```
 Cần: numpy, scipy, shapely 2, triangle, matplotlib, Pillow. Sau khi chép hai tệp ra gốc kho, đổi `BUILD_V` trong index.html
-(8 ký tự đầu của sha1 nối các tệp market.glb, model.glb, world.js, world_cho.js, character4.jpg, character.glb, ho.glb, world_ho.js).
+(8 ký tự đầu của sha1 nối các tệp market.glb, model.glb, world.js, world_cho.js, nv.bin, nv.js, ho.glb, world_ho.js).
 
 ## Dữ liệu
 - `a1.txt`, `a2.txt`, `a3.txt`: dữ liệu OpenStreetMap khu hồ (đường, nhà, mặt nước, công viên, sân golf, hố cát, cầu tàu, điểm mốc) và lưới cao độ 50 m

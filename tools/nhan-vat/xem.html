@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xem bộ nhân vật DalatEvent</title>
+<style>html,body{margin:0;height:100%;background:#cfd8dc;overflow:hidden;font:600 13px system-ui,sans-serif}canvas{display:block}.lb{position:absolute;transform:translate(-50%,0);color:#22303a;text-align:center;white-space:nowrap;text-shadow:0 1px 0 #fff8}</style>
+</head><body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="nv.js"></script>
+<script>
+/* xem.html?looks=<mã,mã,...>|rand&n=8&seed=3&clip=Idle&t=0.4&cols=8&yaw=0.35&pitch=0.12&dist=0&bg=cfd8dc&labels=a|b|c
+   Trang xem thử bộ nhân vật: xếp hàng các nhân vật theo mã ngoại hình. */
+const qs = new URLSearchParams(location.search), num = (k, d) => qs.has(k) ? +qs.get(k) : d;
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true }); renderer.setPixelRatio(num('dpr', 1)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.74; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), C = h => new THREE.Color(h).convertSRGBToLinear(); scene.background = C('#' + (qs.get('bg') || 'cfd8dc'));
+scene.add(new THREE.HemisphereLight(C('#eaf2ff'), C('#8a8068'), 0.95));
+const sun = new THREE.DirectionalLight(C('#fff1d8'), 1.5); sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-12, right:12, top:8, bottom:-8, near:1, far:40 }); sun.shadow.bias = -0.0015; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshLambertMaterial({ color:C('#' + (qs.get('gr') || 'b9c4c9')) })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const camera = new THREE.PerspectiveCamera(num('fov', 26), innerWidth / innerHeight, 0.1, 200);
+let seed = num('seed', 1); const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const chars = [];
+fetch('nv.bin').then(r => r.arrayBuffer()).then(buf => {
+  NV.load(buf);
+  let looks = (qs.get('looks') || 'rand').split(',').filter(Boolean);
+  if (looks[0] === 'rand'){ looks = []; for (let i = 0; i < num('n', 8); i++) looks.push(NV.encode(NV.random(rnd))); }
+  const cols = num('cols', looks.length), gap = num('gap', 1.15), gz = num('gz', 2.1), rows = Math.ceil(looks.length / cols), labels = (qs.get('labels') || '').split('|');
+  const clip = qs.get('clip') || 'Idle', tt = num('t', 0.3), rotY = num('rot', 0);
+  looks.forEach((code, i) => {
+    const L = code[0] === '{' ? JSON.parse(code) : code, ch = NV.make(L, { shadow:true }), c = i % cols, r = Math.floor(i / cols);
+    ch.group.position.set((c - (cols - 1) / 2) * gap, 0, -(r - (rows - 1) / 2) * gz); ch.group.rotation.y = rotY; scene.add(ch.group); chars.push(ch);
+    if (qs.get('over')) ch.setOver(JSON.parse(qs.get('over')));
+    const cl = (qs.get('cl') || '').split('|')[i], ovs = (qs.get('ovs') || '').split('|')[i];
+    if (ovs) ch.setOver(JSON.parse(ovs));
+    if (cl){ const [cn, ct] = cl.split('@'); ch.sample(cn, +ct, 1); ch.write(); }
+    else { ch.w = 1; ch.sample(clip, clip === 'Idle' ? tt + i * 0.37 : tt + (qs.get('stag') ? i * 0.11 : 0), 1); ch.write(); } ch.code = typeof L === 'string' ? L : NV.encode(L);
+  });
+  const W = (cols - 1) * gap + 1.5, Hh = (rows - 1) * gz * 0.6 + 2.1, yaw = num('yaw', 0), pitch = num('pitch', 0.1);
+  const d = num('dist', 0) || Math.max(W / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect), Hh / (2 * Math.tan(camera.fov * Math.PI / 360))) * 1.02 + (cols - 1) * gap * Math.abs(Math.sin(yaw)) * 0.5 + (rows - 1) * gz * 0.5;
+  const ty = num('ty', 0.86 + (rows - 1) * 0.12);
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d); camera.lookAt(0, ty, 0);
+  renderer.render(scene, camera); renderer.render(scene, camera);
+  if (qs.get('labels')) chars.forEach((ch, i) => { const v = ch.group.position.clone(); v.y = -0.06; v.project(camera); const el = document.createElement('div'); el.className = 'lb'; el.textContent = labels[i] || '';
+    el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight + 2) + 'px'; document.body.appendChild(el); });
+  window.__nv = { chars, renderer, scene, camera, info:() => renderer.info.render, codes:chars.map(c => c.code) };
+  if (qs.get('anim')){ let ph = 0, last = performance.now(); (function loop(){ const n = performance.now(), dt = (n - last) / 1000; last = n; ph += dt * 8; chars.forEach(ch => ch.tick(clip, ph)); renderer.render(scene, camera); requestAnimationFrame(loop); })(); }
+  document.body.dataset.ready = '1';
+}).catch(e => { document.body.dataset.error = String(e && e.stack || e); });
+</script></body></html>

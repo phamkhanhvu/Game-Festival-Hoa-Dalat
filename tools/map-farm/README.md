@@ -7,7 +7,7 @@ Map tự dựng (không theo địa điểm thật): một nông trại trên tr
 python3 gen_farm.py <thư mục ra>     # ra farm.glb, world_farm.js, atlas_farm.jpg, map_farm.png, pines.json
 ```
 Cần numpy và Pillow (phông DejaVu). Chép `farm.glb` và `world_farm.js` ra gốc kho rồi đổi `BUILD_V` trong `index.html`
-(8 ký tự đầu sha1 của: market.glb, model.glb, world.js, world_cho.js, character4.jpg, character.glb, ho.glb, world_ho.js, farm.glb, world_farm.js nối nhau).
+(8 ký tự đầu sha1 của: market.glb, model.glb, world.js, world_cho.js, nv.bin, nv.js, ho.glb, world_ho.js, farm.glb, world_farm.js nối nhau).
 
 ## Bố cục (x về đông, z về nam, mét)
 - Lưới đi lại 0,5 m: x 75…225, z −165…−5. Mặt đất nhìn thấy rộng hơn (x 15…285, z −255…−5) để có đồi thông làm nền; ngoài hàng rào không đi được.
