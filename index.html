@@ -1699,6 +1699,8 @@ function nvAutoUpdate(dt){
 /* gọi một lần khi nv.bin nạp xong: thay mọi hình người tạm bằng nhân vật thật */
 function nvUpgrade(){
   if (!NV.valid(S.look)){ const m = { red:1, yellow:3, purple:12, green:6 }[S.outfit], L = NV.decode(NV_DEF); if (m) L.ci.top = m; S.look = NV.encode(L); }
+  /* màu áo từng bán 25 kim cương nay đổi miễn phí: hoàn kim cương một lần cho người đã mua */
+  if (!S.flags.outfitRefund){ S.flags.outfitRefund = 1; const n = (Array.isArray(S.outfits) ? S.outfits : []).filter(o => o !== 'blue').length; if (n){ S.gems += n * 25; toast(`Trang phục nay đổi miễn phí: hoàn ${n * 25} kim cương đã mua màu áo.`, 'gold'); updateHud(); } }
   playerMesh = nvSwap(playerMesh, nvPerson(playerLook(), { shadow:true })); setAvatar();
   upgradeCrowd(); if (typeof upgradeStage === 'function') upgradeStage();
   STALLS.forEach(d => { const rt = RT[d.id]; if (rt && rt.group && rt.group.children.some(c => c.userData.tmpVendor)) attachVendor(d, rt.group); });   /* chỉ quầy đã mở mới có người bán */
