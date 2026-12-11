@@ -109,3 +109,20 @@ Yêu cầu của anh Vũ: bỏ dãy sạp (lều bạt bốn cột + quầy màu
 - Cây dựng sẵn ở mép lề có tán trùm lên chỗ gian mới thì lùi vào trong công viên; cây nào đã mất thân (bị bậc kè nuốt từ trước) thì ghép lại thân.
 - `WORLD.booths` nay có thêm `nx`, `nz` (hướng mặt tiền). 12 gian đứng một hàng cách tim đường 9,4 m, quay mặt ra đường, chừa ngã ba, ba cột đèn, hai cầu thang lên công viên và đoạn bậc thềm cao (danh sách `SLOTS`). `index.html` đọc `nx`, `nz` để xoay gian, tính chỗ đứng trước gian, vùng chặn (4 ô chữ nhật) và kê thêm bệ dưới sàn vì nền lề chỗ dốc chỗ thấp hơn mặt đường.
 - Không chạy lại trên tệp đã xử lý (sạp không còn thì script không gỡ gì nhưng vẫn đặt lại gian).
+
+## vach.py — vạch kẻ đường cho đường chợ đêm và vòng xoay (11.12.2026)
+
+Yêu cầu của anh Vũ: làm vạch kẻ đường ở các đường. Các tuyến xe trong `market.glb` vốn đã có vạch tim đứt nét (3 m vạch, 3 m trống, rộng 0,18 m);
+còn trống là đường chợ đêm Nguyễn Thị Minh Khai (nơi đặt 12 gian thương hiệu), vòng xoay trước chợ và một đoạn tuyến xe số 6 trước cầu đi bộ.
+
+    python3 vach.py <market.glb vào> <world_cho.js> <market.glb ra>      # khoảng 2 giây; sau đó chạy tools/build_v.py
+
+- Đường chợ đêm (s = 10…165,4 theo trục A→B của `chodem.py`): vạch tim đôi màu vàng, hai vạch chia làn đứt nét (3 m vạch, 6 m trống) ở ±3,6 m,
+  hai vạch mép liền ở ±7,2 m (mép phía công viên ngắt ở miệng đường nhánh s = 27,5…44), bốn vạch qua đường 14 sọc ở s = 16, 68, 143, 168
+  (68 và 143 trùng hai cầu thang lên công viên; 168 ngay trước sân xuất phát). Vạch dọc ngắt trước và sau vạch qua đường 1 m.
+- Vòng xoay (tâm 31,52; 11,40): vạch liền quanh đảo ở bán kính 15,75 m, vạch đứt nét chia làn ở 21,5 m (18 vạch 3 m).
+- Tuyến xe số 6: thêm 8 vạch tim nối tiếp nhịp có sẵn (tâm vạch 310,6 + 6k) tới trước cầu đi bộ.
+- Mỗi tấm vạch dài không quá 1 m, nằm trên mặt nhựa 2,5 cm; cao độ từng đỉnh lấy đúng theo tam giác mặt đất bên dưới. Đoạn có đỉnh không nằm
+  trên mặt nhựa thì bỏ (lần chạy 11.12: không bỏ đoạn nào). Thêm 2 204 tam giác; lưới đi lại và `world_cho.js` không đổi.
+- Chạy lại được nhiều lần: vạch do tệp này sinh ra được nhận theo màu đỉnh (trắng 0,91; 0,91; 0,88 và vàng) rồi gỡ trước khi kẻ lại; kết quả giống hệt từng byte.
+- Chưa kẻ: đoạn nối từ vòng xoay tới cổng hoa (sân cổng), sân trước chợ quanh sân khấu và dãy ki-ốt.
