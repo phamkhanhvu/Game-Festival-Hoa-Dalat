@@ -459,10 +459,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=31cce13a"></script>
+<script src="nv.js?v=1c3dc2b4"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '31cce13a'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '1c3dc2b4'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1486,7 +1486,12 @@ if (WORLD.stage){ const t = WORLD.stage, c = Math.cos(t.rot || 0), sn = Math.sin
   for (let k = 0; k < N; k++){ const lx = -(t.w + 3) / 2 + (k + 0.5) * sw, inner = Math.abs(lx) < t.w / 2, z0 = inner ? -t.d / 2 : t.d / 2 - 1.1, z1 = inner ? t.d / 2 : t.d / 2 - 0.1, lz = (z0 + z1) / 2, hx = sw / 2 + 0.25, hz = (z1 - z0) / 2 + Math.abs(sn) * sw / 2;
     const cx = t.x + lx * c + lz * sn, cz = t.z - lx * sn + lz * c; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); } }
 /* gian thương hiệu chỉ dựng khi có sự kiện; gian hàng trước lối vào quay cửa về phía bắc (về sân khấu) */
-if (CUR_EVENT) (WORLD.booths || []).forEach(b => { const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - 2.7, x1:b.x + 2.7, z0:n ? b.z - 1.3 : b.z - 1.8, z1:n ? b.z + 1.8 : b.z + 1.3 }); });
+if (CUR_EVENT) (WORLD.booths || []).forEach(b => {
+  if (b.nx !== undefined){   /* gian đứng ở lề, xoay theo hướng mặt tiền (nx, nz): vùng chặn xấp xỉ bằng 4 ô chữ nhật như sân khấu */
+    const fx = b.nx, fz = b.nz, rx = fz, rz = -fx, sw = 5.4 / 4, hx = Math.abs(rx) * sw / 2 + Math.abs(fx) * 1.55, hz = Math.abs(rz) * sw / 2 + Math.abs(fz) * 1.55;
+    for (let k = 0; k < 4; k++){ const lx = -2.7 + (k + 0.5) * sw, cx = b.x + lx * rx - 0.25 * fx, cz = b.z + lx * rz - 0.25 * fz; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); }
+    return; }
+  const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - 2.7, x1:b.x + 2.7, z0:n ? b.z - 1.3 : b.z - 1.8, z1:n ? b.z + 1.8 : b.z + 1.3 }); });
 function propHit(x, z, pad){ for (let i = 0; i < RECTP.length; i++){ const r = RECTP[i]; if (x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad) return true; }
   if (PROPS.length > 120){   /* nhiều vật cản (map hồ có vài trăm cột đèn, cây): tra theo ô 8 đơn vị thay vì duyệt hết */
     if (PGRID.n !== PROPS.length) propGrid();
@@ -1818,7 +1823,7 @@ function buildStall(d){
 }
 /* đèn đêm: chỉ 4 bóng đèn thật, luôn gán cho 4 nguồn sáng gần người chơi nhất (quầy và cột đèn) để máy yếu vẫn mượt */
 const LIGHT_SRC = STALLS.filter(d => !d.cart).map(d => ({ x:d.x, y:d.y + 3.1, z:d.z + 0.7, c:0xffb35c })).concat(WORLD.lamps.map(p => ({ x:p.x, y:p.y + 4.9, z:p.z, c:0xffd08a }))).concat(WORLD.stage ? [{ x:WORLD.stage.x, y:WORLD.stage.y + 5.5, z:WORLD.stage.z + 3, c:0xff7ac8 }] : []);
-if (CUR_EVENT) (WORLD.booths || []).forEach(b => LIGHT_SRC.push({ x:b.x, y:b.y + 3.0, z:b.z + ((b.face ? b.face < 0 : b.z > -45) ? -0.6 : 0.6), c:0xfff0d0, i:4 }));
+if (CUR_EVENT) (WORLD.booths || []).forEach(b => LIGHT_SRC.push(b.nx !== undefined ? { x:b.x + b.nx * 0.6, y:b.y + 3.0, z:b.z + b.nz * 0.6, c:0xfff0d0, i:4 } : { x:b.x, y:b.y + 3.0, z:b.z + ((b.face ? b.face < 0 : b.z > -45) ? -0.6 : 0.6), c:0xfff0d0, i:4 }));
 /* đèn rọi nhẹ đi theo người chơi ban đêm, để nhân vật không thành bóng đen khi ở xa các nguồn sáng */
 const PLAYER_FILL = new THREE.PointLight(0xfff2dc, 0, 13, 1.4); PLAYER_FILL.visible = false; scene.add(PLAYER_FILL);
 const NIGHT_POOL = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffb35c, 0, 28, 1.3); l.visible = false; scene.add(l); return l; });
@@ -2125,19 +2130,19 @@ const BRANDS = !CUR_EVENT ? [] : (WORLD.booths || []).map((b, i) => {
   const kind = BOOTH_PLAN[i] || 'tt', face = b.face || (b.z > STAGE_Z_SPLIT ? -1 : 1), pre = MAP === 'lv' ? '' : MAP[0];
   if (kind === 'tt'){
     const k = BOOTH_PLAN.slice(0, i + 1).filter(x => x === 'tt').length;
-    return Object.assign({ id:'s' + pre + k, k, no:i + 1, sponsor:true, name:'Nhà tài trợ ' + k, tag:'Gian dành cho thương hiệu Đà Lạt', desc:'Vị trí này dành cho một nhà tài trợ của sự kiện. Tên, logo và lời giới thiệu sẽ hiện ở đây.', color:BRAND_COLORS[i % BRAND_COLORS.length] }, BRAND_INFO[k - 1] || {}, { x:b.x, y:b.y, z:b.z, face, group:null });
+    return Object.assign({ id:'s' + pre + k, k, no:i + 1, sponsor:true, name:'Nhà tài trợ ' + k, tag:'Gian dành cho thương hiệu Đà Lạt', desc:'Vị trí này dành cho một nhà tài trợ của sự kiện. Tên, logo và lời giới thiệu sẽ hiện ở đây.', color:BRAND_COLORS[i % BRAND_COLORS.length] }, BRAND_INFO[k - 1] || {}, { x:b.x, y:b.y, z:b.z, face, nx:b.nx, nz:b.nz, group:null });
   }
   const k = BOOTH_PLAN.slice(0, i + 1).filter(x => x !== 'tt').length, T = BOOTH_TIER[kind];
-  return { id:'p' + pre + k, k, no:i + 1, tier:kind, T, name:'Gian ' + T.name + ' ' + k, tag:'Còn trống · cần cấp ' + T.lv, desc:'', color:'#8d96a3', x:b.x, y:b.y, z:b.z, face, group:null };
+  return { id:'p' + pre + k, k, no:i + 1, tier:kind, T, name:'Gian ' + T.name + ' ' + k, tag:'Còn trống · cần cấp ' + T.lv, desc:'', color:'#8d96a3', x:b.x, y:b.y, z:b.z, face, nx:b.nx, nz:b.nz, group:null };
 });
 /* Ki-ốt cố định quanh Rạp Hòa Bình (WORLD.kiosks: vị trí chân tường từng ô cửa và hướng quay ra ngoài nx, nz).
    Dùng chung cơ chế với gian thương hiệu: một chủ duy nhất trên máy chủ, mua lại giá gấp rưỡi, mỗi người một ki-ốt (ngoài một gian thương hiệu). */
 if (CUR_EVENT) (WORLD.kiosks || []).forEach((k, i) => BRANDS.push({ id:'pk' + (i + 1), k:i + 1, no:100 + i, kiosk:true, tier:'ki', T:BOOTH_TIER.ki, name:'Ki-ốt Hòa Bình ' + (i + 1), tag:'Còn trống · cần cấp ' + BOOTH_TIER.ki.lv, desc:'', color:'#8d96a3', x:k.x, y:k.y, z:k.z, nx:k.nx, nz:k.nz, face:1, group:null }));
 const EXPO = BRANDS.filter(b => !b.kiosk);      /* các gian trưng bày tính vào nhiệm vụ tham quan */
 const BG = { floor:new THREE.BoxGeometry(5.2, 0.06, 3), back:new THREE.BoxGeometry(5.2, 3, 0.12), side:new THREE.BoxGeometry(0.12, 3, 1.7), post:new THREE.BoxGeometry(0.12, 3.5, 0.12), fascia:new THREE.BoxGeometry(5.4, 0.72, 0.16), face:new THREE.PlaneGeometry(5.3, 0.66), panel:new THREE.PlaneGeometry(2.6, 1.7), desk:new THREE.BoxGeometry(1.7, 1.0, 0.6), deskF:new THREE.PlaneGeometry(1.6, 0.9), shelf:new THREE.BoxGeometry(1.6, 0.08, 0.4), box:new THREE.BoxGeometry(0.3, 0.34, 0.26), star:new THREE.OctahedronGeometry(0.28) };
-const BM = { wall:lamb('#f4f2ec'), trim:lamb('#d8d4ca') };
+const BM = { wall:lamb('#f4f2ec'), trim:lamb('#d8d4ca'), base:lamb('#a9a397') };
 /* mái che gian: trần phẳng và mái bạt chóp bốn mặt sọc màu thương hiệu, có diềm hai bên và chóp trang trí */
-BG.ceil = new THREE.BoxGeometry(5.5, 0.08, 3.0); BG.valance = new THREE.BoxGeometry(0.06, 0.3, 2.9); BG.finial = new THREE.SphereGeometry(0.16, 10, 8);
+BG.base = new THREE.BoxGeometry(5.5, 0.8, 3.3); BG.ceil = new THREE.BoxGeometry(5.5, 0.08, 3.0); BG.valance = new THREE.BoxGeometry(0.06, 0.3, 2.9); BG.finial = new THREE.SphereGeometry(0.16, 10, 8);
 BG.roof = (() => { let q = new THREE.ConeGeometry(1, 1, 4, 1, true); q.rotateY(Math.PI / 4); q = q.toNonIndexed(); q.scale(2.95 / 0.7071, 2.0, 1.6 / 0.7071); q.computeVertexNormals(); return q; })();
 function boothRoof(b, g, put, cm){
   const t = canvasTex(256, 16, (c, w, h) => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, w, h); c.fillStyle = b.color; for (let k = 0; k < 8; k++) c.fillRect(k * 32, 0, 16, h); });
@@ -2281,6 +2286,7 @@ function buildBooth(b){
   const g = new THREE.Group(), put = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
   const cm = lamb(b.color); cm.emissive = cm.color.clone(); cm.emissiveIntensity = 0; BOOTH_GLOW.push(cm);
   put(BG.floor, cm, 0, 0.03, -0.2); put(BG.back, BM.wall, 0, 1.5, -1.7);
+  if (b.nx !== undefined) put(BG.base, BM.base, 0, -0.4, -0.2);   /* gian ở lề đường: bệ kê cho sàn ngang khi nền lề dốc hoặc thấp hơn mặt đường */
   [-2.6, 2.6].forEach(x => { put(BG.side, BM.wall, x, 1.5, -0.85); put(BG.post, BM.trim, x, 1.75, 1.2); });
   put(BG.fascia, cm, 0, 3.5, 1.2);
   const ft = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = b.color; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 84; do { c.font = `800 ${fs}px "Baloo 2", "Trebuchet MS", sans-serif`; fs -= 4; } while (c.measureText(b.name).width > w - 60 && fs > 30); c.fillText(b.name, w / 2, h / 2 + 4); });
@@ -2302,11 +2308,11 @@ function buildBooth(b){
   /* hạng gian: ngôi sao màu kim cương/vàng/bạc trên mái */
   if (b.T){ const sm = new THREE.MeshBasicMaterial({ color:b.T.color }); const s = new THREE.Mesh(BG.star, sm); s.position.set(0, 4.2, 1.2); g.add(s); b.star = s; bdBuild(b, g, put, cm); }
   boothRoof(b, g, put, cm); boothFlowers(b, g);
-  g.position.set(b.x, b.y, b.z); g.rotation.y = b.face < 0 ? Math.PI : 0; scene.add(g); b.group = g;
+  g.position.set(b.x, b.y, b.z); g.rotation.y = b.nx !== undefined ? Math.atan2(b.nx, b.nz) : (b.face < 0 ? Math.PI : 0); scene.add(g); b.group = g;   /* nx, nz: hướng mặt tiền của gian đứng ở lề đường */
 }
 BRANDS.forEach(buildBooth);
 /* điểm đứng trước quầy của gian (phía có cửa) */
-const boothFront = (b, d) => b.kiosk ? { x:b.x + b.nx * (d || 2.2), z:b.z + b.nz * (d || 2.2) } : { x:b.x, z:b.z + (d || 2.6) * b.face };
+const boothFront = (b, d) => b.kiosk ? { x:b.x + b.nx * (d || 2.2), z:b.z + b.nz * (d || 2.2) } : b.nx !== undefined ? { x:b.x + b.nx * (d || 2.6), z:b.z + b.nz * (d || 2.6) } : { x:b.x, z:b.z + (d || 2.6) * b.face };
 const brandsSeen = () => EXPO.filter(b => S.brands[b.id]).length;
 function visitBooth(){
   const b = nearBooth; if (!b || b.kiosk || S.brands[b.id]) return;
@@ -4025,7 +4031,7 @@ function drawMinimap(){
   if (!BIGMAP){ g.fillStyle = '#4f93bd'; g.fillRect(-400, 5, 1200, 400); if (!FARM){ g.fillStyle = '#6a6f78'; g.fillRect(-400, -20.5, 1200, 19.5); } }
   if (MAPIMG.complete && MAPIMG.naturalWidth) g.drawImage(MAPIMG, GR.x0, GR.z0, (GR.nx - 1) * GR.cs, (GR.nz - 1) * GR.cs);
   if (WORLD.stage){ const t = WORLD.stage; g.fillStyle = '#b0246a'; g.fillRect(t.x - t.w / 2, t.z - t.d / 2, t.w, t.d); }
-  BRANDS.forEach(b => { g.fillStyle = b.sponsor ? '#2f6fc0' : BOWN[b.id] && BOWN[b.id].uid === myUid() ? '#c8f03c' : b.T.color; g.strokeStyle = '#10243f'; g.lineWidth = 0.6; g.fillRect(b.x - 2.6, b.z - 2, 5.2, 4); g.strokeRect(b.x - 2.6, b.z - 2, 5.2, 4); });
+  BRANDS.forEach(b => { g.fillStyle = b.sponsor ? '#2f6fc0' : BOWN[b.id] && BOWN[b.id].uid === myUid() ? '#c8f03c' : b.T.color; g.strokeStyle = '#10243f'; g.lineWidth = 0.6; const side = b.nx !== undefined && Math.abs(b.nx) > 0.7, w = side ? 4 : 5.2, d = side ? 5.2 : 4; g.fillRect(b.x - w / 2, b.z - d / 2, w, d); g.strokeRect(b.x - w / 2, b.z - d / 2, w, d); });
   STALLS.forEach(d => { g.fillStyle = st(d.id).owned ? '#ffc83d' : '#8d8a85'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.7; g.fillRect(d.x - 3, d.z - 3, 6, 6); g.strokeRect(d.x - 3, d.z - 3, 6, 6); });
   items.forEach(it => { if (Math.abs(it.x - P.x) > 90 || Math.abs(it.z - P.z) > 90) return; g.fillStyle = ITEM_DEF[it.type].color; g.strokeStyle = '#1d2c45'; g.lineWidth = 0.5; g.beginPath(); g.arc(it.x, it.z, it.type === 'tem' || it.type === 'qua' ? 2.8 : 2.1, 0, TAU); g.fill(); g.stroke(); }); dvMini(g); if (PORTAL){ g.fillStyle = '#8a5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.beginPath(); g.arc(PORTAL.x, PORTAL.z, 3.4, 0, TAU); g.fill(); g.stroke(); }
   if (BIGMAP || FARM) CHECKINS.forEach(k => { g.fillStyle = ckDone(k) ? '#9fc7b0' : '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.z, 5, 0, TAU); g.fill(); g.stroke(); });

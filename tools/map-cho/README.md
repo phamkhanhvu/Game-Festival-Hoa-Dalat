@@ -96,3 +96,16 @@ Bài học từ bản bó vỉa đầu tiên (đã gỡ): bản đó coi mọi t
 - in ra số đo kiểm tra: phân bố độ cao mép lề, diện tích mặt đường bị lề trồi lên che, lỗ hổng sau khi chia.
 
 Cách kiểm tra đã dùng: so số ô đi tới được trước và sau (`rear` có `chk.py`), dựng ảnh mặt bằng lớp nền trước và sau, chụp dọc 8 tuyến đường trong game ở góc nhìn người chơi.
+
+## chodem.py — đường chợ đêm: gỡ dãy sạp trang trí, đưa gian thương hiệu ra lề (11.12.2026)
+
+    python3 chodem.py <market.glb vào> <world_cho.js vào> <market.glb ra> <world_cho.js ra> [west|both]
+    python3 ../build_v.py        # chạy từ gốc kho, đổi BUILD_V
+
+Yêu cầu của anh Vũ: bỏ dãy sạp (lều bạt bốn cột + quầy màu, dựng sẵn trong `market.glb`) ở lề phía công viên của đường Nguyễn Thị Minh Khai, đưa 12 gian thương hiệu từ giữa lòng đường vào đúng chỗ đó.
+
+- Sạp được nhận ra theo khối liên thông: 4 cột (8 tam giác, 0,1 × 2,5 m), mái chóp (8 tam giác), quầy (10 tam giác), nằm cách tim đường 6,5 đến 12,5 m. Mặc định chỉ gỡ lề tây (35 sạp); thêm `both` để gỡ cả lề đông (40 sạp).
+- Lưới đi lại (`h`, `top`) dưới chân sạp lấy lại theo mặt nền còn lại; vệt sạp trên bản đồ nhỏ được xoá.
+- Cây dựng sẵn ở mép lề có tán trùm lên chỗ gian mới thì lùi vào trong công viên; cây nào đã mất thân (bị bậc kè nuốt từ trước) thì ghép lại thân.
+- `WORLD.booths` nay có thêm `nx`, `nz` (hướng mặt tiền). 12 gian đứng một hàng cách tim đường 9,4 m, quay mặt ra đường, chừa ngã ba, ba cột đèn, hai cầu thang lên công viên và đoạn bậc thềm cao (danh sách `SLOTS`). `index.html` đọc `nx`, `nz` để xoay gian, tính chỗ đứng trước gian, vùng chặn (4 ô chữ nhật) và kê thêm bệ dưới sàn vì nền lề chỗ dốc chỗ thấp hơn mặt đường.
+- Không chạy lại trên tệp đã xử lý (sạp không còn thì script không gỡ gì nhưng vẫn đặt lại gian).
