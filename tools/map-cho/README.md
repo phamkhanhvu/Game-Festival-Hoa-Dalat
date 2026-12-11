@@ -126,3 +126,24 @@ còn trống là đường chợ đêm Nguyễn Thị Minh Khai (nơi đặt 12 
   trên mặt nhựa thì bỏ (lần chạy 11.12: không bỏ đoạn nào). Thêm 2 204 tam giác; lưới đi lại và `world_cho.js` không đổi.
 - Chạy lại được nhiều lần: vạch do tệp này sinh ra được nhận theo màu đỉnh (trắng 0,91; 0,91; 0,88 và vàng) rồi gỡ trước khi kẻ lại; kết quả giống hệt từng byte.
 - Chưa kẻ: đoạn nối từ vòng xoay tới cổng hoa (sân cổng), sân trước chợ quanh sân khấu và dãy ki-ốt.
+
+## nenduong.py — sửa nền đường chợ đêm (12.12.2026)
+
+Anh Vũ báo "lỗi nền đường" sau khi có vạch: ở nửa bắc đường chợ đêm có những mảng nền nhô lên trên mặt đường (cao tới 1 m, hai chỗ lấn tới sát tim đường),
+vạch kẻ đi qua bị gãy theo. Nguyên nhân có từ mô hình gốc: dải mặt đường (tấm phẳng rộng 16 m, s = −38…172) được đặt vào địa hình nhưng địa hình
+và hai tấm hẻm phía công viên không được cắt theo mép dải đường. Sáu chỗ bị: đầu bắc dải đường, hai miệng hẻm (s ≈ −8…5 và 30…40),
+ụ đất s ≈ 66…82, bệ cao s ≈ 91…108 và một đoạn ở s ≈ 135…165. Trước đây dãy sạp và gian hàng đứng giữa đường che bớt nên ít thấy.
+
+    python3 nenduong.py <market.glb vào> <world_cho.js vào> <market.glb ra> <world_cho.js ra>     # khoảng 3 giây
+    python3 vach.py <market.glb ra> <world_cho.js ra> <market.glb ra>                              # kẻ lại vạch trên nền đã sửa
+    python3 ../build_v.py
+
+- Nền (địa hình, sân, tấm hẻm: các cụm liền đỉnh rộng từ 100 m2, trên 90% nằm ngang) được cắt đúng theo bốn mép dải đường để nền gập ngay ở mép;
+  phần nằm trong lòng đường bị ép xuống dưới mặt đường 3 đến 8 cm. Không bỏ phần đó đi: dải đường chỉ có mặt trên, bỏ nền bên dưới thì nhìn ngang qua mép thấy trời.
+- Ngoài mép, đỉnh nền không cao hơn "mặt đường + K × khoảng cách tới mép": ở hai miệng hẻm K = 0,16 (mặt dốc 16% từ mép đường lên hẻm, màu nhựa,
+  không với quá 10 m); chỗ khác K = 3, tức chỉ ghim các đỉnh nằm ngay mép xuống ngang mặt đường, bờ và bệ phía ngoài giữ nguyên.
+- Dải đường về một màu nhựa (đoạn s < 49 vốn nhạt hơn phần còn lại).
+- Lưới đi lại: 2 516 ô hạ xuống (1 363 ô trong lòng đường về đúng mặt đường, 1 153 ô ở miệng hẻm và sát mép). Kiểm tra như trong game
+  (loang từ điểm xuất phát, bậc tối đa 52 cm): số ô đứng được trước và sau bằng nhau (352 198), không mất ô nào; cả 13 444 ô trong lòng đường đều đứng được.
+- Không đụng: công trình, cây, đèn, tường kè công viên, 12 gian thương hiệu (cao độ gian giữ nguyên), nửa đông của đường.
+- Chạy lại lần hai trên kết quả: không cắt, không hạ thêm gì.

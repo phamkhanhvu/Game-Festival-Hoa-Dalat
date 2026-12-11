@@ -145,13 +145,18 @@ def route_fill(m, j):
     for c in cens: m.strip([at(c - 1.5 + 0.75 * k) for k in range(5)], 0.18, WHITE, 'nối vạch tim tuyến 6')
 
 
+def own(P, UV, C, I):
+    """Tam giác vạch do tệp này sinh ra (nhận theo ô trắng của atlas và màu đỉnh)."""
+    tri = P[I]; uvc = UV[I].mean(1); c3 = C[I][:, :, :3]
+    def same(col): return (np.abs(c3 - np.round(np.array(col) * 255) / 255).max((1, 2)) < 0.003)
+    return (np.abs(uvc - UVW).max(1) < 0.02) & (same(WHITE) | same(YELLOW)) & (np.ptp(tri[:, :, 1], axis=1) < 0.4)
+
+
 def main(gin, win, gout):
     M = glbio.load(gin); P, N, UV, C, I = M['P'], M['N'], M['UV'], M['C'][:, :3], M['I']
     j, h, top, k, pre, post = worldio.load(win)
     # gỡ vạch cũ của chính tệp này: tam giác nằm ngang dùng ô trắng, màu đúng bảng màu của tệp và nằm trong vùng tệp này kẻ
-    tri = P[I]; uvc = UV[I].mean(1); c3 = C[I]
-    def same(col): return (np.abs(c3 - np.round(np.array(col) * 255) / 255).max((1, 2)) < 0.003)
-    mine = (np.abs(uvc - UVW).max(1) < 0.02) & (same(WHITE) | same(YELLOW)) & (np.ptp(tri[:, :, 1], axis=1) < 0.4)
+    mine = own(P, UV, C, I)
     if mine.any(): print('gỡ vạch cũ:', int(mine.sum()), 'tam giác'); I = I[~mine]
     im = np.asarray(Image.open(io.BytesIO(M['img'])).convert('RGB')).astype(float) / 255; H, W = im.shape[:2]
     uvc = UV[I].mean(1); col = im[np.clip((uvc[:, 1] % 1.0) * H, 0, H - 1).astype(int), np.clip((uvc[:, 0] % 1.0) * W, 0, W - 1).astype(int)] * C[I].mean(1)
