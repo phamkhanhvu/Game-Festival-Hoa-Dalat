@@ -491,7 +491,7 @@ const b64u8 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (l
 const SPAWN = WORLD.spawn;
 /* bến thuyền (map Hồ): kích thước cầu ra bè nổi, dùng cả lúc khoét lưới đi lại lẫn lúc dựng hình · RIDE: trạng thái đang đi thuyền / xe thuê */
 const DOCK = { flat:3.5, ramp:3.5, pont:5.6, len:12.6, pontY:0.42, hw:1.6, hp:2.75 };   /* hw, hp: nửa bề rộng cầu và bè (hình vẽ); lưới đi lại khoét rộng hơn 0,4 m vì cao độ nội suy cần đủ bốn ô quanh chỗ đứng */
-const RIDE = { kind:null, v:0, ph:0, spin:0, dAng:0, lean:0, g:null, parts:{}, dock:null, rent:null, near:null, from:null, lake:null, sites:[], motoWait:[] };
+const RIDE = { kind:null, v:0, ph:0, spin:0, dAng:0, lean:0, g:null, parts:{}, dock:null, rent:null, near:null, from:null, lake:null, sites:[], cg:null };
 const GR = (() => {
   const nx = WORLD.nx, nz = WORLD.nz; let h, top, k;
   if (WORLD.h2){
@@ -3085,9 +3085,9 @@ function portalAsk(){
 const RIDE_ON = !!(WORLD.docks || WORLD.rents);
 const RIDE_PRICE = { boat:500, bike:300, moto:800 };
 const RIDE_K = {   /* v: tốc độ tối đa (đi bộ 5,2 · chạy 9,5) · turn: độ ì khi bẻ lái · sy, sz: chỗ ngồi so với gốc xe · ph: nhịp đạp theo quãng đường */
-  boat:{ v:7.5, acc:1.6, brk:1.2, turn:0.12, sy:0.06, sz:-0.38, ph:1.6, name:'Thuyền thiên nga' },
+  boat:{ v:9, acc:1.6, brk:1.2, turn:0.12, sy:0.06, sz:-0.38, ph:1.6, name:'Thuyền thiên nga' },
   bike:{ v:11, acc:2.6, brk:4, turn:0.006, sy:0.42, sz:-0.2, ph:2.4, name:'Xe đạp' },
-  moto:{ v:17, acc:2.2, brk:4.5, turn:0.012, sy:0.3, sz:-0.12, ph:0, name:'Xe máy' } };
+  moto:{ v:17, acc:2.2, brk:4.5, turn:0.012, sy:0.33, sz:-0.3, ph:0, name:'Xe máy' } };
 const WATER_Y = WORLD.waterY || 0;
 function rdTube(g, a, b, r, mat, r2){ const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), m = new THREE.Mesh(new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, d.length(), 8), mat);
   m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m); return m; }
@@ -3117,8 +3117,29 @@ function rdSwanGeo(seat){
   return rdBake(g);
 }
 /* xe đạp phố có giỏ trước: mũi hướng +z, bánh xe dựng riêng để quay được */
-function rdWheelGeo(){ const g = new THREE.Group(), tire = pm('#7c7f86'), rim = pm('#eef0f2'); const t = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 8, 18), tire); t.rotation.y = Math.PI / 2; g.add(t);
-  for (let i = 0; i < 3; i++){ const s = rdBox(g, 0.012, 0.56, 0.02, rim, 0, 0, 0); s.rotation.x = i * Math.PI / 3; } rdBall(g, 0.05, rim, 0, 0, 0, 1.5, 1, 1); return rdBake(g); }
+function rdWheelGeo(R, tb, tireC, rimC, sw){ R = R || 0.3; tb = tb || 0.045; const g = new THREE.Group(), tire = pm(tireC || '#7c7f86'), rim = pm(rimC || '#eef0f2'); const t = new THREE.Mesh(new THREE.TorusGeometry(R, tb, 8, 18), tire); t.rotation.y = Math.PI / 2; g.add(t);
+  for (let i = 0; i < 3; i++){ const s = rdBox(g, sw || 0.012, (R - tb * 0.4) * 2, sw ? 0.05 : 0.02, rim, 0, 0, 0); s.rotation.x = i * Math.PI / 3; } rdBall(g, 0.05, rim, 0, 0, 0, sw ? 2.2 : 1.5, 1, 1); return rdBake(g); }
+/* xe tay ga vàng có thùng sau: mũi hướng +z, hai bánh dựng riêng để quay được (trục bánh ở z = 0,62 và -0,6, cao 0,26) */
+function rdScooterGeo(){
+  const g = new THREE.Group(), Y = pm('#f6b90f'), Y2 = pm('#dfa40a'), K = pm('#26282d'), S1 = pm('#1b1b1e'), Wt = pm('#f4f4ee'), O = pm('#f08a1c'), Rd = pm('#d8362c'), Gy = pm('#8a8d94');
+  rdBall(g, 1, Y, 0, 0.43, 0.62, 0.125, 0.13, 0.3);                                                    /* chắn bùn trước */
+  rdBall(g, 1, Y, 0, 0.7, 0.42, 0.25, 0.37, 0.11); rdBox(g, 0.36, 0.34, 0.07, Y, 0, 0.44, 0.35).rotation.x = -0.25;   /* yếm trước */
+  rdTube(g, [0.075, 0.26, 0.62], [0, 0.62, 0.5], 0.03, K); rdTube(g, [-0.075, 0.26, 0.62], [0, 0.62, 0.5], 0.03, K); rdTube(g, [0, 0.6, 0.5], [0, 1.02, 0.4], 0.05, K);   /* phuộc, cổ lái */
+  rdBall(g, 1, Y, 0, 1.06, 0.4, 0.2, 0.125, 0.19);                                                      /* đầu xe */
+  const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 14), Wt); hl.rotation.x = Math.PI / 2; hl.position.set(0, 1.06, 0.585); g.add(hl);      /* đèn pha tròn */
+  const hr = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.05, 14), K); hr.rotation.x = Math.PI / 2; hr.position.set(0, 1.06, 0.56); g.add(hr);
+  rdBall(g, 0.036, O, 0.16, 0.95, 0.52); rdBall(g, 0.036, O, -0.16, 0.95, 0.52);                        /* xi nhan */
+  rdTube(g, [-0.31, 1.12, 0.33], [0.31, 1.12, 0.33], 0.022, K); rdTube(g, [-0.34, 1.12, 0.33], [-0.23, 1.12, 0.33], 0.034, S1); rdTube(g, [0.23, 1.12, 0.33], [0.34, 1.12, 0.33], 0.034, S1);   /* ghi đông */
+  for (const sx of [-1, 1]){ rdTube(g, [sx * 0.22, 1.12, 0.33], [sx * 0.33, 1.38, 0.29], 0.011, K); rdBall(g, 1, K, sx * 0.34, 1.41, 0.29, 0.062, 0.045, 0.02); }       /* gương */
+  rdBox(g, 0.36, 0.07, 0.56, Y2, 0, 0.31, 0.04); rdBox(g, 0.29, 0.02, 0.46, K, 0, 0.355, 0.04);          /* sàn để chân */
+  rdBall(g, 1, Y, 0, 0.5, -0.42, 0.25, 0.26, 0.54);                                                     /* thân sau */
+  for (const sx of [-1, 1]) rdBox(g, 0.02, 0.05, 0.22, Wt, sx * 0.245, 0.56, -0.3);                     /* dải đèn bên hông */
+  rdBall(g, 1, S1, 0, 0.78, -0.3, 0.19, 0.075, 0.4);                                                    /* yên đen */
+  rdBox(g, 0.3, 0.03, 0.36, K, 0, 0.86, -0.82); rdTube(g, [0.12, 0.7, -0.72], [0.12, 0.86, -0.72], 0.014, K); rdTube(g, [-0.12, 0.7, -0.72], [-0.12, 0.86, -0.72], 0.014, K);   /* baga */
+  rdBox(g, 0.46, 0.36, 0.42, Y, 0, 1.06, -0.84); rdBox(g, 0.47, 0.022, 0.43, K, 0, 1.15, -0.84); rdBox(g, 0.05, 0.07, 0.02, K, 0, 1.13, -0.625);      /* thùng sau */
+  rdBox(g, 0.13, 0.05, 0.03, Rd, 0, 0.62, -0.95); rdBox(g, 0.1, 0.17, 0.3, Gy, 0.13, 0.3, -0.55);        /* đèn hậu, máy */
+  return rdBake(g);
+}
 function rdBikeGeo(col){
   const g = new THREE.Group(), F = pm(col || '#9fc4ea'), G2 = pm('#7c7f86'), D = pm('#4a4d55'), B = pm('#c98f5a'), PT = pm('#d67c52'), L = pm('#8fcf5a');
   rdTube(g, [0, 0.84, 0.4], [0, 0.36, -0.02], 0.05, F); rdTube(g, [0, 0.36, -0.02], [0, 0.84, -0.22], 0.045, F);       /* gióng chính, cọc yên */
@@ -3176,8 +3197,8 @@ function rdBuildDocks(){
 }
 /* ---- dựng 5 điểm thuê xe ---- */
 function rdBuildRents(){
-  const bikeG = rdBikeGeo(), wheelG = rdWheelGeo(), bikes = [];
-  RIDE.geo = { bike:bikeG, wheel:wheelG };
+  const bikeG = rdBikeGeo(), wheelG = rdWheelGeo(), scG = rdScooterGeo(), scW = rdWheelGeo(0.2, 0.06, '#1c1d20', '#3a3d44', 0.03), bikes = [], scoots = [];
+  RIDE.geo = { bike:bikeG, wheel:wheelG, scooter:scG, swheel:scW };
   (WORLD.rents || []).forEach((r, ri) => {
     const g = new THREE.Group(), b = new THREE.Group(), teal = pm('#2f8f8a'), woodT = pm('#b98a5a'), post = pm('#5d6470'), s1 = pm('#f08a3c'), s2 = pm('#fbf6ea');
     rdBox(b, 3.0, 0.92, 0.7, teal, 0, 0.46, -1.0); rdBox(b, 3.14, 0.07, 0.84, woodT, 0, 0.955, -1.0); rdBox(b, 3.0, 0.2, 0.04, s2, 0, 0.6, -0.64);          /* quầy */
@@ -3189,20 +3210,18 @@ function rdBuildRents(){
     const sg = rdSign('THUÊ XE', 'xe đạp · xe máy', '#d9622b', 3.2, 0.6); sg.position.set(0, 2.98, -0.1); g.add(sg);
     g.position.set(r.x, r.y, r.z); g.rotation.y = r.a; scene.add(g);
     const c = Math.cos(r.a), s = Math.sin(r.a), Wp = (u, v) => ({ x:r.x + c * u + s * v, z:r.z - s * u + c * v });
-    r.front = Wp(0, 1.0); r.lblY = r.y + 3.9; r.motoAt = [Wp(2.45, 0.35), Wp(3.1, 0.35)];
+    r.front = Wp(0, 1.0); r.lblY = r.y + 3.9;
+    [Wp(2.45, 0.35), Wp(3.1, 0.35)].forEach(q => scoots.push({ x:q.x, y:hAt(q.x, q.z) > -50 ? hAt(q.x, q.z) : r.y, z:q.z, a:r.a }));
     [Wp(-3.1, 0.35), Wp(-2.45, 0.35)].forEach(q => bikes.push({ x:q.x, y:hAt(q.x, q.z) > -50 ? hAt(q.x, q.z) : r.y, z:q.z, a:r.a }));
     rdNpc(g, 'h_xedap', 0, 0, -1.75, 0);
     r.lbl = mkLabel('tag', '<b>' + escH(r.name) + '</b><span class="s gold">Xe đạp ' + fmt(RIDE_PRICE.bike) + ' xu · Xe máy ' + fmt(RIDE_PRICE.moto) + ' xu</span>');
-    RIDE.sites.push({ g, x:r.x, z:r.z }); RIDE.motoWait.push(r);
+    RIDE.sites.push({ g, x:r.x, z:r.z });
   });
   if (bikes.length){ const o = new THREE.Object3D(), mk = (geo, pts) => { const im = new THREE.InstancedMesh(geo, RD_MAT, pts.length); pts.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.a, p.t || 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); };
     mk(bikeG, bikes.map(b => ({ x:b.x, y:b.y, z:b.z, a:b.a, t:0.12 })));
-    const wh = []; bikes.forEach(b => { for (const dz of [0.55, -0.5]) wh.push({ x:b.x + Math.sin(b.a) * dz - Math.cos(b.a) * 0.04, y:b.y + 0.345, z:b.z + Math.cos(b.a) * dz + Math.sin(b.a) * 0.04, a:b.a, t:0.12 }); }); mk(wheelG, wh); }
+    const wh = []; bikes.forEach(b => { for (const dz of [0.55, -0.5]) wh.push({ x:b.x + Math.sin(b.a) * dz - Math.cos(b.a) * 0.04, y:b.y + 0.345, z:b.z + Math.cos(b.a) * dz + Math.sin(b.a) * 0.04, a:b.a, t:0.12 }); }); mk(wheelG, wh);
+    mk(scG, scoots.map(b => ({ x:b.x, y:b.y, z:b.z, a:b.a, t:0.1 }))); const sw = []; scoots.forEach(b => { for (const dz of [0.62, -0.6]) sw.push({ x:b.x + Math.sin(b.a) * dz - Math.cos(b.a) * 0.026, y:b.y + 0.26, z:b.z + Math.cos(b.a) * dz + Math.sin(b.a) * 0.026, a:b.a, t:0.1 }); }); mk(scW, sw); }
 }
-/* xe máy đậu ở quầy: dùng mẫu xe của dòng xe trên đường, chờ gói vật trang trí nạp xong mới có */
-function rdMotoGroup(){ const p = DECOR.protos.moto; if (!p) return null; const g = new THREE.Group(); p.parts.forEach(pt => g.add(new THREE.Mesh(pt.g, pt.m))); const k = 1.9 / p.len; g.scale.setScalar(k);
-  if (!p.box){ const b = new THREE.Box3(); p.parts.forEach(pt => { pt.g.computeBoundingBox(); b.union(pt.g.boundingBox); }); p.box = b; } g.userData.seat = (p.box.min.y + (p.box.max.y - p.box.min.y) * 0.72) * k; return g; }
-function rdParkMotos(){ if (!RIDE.motoWait.length || !DECOR.protos.moto) return; RIDE.motoWait.forEach(r => r.motoAt.forEach(q => { const m = rdMotoGroup(); m.position.set(q.x, hAt(q.x, q.z) > -50 ? hAt(q.x, q.z) : r.y, q.z); m.rotation.y = r.a; scene.add(m); RIDE.sites.push({ g:m, x:q.x, z:q.z }); })); RIDE.motoWait.length = 0; }
 /* ---- vùng thuyền chạy được: mặt hồ (ô nước liền với bến), trừ bè có sẵn và thuyền đang đậu, lùi vào 2 ô so với bờ ---- */
 function rdLake(){
   const nx = GR.nx, nz = GR.nz, n = nx * nz, w = new Uint8Array(n), q = new Int32Array(n), cell = (x, z) => Math.round((z - GR.z0) / GR.cs) * nx + Math.round((x - GR.x0) / GR.cs);
@@ -3220,6 +3239,52 @@ function rdLake(){
 function boatOk(x, z){ const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i >= 0 && j >= 0 && i < GR.nx && j < GR.nz && RIDE.lake[j * GR.nx + i] === 1; }
 function boatMove(dx, dz){ const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25)), sx = dx / n, sz = dz / n;
   for (let i = 0; i < n; i++){ if (boatOk(P.x + sx, P.z + sz)){ P.x += sx; P.z += sz; } else if (Math.abs(sx) > 1e-5 && boatOk(P.x + sx, P.z)) P.x += sx; else if (Math.abs(sz) > 1e-5 && boatOk(P.x, P.z + sz)) P.z += sz; else break; } }
+/* ---- chạm để tự đi ---- */
+function rideArrive(g){ const last = !g.path.length; return RIDE.kind === 'boat' ? (last ? 1.6 : 3.2) : last ? 0.9 : Math.max(1.1, RIDE.v * 0.16); }
+/* điểm (x, z) có nằm trên cầu hay bè của bến nào không */
+function rdOnDock(x, z){ for (const d of (WORLD.docks || [])){ const ax = x - d.x, az = z - d.z, s = ax * d.nx + az * d.nz, w = az * d.nx - ax * d.nz; if (s > 0.6 && s < DOCK.len && Math.abs(w) < (s > DOCK.flat + DOCK.ramp ? DOCK.hp : DOCK.hw + 0.4)) return { d, s }; } return null; }
+/* lưới tìm đường thưa không phủ được cây cầu hẹp: ra vào cầu thì đi theo tim cầu, phần trên bờ vẫn dùng lưới tìm đường */
+function dockRoute(x, z){
+  const a = rdOnDock(P.x, P.z), b = rdOnDock(x, z), ax = (d, s) => ({ x:d.x + d.nx * s, z:d.z + d.nz * s });
+  if (!a && !b) return NAV.path(P.x, P.z, x, z);
+  if (a && b && a.d === b.d) return Math.abs(a.s - b.s) > 1.5 ? [ax(a.d, a.s), ax(b.d, b.s), { x, z }] : [{ x, z }];
+  let out = []; if (a) out.push(ax(a.d, a.s), ax(a.d, 0.3));
+  const from = a ? ax(a.d, 0.3) : { x:P.x, z:P.z }, to = b ? ax(b.d, 0.3) : { x, z }, mid = NAV.path(from.x, from.z, to.x, to.z);
+  out = out.concat(mid || [to]); if (b) out.push(ax(b.d, b.s), { x, z });
+  return out;
+}
+function boatSeg(x0, z0, x1, z1){ const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.5)); for (let i = 1; i <= n; i++) if (!boatOk(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)) return false; return true; }
+/* lưới thưa 4 m trên mặt hồ để thuyền tìm đường vòng theo bờ */
+function rdCoarse(){
+  if (RIDE.cg) return RIDE.cg; const C = 4, nx = GR.nx, cnx = Math.floor(GR.nx / C), cnz = Math.floor(GR.nz / C), v = new Uint8Array(cnx * cnz), L = RIDE.lake;
+  for (let j = 0; j < cnz; j++) for (let i = 0; i < cnx; i++){ const ci = i * C + 2, cj = j * C + 2; if (L[cj * nx + ci] && L[(cj - 2) * nx + ci - 2] && L[(cj - 2) * nx + ci + 1] && L[(cj + 1) * nx + ci - 2] && L[(cj + 1) * nx + ci + 1]) v[j * cnx + i] = 1; }
+  return RIDE.cg = { C, cnx, cnz, v, par:new Int32Array(cnx * cnz), q:new Int32Array(cnx * cnz), X:i => GR.x0 + (i * C + 2) * GR.cs, Z:j => GR.z0 + (j * C + 2) * GR.cs };
+}
+function rdCoarseNode(G, x, z){ const ci = Math.round(((x - GR.x0) / GR.cs - 2) / G.C), cj = Math.round(((z - GR.z0) / GR.cs - 2) / G.C); let best = -1, bd = 1e9;
+  for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++){ const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= G.cnx || j >= G.cnz || !G.v[j * G.cnx + i]) continue; const d = Math.hypot(G.X(i) - x, G.Z(j) - z) + (boatSeg(x, z, G.X(i), G.Z(j)) ? 0 : 40); if (d < bd){ bd = d; best = j * G.cnx + i; } }
+  return best; }
+function boatPath(x0, z0, x1, z1){
+  if (boatSeg(x0, z0, x1, z1)) return [{ x:x1, z:z1 }];
+  const G = rdCoarse(), a = rdCoarseNode(G, x0, z0), b = rdCoarseNode(G, x1, z1); if (a < 0 || b < 0) return null;
+  const par = G.par, q = G.q, cnx = G.cnx, DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1]; par.fill(-2); par[a] = -1; let qh = 0, qt = 0; q[qt++] = a;
+  while (qh < qt){ const c = q[qh++]; if (c === b) break; const ci = c % cnx, cj = (c - ci) / cnx;
+    for (let k = 0; k < 8; k++){ const i = ci + DI[k], j = cj + DJ[k]; if (i < 0 || j < 0 || i >= cnx || j >= G.cnz) continue; const d = j * cnx + i; if (par[d] !== -2 || !G.v[d]) continue; if (k >= 4 && !(G.v[cj * cnx + i] && G.v[j * cnx + ci])) continue; par[d] = c; q[qt++] = d; } }
+  if (par[b] === -2) return null;
+  const pts = []; for (let c = b; c >= 0; c = par[c]) pts.push({ x:G.X(c % cnx), z:G.Z((c - c % cnx) / cnx) }); pts.reverse(); pts.push({ x:x1, z:z1 });
+  const out = []; let cur = { x:x0, z:z0 }, i = 0;   /* bỏ bớt điểm giữa khi thuyền đi thẳng tới được */
+  while (i < pts.length){ let j = Math.min(pts.length - 1, i + 60); while (j > i && !boatSeg(cur.x, cur.z, pts[j].x, pts[j].z)) j--; out.push(pts[j]); cur = pts[j]; i = j + 1; }
+  return out;
+}
+/* chạm xuống mặt hồ khi đang ngồi thuyền: chạm gần bến thì thuyền tự về bến đó */
+function boatGoto(x, z){
+  let tx = x, tz = z;
+  if (!boatOk(tx, tz)){ let best = null, bd = 30; (WORLD.docks || []).forEach(d => { const dd = Math.hypot(x - d.mid.x, z - d.mid.z); if (dd < bd){ bd = dd; best = d; } });
+    if (best){ tx = best.board.x; tz = best.board.z; }
+    else { let q = null; for (let r = 1; r <= 16 && !q; r++) for (let k = 0; k < 16; k++){ const a = k * TAU / 16, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (boatOk(px, pz)){ q = { x:px, z:pz }; break; } } if (!q) return; tx = q.x; tz = q.z; } }
+  const path = boatPath(P.x, P.z, tx, tz);
+  if (path && path.length){ const n = path.shift(); P.goto = { x:n.x, z:n.z, path, fx:tx, fz:tz, fy:WATER_Y }; } else P.goto = { x:tx, z:tz, path:[], fx:tx, fz:tz, fy:WATER_Y };
+  P.stuck = 0;
+}
 /* ---- lên xe, xuống xe ---- */
 function rideMesh(kind){
   const P0 = RIDE.parts;
@@ -3228,7 +3293,7 @@ function rideMesh(kind){
     let m;
     if (kind === 'boat'){ m = new THREE.Mesh(rdSwanGeo('#d7ff6b'), RD_MAT); m.castShadow = true; }
     else if (kind === 'bike'){ m = new THREE.Group(); const f = new THREE.Mesh(RIDE.geo.bike, RD_MAT); f.castShadow = true; m.add(f); m.userData.wheels = [0.55, -0.5].map(z => { const w = new THREE.Mesh(RIDE.geo.wheel, RD_MAT); w.position.set(0, 0.345, z); w.castShadow = true; m.add(w); return w; }); }
-    else { m = rdMotoGroup(); if (!m) return null; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); RIDE_K.moto.sy = m.userData.seat - 0.5; }
+    else { m = new THREE.Group(); const f = new THREE.Mesh(RIDE.geo.scooter, RD_MAT); f.castShadow = true; m.add(f); m.userData.wheels = [0.62, -0.6].map(z => { const w = new THREE.Mesh(RIDE.geo.swheel, RD_MAT); w.position.set(0, 0.26, z); w.castShadow = true; m.add(w); return w; }); m.userData.wr = 0.26; }
     P0[kind] = m; RIDE.g.add(m);
   }
   for (const k in P0) P0[k].visible = k === kind;
@@ -3240,7 +3305,7 @@ function rideStart(kind, site, free){
   if (S.cartPush){ toast('Bạn đang đẩy xe hàng. Đỗ xe hàng lại rồi hãy thuê xe hoặc lên thuyền.'); return false; }
   const price = RIDE_PRICE[kind];
   if (!free && S.coins < price){ toast('Chưa đủ xu: cần ' + fmt(price) + ' xu.'); sfx('bad'); return false; }
-  if (!rideMesh(kind)){ toast('Xe máy đang được chuẩn bị, bạn thử lại sau vài giây.'); return false; }
+  if (!rideMesh(kind)) return false;
   if (!free){ S.coins -= price; sfx('buy'); }
   RIDE.kind = kind; RIDE.v = 0; RIDE.ph = 0; RIDE.spin = 0; RIDE.lean = 0; P.goto = null; P.j = 0; P.vy = 0;
   if (typeof runOn !== 'undefined' && runOn){ runOn = false; setRunBtn(); }
@@ -3252,29 +3317,29 @@ function rideStop(silent){
   const k = RIDE.kind; if (!k) return false;
   if (k === 'boat'){ const d = RIDE.near || (silent ? RIDE.from : null); if (!d){ toast('Chỉ lên bờ được ở bến thuyền.'); return false; } P.x = d.mid.x; P.z = d.mid.z; const g = hAt(P.x, P.z); P.h = g > -50 ? g : d.y; P.y = P.h; P.ang = Math.atan2(-d.nx, -d.nz); if (!silent) toast('Đã lên bờ ở ' + d.name + '.'); }
   else if (!silent) toast(k === 'bike' ? 'Đã trả xe đạp.' : 'Đã trả xe máy.');
-  RIDE.kind = null; RIDE.v = 0; if (RIDE.g) RIDE.g.visible = false;
+  RIDE.kind = null; RIDE.v = 0; P.goto = null; if (RIDE.g) RIDE.g.visible = false;
   const u = playerMesh.userData; if (u.nv) u.nv.setOver(null);
   ctxKey = ''; return true;
 }
 function rideStep(dt, wx, wz, ml){
   const R = RIDE, K = RIDE_K[R.kind], want = ml > 0.12 && (wx !== 0 || wz !== 0), pa = P.ang;
-  if (want) P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(K.turn, dt));
+  let slow = 1; if (want){ const ta = Math.atan2(wx, wz); let er = Math.abs((ta - P.ang) % TAU); if (er > Math.PI) er = TAU - er; slow = er > 1.3 ? 0.3 : er > 0.6 ? 0.6 : 1; P.ang = lerpAng(P.ang, ta, 1 - Math.pow(K.turn, dt)); }   /* cua gắt thì chậm lại */
   R.dAng = (P.ang - pa) / Math.max(dt, 1e-3);
-  R.v += ((want ? K.v * ml : 0) - R.v) * Math.min(1, dt * (want ? K.acc : K.brk)); if (!want && R.v < 0.08) R.v = 0;
+  R.v += ((want ? K.v * ml * slow : 0) - R.v) * Math.min(1, dt * (want ? K.acc : K.brk)); if (!want && R.v < 0.08) R.v = 0;
   const px = P.x, pz = P.z, dx = Math.sin(P.ang) * R.v * dt, dz = Math.cos(P.ang) * R.v * dt;
   if (R.v > 0){ if (R.kind === 'boat') boatMove(dx, dz); else movePlayer(dx, dz); }
   const moved = Math.hypot(P.x - px, P.z - pz); if (R.v > 0.6 && moved < R.v * dt * 0.35) R.v *= 0.6;   /* vướng vật cản: chậm lại */
   R.ph += moved * K.ph; R.spin += moved / 0.345; R.lean += (Math.max(-0.3, Math.min(0.3, R.dAng * R.v * 0.012)) - R.lean) * Math.min(1, dt * 6);
-  if (R.kind === 'boat'){ P.h = WATER_Y; P.goto = null; }
+  if (R.kind === 'boat') P.h = WATER_Y;
   P.moving = false;
 }
 function ridePose(){
   const R = RIDE, K = RIDE_K[R.kind], u = playerMesh.userData, boat = R.kind === 'boat', base = boat ? WATER_Y + Math.sin(T * 1.7) * 0.03 : P.y, s = Math.sin(P.ang), c = Math.cos(P.ang), a = R.ph, sn = Math.sin(a);
   R.g.position.set(P.x, base, P.z); R.g.rotation.set(boat ? Math.sin(T * 1.3) * 0.02 : 0, P.ang, boat ? Math.sin(T * 1.1) * 0.025 - R.lean * 0.3 : -R.lean);
-  const m = R.parts[R.kind]; if (m && m.userData.wheels) m.userData.wheels.forEach(w => { w.rotation.x = R.spin; });
+  const m = R.parts[R.kind]; if (m && m.userData.wheels) m.userData.wheels.forEach(w => { w.rotation.x = R.spin * 0.345 / (m.userData.wr || 0.345); });
   playerMesh.position.set(P.x + s * K.sz, base + K.sy, P.z + c * K.sz); playerMesh.rotation.y = P.ang;
   const over = R.kind === 'bike' ? { 'UpperLeg.L':[-1.12 - 0.36 * sn, 0, 0.1], 'UpperLeg.R':[-1.12 + 0.36 * sn, 0, -0.1], 'LowerLeg.L':[1.2 + 0.38 * sn, 0, 0], 'LowerLeg.R':[1.2 - 0.38 * sn, 0, 0], 'UpperArm.L':[-1.05, 0, 0.12], 'UpperArm.R':[-1.05, 0, -0.12] }
-    : R.kind === 'moto' ? { 'UpperLeg.L':[-1.35, 0, 0.2], 'UpperLeg.R':[-1.35, 0, -0.2], 'LowerLeg.L':[1.2, 0, 0], 'LowerLeg.R':[1.2, 0, 0], 'UpperArm.L':[-1.05, 0, 0], 'UpperArm.R':[-1.05, 0, 0] }
+    : R.kind === 'moto' ? { 'UpperLeg.L':[-1.3, 0, 0.07], 'UpperLeg.R':[-1.3, 0, -0.07], 'LowerLeg.L':[1.4, 0, 0], 'LowerLeg.R':[1.4, 0, 0], 'UpperArm.L':[-1.0, 0, 0.12], 'UpperArm.R':[-1.0, 0, -0.12] }   /* tay ga: hai chân để trên sàn xe */
     : { 'UpperLeg.L':[-1.3 - 0.18 * sn, 0, 0.12], 'UpperLeg.R':[-1.3 + 0.18 * sn, 0, -0.12], 'LowerLeg.L':[1.05 + 0.2 * sn, 0, 0], 'LowerLeg.R':[1.05 - 0.2 * sn, 0, 0], 'UpperArm.L':[-0.5, 0, 0.1], 'UpperArm.R':[-0.5, 0, -0.1] };
   if (u.nv){ u.nv.sample('Idle', 0, 1); u.nv.setOver(over); u.nv.write(); }
   else if (u.legL && u.legR){ u.legL.rotation.x = over['UpperLeg.L'][0]; u.legR.rotation.x = over['UpperLeg.R'][0]; if (u.armL && u.armR){ u.armL.rotation.x = u.armR.rotation.x = -1.05; } }
@@ -3290,7 +3355,7 @@ function rideTick(dt){
     bd = 5; (WORLD.rents || []).forEach(r => { const dd = Math.hypot(P.x - r.front.x, P.z - r.front.z); if (dd < bd){ bd = dd; R.rent = r; } });
   }
   if (R.kind && R.kind !== 'boat' && ((typeof DANCE !== 'undefined' && DANCE.on) || (window.MG && MG.raceOn()))) rideStop(true);
-  rdCullT -= dt; if (rdCullT <= 0){ rdCullT = 0.5; rdParkMotos(); for (const s of R.sites) s.g.visible = Math.hypot(P.x - s.x, P.z - s.z) < 260; }
+  rdCullT -= dt; if (rdCullT <= 0){ rdCullT = 0.5; for (const s of R.sites) s.g.visible = Math.hypot(P.x - s.x, P.z - s.z) < 260; }
 }
 function rideCtx(el){
   const R = RIDE; let key, name, lv, stats, btns;
@@ -3916,8 +3981,9 @@ function ptrEnd(e){
   if (!ptr || e.pointerId !== ptr.id) return;
   if (!ptr.moved && e.type === 'pointerup'){
     ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(ndc, camera);
-    const hit = STALLS.find(d => ray.ray.distanceToPoint(hitPt.set(d.x, d.y + 1.6, d.z)) < 2);
-    if (hit) setGoto(hit.x, hit.z + 2.9);
+    const boat = RIDE.kind === 'boat', hit = boat ? null : STALLS.find(d => ray.ray.distanceToPoint(hitPt.set(d.x, d.y + 1.6, d.z)) < 2);
+    if (boat){ const o = ray.ray.origin, dr = ray.ray.direction; if (dr.y < -0.01){ const t = (WATER_Y - o.y) / dr.y; if (t > 0 && t < 500) setGoto(o.x + dr.x * t, o.z + dr.z * t); } }   /* đang ngồi thuyền: chạm xuống mặt hồ */
+    else if (hit) setGoto(hit.x, hit.z + 2.9);
     else { const o = ray.ray.origin, dr = ray.ray.direction; /* dò tia chạm xuống lưới mặt đất */
       for (let t = 1; t < 170; t += 0.25){ const x = o.x + dr.x * t, y = o.y + dr.y * t, z = o.z + dr.z * t, gh = hAt(x, z);
         if (DECKS.length){ const dk = deckAt(x, z, y); if (dk === dk && y <= dk + 0.05 && y > dk - 0.6){ setGoto(x, z, dk); break; } }   /* chạm trúng mặt cầu, bậc thang hay sân thượng */
@@ -3997,7 +4063,8 @@ function deckRoute(x, z, ty){
   return out;
 }
 function setGoto(x, z, ty){
-  const path = DECKS.length && (P.up || ty !== undefined) ? deckRoute(x, z, ty) : NAV.path(P.x, P.z, x, z);
+  if (RIDE.kind === 'boat'){ boatGoto(x, z); return; }
+  const path = DECKS.length && (P.up || ty !== undefined) ? deckRoute(x, z, ty) : RIDE_ON ? dockRoute(x, z) : NAV.path(P.x, P.z, x, z);
   if (path && path.length){ const n = path.shift(); P.goto = { x:n.x, z:n.z, path, fx:x, fz:z, fy:ty }; } else P.goto = { x, z, path:[], fx:x, fz:z, fy:ty };
   P.stuck = 0;
 }
@@ -4148,14 +4215,14 @@ function update(dt){
     wx = Math.cos(yaw) * mx + Math.sin(yaw) * my; wz = -Math.sin(yaw) * mx + Math.cos(yaw) * my;
   } else if (P.goto){
     const g = P.goto, dx = g.x - P.x, dz = g.z - P.z, d = Math.hypot(dx, dz);
-    if (d < 0.3){ if (g.path.length){ const n = g.path.shift(); g.x = n.x; g.z = n.z; } else P.goto = null; }
-    else { wx = dx / d; wz = dz / d; ml = 1; }
+    if (d < (RIDE.kind ? rideArrive(g) : 0.3)){ if (g.path.length){ const n = g.path.shift(); g.x = n.x; g.z = n.z; } else P.goto = null; }
+    else { wx = dx / d; wz = dz / d; ml = RIDE.kind && !g.path.length ? Math.max(0.28, Math.min(1, d / (RIDE.kind === 'boat' ? 12 : 9))) : 1; }
   }
   P.moving = ml > 0.12 && (wx !== 0 || wz !== 0);
   if (mgRace){ const v = MG.raceSpeed(); P.moving = v > 0.6; if (P.moving) P.walk += dt * Math.min(15, 4 + v * 1.1); }
   const running = !RIDE.kind && (keys.ShiftLeft || keys.ShiftRight || runOn) && P.sta > 1 && P.moving;
   const sp = (running ? 9.5 : 5.2) * ml, px = P.x, pz = P.z;
-  if (RIDE.kind){ P.goto = null; rideStep(dt, wx, wz, ml); }   /* đang đi thuyền hoặc xe thuê */
+  if (RIDE.kind) rideStep(dt, wx, wz, ml);   /* đang đi thuyền hoặc xe thuê */
   else if (P.moving){ movePlayer(wx * sp * dt, wz * sp * dt); P.walk += dt * (running ? 15 : 9.5); P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(0.0001, dt)); }
   if (MAP === 'lv') lakeEdge(dt, wx, wz, ml);
   if (running) P.sta = Math.max(0, P.sta - 22 * dt); else P.sta = Math.min(100, P.sta + (P.moving ? 10 : 18) * dt);
@@ -5007,7 +5074,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){

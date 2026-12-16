@@ -64,6 +64,10 @@ Không dựng lại `ho.glb` (thiếu `osm_ho.json` trong kho): vị trí ghi v�
 - 5 bến: Thủy Tạ (mé tây nam đảo vườn, tránh dãy lan can trắng), Thanh Thủy, Quảng trường, Đồi Cù, Vườn hoa. 5 điểm thuê xe: Thủy Tạ (cạnh điểm xuất phát), Quảng trường, Thanh Thủy, Đồi Cù, Vườn hoa.
   Điểm ở cầu Ông Đạo bị loại vì chỗ trống duy nhất nằm sau lan can cầu.
 - Bến: cầu gỗ ngang 3,5 m, dốc 3,5 m xuống bè nổi 5,6 m (mặt bè cao hơn mặt nước 0,42 m); lưới đi lại được khoét theo đúng hình cầu lúc nạp map (`DOCK` trong `index.html`).
-- Thuyền thiên nga: 500 xu một lượt, chạy trong vùng mặt hồ cách bờ từ 2 ô, chỉ lên bờ được ở bến (trong 15 m quanh điểm thả thuyền). Xe đạp 300 xu (11 m/s), xe máy 800 xu (17 m/s; đi bộ 5,2, chạy 9,5):
+- Thuyền thiên nga: 500 xu một lượt (9 m/s), chạy trong vùng mặt hồ cách bờ từ 2 ô, chỉ lên bờ được ở bến (trong 15 m quanh điểm thả thuyền). Xe đạp 300 xu (11 m/s), xe máy 800 xu (17 m/s; đi bộ 5,2, chạy 9,5):
   đi được ở mọi chỗ đi bộ được, trả ở đâu cũng được. Đang ở trên thuyền mà thoát game thì lần sau đứng ở bè của bến đã lên.
+- Xe máy cho thuê là xe tay ga vàng có thùng sau (mẫu riêng của game, dựng trong `rdScooterGeo`), theo ảnh anh Vũ gửi tối 16.12; không còn dùng mẫu `moto` của gói vật trang trí.
+- Chạm để tự đi (16.12, đợt hai): lưới tìm đường thưa 2 m không phủ được cây cầu hẹp nên ra vào cầu bến đi theo tim cầu (`dockRoute`), phần trên bờ vẫn dùng `NAV.path`;
+  đang đi xe thì bám đích như đi bộ, tới gần thì chậm lại; đang ngồi thuyền thì chạm xuống mặt hồ, thuyền tìm đường trên lưới thưa 4 m của mặt hồ (`boatPath`), chạm vào bến thì về điểm thả thuyền của bến đó.
+  Thử trong máy: đi bộ từ điểm xuất phát ra bè bến Thủy Tạ rồi quay về quầy thuê xe, xe đạp ra bè, xe máy từ Quảng trường về Thủy Tạ, thuyền từ Thủy Tạ tới Quảng trường rồi tới Vườn hoa: đều tới nơi.
 - Chưa làm: người chơi khác chưa thấy mình ngồi thuyền hay xe (chỉ thấy nhân vật di chuyển).
