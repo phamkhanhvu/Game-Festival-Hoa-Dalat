@@ -459,10 +459,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=a0e9917d"></script>
+<script src="nv.js?v=d2f42382"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'a0e9917d'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'd2f42382'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -489,6 +489,9 @@ const WORLD = window.WORLD;
 if (!WORLD){ $('loading').querySelector('p').textContent = 'Không tải được dữ liệu quảng trường. Hãy tải lại trang.'; return; }
 const b64u8 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 const SPAWN = WORLD.spawn;
+/* bến thuyền (map Hồ): kích thước cầu ra bè nổi, dùng cả lúc khoét lưới đi lại lẫn lúc dựng hình · RIDE: trạng thái đang đi thuyền / xe thuê */
+const DOCK = { flat:3.5, ramp:3.5, pont:5.6, len:12.6, pontY:0.42, hw:1.6, hp:2.75 };   /* hw, hp: nửa bề rộng cầu và bè (hình vẽ); lưới đi lại khoét rộng hơn 0,4 m vì cao độ nội suy cần đủ bốn ô quanh chỗ đứng */
+const RIDE = { kind:null, v:0, ph:0, spin:0, dAng:0, lean:0, g:null, parts:{}, dock:null, rent:null, near:null, from:null, lake:null, sites:[], motoWait:[] };
 const GR = (() => {
   const nx = WORLD.nx, nz = WORLD.nz; let h, top, k;
   if (WORLD.h2){
@@ -499,6 +502,15 @@ const GR = (() => {
     const runs = (str, f) => { let on = str.charCodeAt(0) === 49, p = 0; str.slice(1).split(',').forEach(r => { const e = p + (+r); if (on) f(p, e); p = e; on = !on; }); };
     runs(WORLD.blk, (p, e) => k.fill(2, p, e)); top.set(h); runs(WORLD.bld, (p, e) => { for (let i = p; i < e; i++) top[i] = h[i] + 900; });
     WORLD.blk = WORLD.bld = null;   /* đã giải nén xong: trả bộ nhớ */
+    /* bến thuyền: cầu và bè nổi là chỗ đi được (cao độ theo từng ô: ngang, dốc, bè) · quầy thuê xe: chặn các ô quầy */
+    const X0 = WORLD.x0, Z0 = WORLD.z0;
+    (WORLD.docks || []).forEach(d => { const yp = Math.round(((WORLD.waterY || 0) + DOCK.pontY) * 100), ys = Math.round(d.y * 100), ex = d.x + d.nx * DOCK.len, ez = d.z + d.nz * DOCK.len, fl = DOCK.flat, rm = DOCK.ramp;
+      for (let j = Math.floor(Math.min(d.z, ez) - Z0) - 4; j <= Math.ceil(Math.max(d.z, ez) - Z0) + 4; j++) for (let i = Math.floor(Math.min(d.x, ex) - X0) - 4; i <= Math.ceil(Math.max(d.x, ex) - X0) + 4; i++){
+        if (i < 0 || j < 0 || i >= nx || j >= nz) continue; const ax = i + X0 - d.x, az = j + Z0 - d.z, s = ax * d.nx + az * d.nz, w = Math.abs(az * d.nx - ax * d.nz);
+        if (s < -0.7 || s > DOCK.len - 0.15 || w > (s > fl + rm ? DOCK.hp - 0.1 : DOCK.hw + 0.4)) continue; const o = j * nx + i;
+        if (s < 0.6 && k[o] !== 2) continue;   /* ô bờ sẵn có: giữ nguyên */
+        k[o] = 0; h[o] = s <= fl ? ys : s >= fl + rm ? yp : Math.round(ys + (yp - ys) * (s - fl) / rm); top[o] = h[o]; } });
+    (WORLD.rents || []).forEach(r => { const c = Math.cos(r.a), sn = Math.sin(r.a); for (let u = -1.5; u <= 1.5; u += 0.5) for (let v = -1.4; v <= -0.6; v += 0.4){ const i = Math.round(r.x + c * u + sn * v - X0), j = Math.round(r.z - sn * u + c * v - Z0); if (i >= 0 && j >= 0 && i < nx && j < nz) k[j * nx + i] = 2; } });
   } else { h = new Int16Array(b64u8(WORLD.h).buffer); top = new Int16Array(b64u8(WORLD.top).buffer); k = b64u8(WORLD.k); }
   const n = h.length;
   const ok = new Uint8Array(n);
@@ -835,7 +847,7 @@ function cloudPush(){
 }
 function save(){
   if (CLOUD.adopting) return;
-  try { S.savedAt = now(); S.player = (typeof DANCE !== 'undefined' && DANCE.on && DANCE.back) ? { x:DANCE.back.x, z:DANCE.back.z } : P.up && P.gy === P.gy ? { x:P.x, z:P.z, u:Math.round(P.gy * 100) / 100 } : { x:P.x, z:P.z }; S.pos = S.pos || {}; S.pos[MAP] = S.player; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){}
+  try { S.savedAt = now(); S.player = (typeof DANCE !== 'undefined' && DANCE.on && DANCE.back) ? { x:DANCE.back.x, z:DANCE.back.z } : (RIDE.kind === 'boat' && RIDE.from && RIDE.from.mid) ? { x:RIDE.from.mid.x, z:RIDE.from.mid.z } : P.up && P.gy === P.gy ? { x:P.x, z:P.z, u:Math.round(P.gy * 100) / 100 } : { x:P.x, z:P.z }; S.pos = S.pos || {}; S.pos[MAP] = S.player; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){}
   cloudPush(); boardPush();
 }
 try { const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => { S.player = { x:P.x, z:P.z }; return { S }; }); } catch(e){}
@@ -3067,6 +3079,238 @@ function portalAsk(){
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(t => o.addEventListener(t, e => e.stopPropagation()));
   o.appendChild(box); document.body.appendChild(o);
 }
+/* ================= Thuyền trên hồ, bến thuyền và điểm thuê xe (map Hồ Xuân Hương) =================
+   Dữ liệu vị trí: WORLD.docks (5 bến), WORLD.rents (5 điểm thuê xe) do tools/map-ho/benthuyen.py chọn. Mọi thứ dựng lúc chạy, không nằm trong ho.glb.
+   Thuyền thiên nga: lên ở bè nổi của bến, chạy trong vùng mặt hồ cách bờ từ 2 m, chỉ lên bờ được ở bến. Xe đạp, xe máy: thuê ở quầy, đi trên mọi chỗ đi bộ được, trả ở đâu cũng được. */
+const RIDE_ON = !!(WORLD.docks || WORLD.rents);
+const RIDE_PRICE = { boat:500, bike:300, moto:800 };
+const RIDE_K = {   /* v: tốc độ tối đa (đi bộ 5,2 · chạy 9,5) · turn: độ ì khi bẻ lái · sy, sz: chỗ ngồi so với gốc xe · ph: nhịp đạp theo quãng đường */
+  boat:{ v:7.5, acc:1.6, brk:1.2, turn:0.12, sy:0.06, sz:-0.38, ph:1.6, name:'Thuyền thiên nga' },
+  bike:{ v:11, acc:2.6, brk:4, turn:0.006, sy:0.42, sz:-0.2, ph:2.4, name:'Xe đạp' },
+  moto:{ v:17, acc:2.2, brk:4.5, turn:0.012, sy:0.3, sz:-0.12, ph:0, name:'Xe máy' } };
+const WATER_Y = WORLD.waterY || 0;
+function rdTube(g, a, b, r, mat, r2){ const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), m = new THREE.Mesh(new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, d.length(), 8), mat);
+  m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m); return m; }
+function rdBox(g, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; }
+function rdBall(g, r, mat, x, y, z, sx, sy, sz){ const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat); m.position.set(x, y, z); if (sx) m.scale.set(sx, sy, sz); g.add(m); return m; }
+/* gộp cả nhóm thành một lưới tô màu theo đỉnh: mỗi thuyền, mỗi xe, mỗi bến chỉ còn một lần vẽ */
+const RD_MAT = new THREE.MeshLambertMaterial({ vertexColors:true });
+function rdBake(g){
+  g.updateMatrixWorld(true); const pos = [], nor = [], col = [], v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+  g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, A = ge.attributes.position, N = ge.attributes.normal, c = o.material.color; nm.getNormalMatrix(o.matrixWorld);
+    for (let i = 0; i < A.count; i++){ v.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); } });
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); out.computeBoundingSphere(); return out;
+}
+/* thuyền thiên nga đạp nước: mũi hướng +z, gốc ở mặt nước */
+function rdSwanGeo(seat){
+  const g = new THREE.Group(), W = pm('#f6f4ee'), W2 = pm('#e4e1d8'), O = pm('#f0962e'), K = pm('#22252b'), S1 = pm(seat || '#3c9aa8');
+  rdBall(g, 1, W, 0, 0.2, 0, 0.8, 0.46, 1.42);                                            /* thân */
+  rdBall(g, 1, W2, 0.74, 0.5, -0.12, 0.15, 0.36, 0.86); rdBall(g, 1, W2, -0.74, 0.5, -0.12, 0.15, 0.36, 0.86);   /* hai cánh */
+  const tl = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 8), W); tl.position.set(0, 0.62, -1.3); tl.rotation.x = -0.9; g.add(tl);   /* đuôi vểnh */
+  const nk = [[0, 0.5, 1.12], [0, 0.98, 1.4], [0, 1.42, 1.36], [0, 1.74, 1.46]];            /* cổ cong */
+  for (let i = 0; i < nk.length - 1; i++){ rdTube(g, nk[i], nk[i + 1], 0.15 - i * 0.012, W, 0.138 - i * 0.012); rdBall(g, 0.138 - i * 0.012, W, nk[i + 1][0], nk[i + 1][1], nk[i + 1][2]); }
+  rdBall(g, 0.2, W, 0, 1.78, 1.56, 1, 0.95, 1.15);                                          /* đầu */
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8), O); bk.position.set(0, 1.74, 1.86); bk.rotation.x = Math.PI / 2; g.add(bk);
+  rdBall(g, 0.035, K, 0.13, 1.84, 1.66); rdBall(g, 0.035, K, -0.13, 1.84, 1.66);
+  rdBox(g, 1.02, 0.12, 0.5, S1, 0, 0.55, -0.36); rdBox(g, 1.02, 0.46, 0.1, S1, 0, 0.8, -0.64);   /* ghế */
+  rdBox(g, 0.5, 0.05, 0.5, W2, 0, 0.42, 0.3);                                               /* sàn để chân */
+  return rdBake(g);
+}
+/* xe đạp phố có giỏ trước: mũi hướng +z, bánh xe dựng riêng để quay được */
+function rdWheelGeo(){ const g = new THREE.Group(), tire = pm('#7c7f86'), rim = pm('#eef0f2'); const t = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 8, 18), tire); t.rotation.y = Math.PI / 2; g.add(t);
+  for (let i = 0; i < 3; i++){ const s = rdBox(g, 0.012, 0.56, 0.02, rim, 0, 0, 0); s.rotation.x = i * Math.PI / 3; } rdBall(g, 0.05, rim, 0, 0, 0, 1.5, 1, 1); return rdBake(g); }
+function rdBikeGeo(col){
+  const g = new THREE.Group(), F = pm(col || '#9fc4ea'), G2 = pm('#7c7f86'), D = pm('#4a4d55'), B = pm('#c98f5a'), PT = pm('#d67c52'), L = pm('#8fcf5a');
+  rdTube(g, [0, 0.84, 0.4], [0, 0.36, -0.02], 0.05, F); rdTube(g, [0, 0.36, -0.02], [0, 0.84, -0.22], 0.045, F);       /* gióng chính, cọc yên */
+  rdTube(g, [0, 0.36, -0.02], [0, 0.345, -0.5], 0.035, F); rdTube(g, [0, 0.74, -0.2], [0, 0.345, -0.5], 0.03, F);      /* càng sau */
+  rdTube(g, [0, 0.9, 0.4], [0.07, 0.345, 0.55], 0.03, F); rdTube(g, [0, 0.9, 0.4], [-0.07, 0.345, 0.55], 0.03, F);     /* phuộc */
+  rdTube(g, [0, 0.84, 0.4], [0, 1.08, 0.34], 0.03, G2); rdTube(g, [-0.27, 1.08, 0.34], [0.27, 1.08, 0.34], 0.022, G2); /* cổ lái, ghi đông */
+  rdTube(g, [-0.3, 1.08, 0.34], [-0.2, 1.08, 0.34], 0.032, D); rdTube(g, [0.2, 1.08, 0.34], [0.3, 1.08, 0.34], 0.032, D);
+  rdBall(g, 1, G2, 0, 0.9, -0.25, 0.13, 0.045, 0.21);                                                                  /* yên */
+  rdBox(g, 0.09, 0.03, 0.14, D, 0.13, 0.26, 0.04); rdBox(g, 0.09, 0.03, 0.14, D, -0.13, 0.46, -0.08); rdTube(g, [-0.1, 0.36, -0.02], [0.1, 0.36, -0.02], 0.02, G2);   /* bàn đạp */
+  rdBox(g, 0.32, 0.2, 0.26, B, 0, 0.9, 0.66); rdBox(g, 0.34, 0.03, 0.28, pm('#a8713f'), 0, 1.0, 0.66);                 /* giỏ mây */
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.13, 8), PT); pot.position.set(0, 1.08, 0.66); g.add(pot);  /* chậu cây con trong giỏ */
+  rdBall(g, 1, L, 0.06, 1.24, 0.66, 0.07, 0.03, 0.045).rotation.z = 0.7; rdBall(g, 1, L, -0.06, 1.22, 0.66, 0.07, 0.03, 0.045).rotation.z = -0.7; rdTube(g, [0, 1.12, 0.66], [0, 1.22, 0.66], 0.01, L);
+  rdBox(g, 0.05, 0.02, 0.5, F, 0, 0.67, -0.5).rotation.x = 0.12;                                                       /* chắn bùn sau */
+  return rdBake(g);
+}
+function rdSign(l1, l2, bg, w, h){
+  const tex = canvasTex(512, Math.round(512 * h / w), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.strokeRect(6, 6, W - 12, H - 12); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '800 ' + Math.round(H * (l2 ? 0.4 : 0.5)) + 'px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText(l1, W / 2, H * (l2 ? 0.36 : 0.52), W - 30);
+    if (l2){ c.font = '600 ' + Math.round(H * 0.24) + 'px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText(l2, W / 2, H * 0.74, W - 30); } });
+  const m = new THREE.MeshLambertMaterial({ map:tex }), g = new THREE.Group(), a = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m), b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  a.position.z = 0.045; b.position.z = -0.045; b.rotation.y = Math.PI; g.add(a, b); return g;
+}
+function rdNpc(g, id, x, y, z, ang){ const add = () => { try { const p = nvPerson(vendorLook({ id }), { noBlob:true }), ch = p.userData.nv; ch.sample('Idle', 0, 1); ch.write(); p.position.set(x, y, z); p.rotation.y = ang || 0; g.add(p); } catch(e){ console.warn('rdNpc', e); } };
+  if (window.NV && NV.ready) add(); else NV_P.then(add).catch(() => {}); }
+/* ---- dựng 5 bến thuyền ---- */
+function rdBuildDocks(){
+  const wood = pm('#8a6240'), wood2 = pm('#6f4c30'), pont = pm('#cbb95c'), pontS = pm('#a8964a'), white = pm('#f3f1ea'), red = pm('#d8472f'), swans = [];
+  (WORLD.docks || []).forEach((d, di) => {
+    const yp = WATER_Y + DOCK.pontY - d.y, g = new THREE.Group(), b = new THREE.Group();
+    rdBox(b, DOCK.hw * 2, 0.14, DOCK.flat + 0.7, wood, 0, -0.07, (DOCK.flat - 0.7) / 2);                                                  /* đoạn cầu ngang từ bờ */
+    const rl = Math.hypot(DOCK.ramp, yp), rp = rdBox(b, DOCK.hw * 2 - 0.3, 0.12, rl + 0.1, wood, 0, yp / 2 - 0.06, DOCK.flat + DOCK.ramp / 2); rp.rotation.x = Math.atan2(-yp, DOCK.ramp);   /* dốc xuống bè */
+    const pz = DOCK.flat + DOCK.ramp + DOCK.pont / 2; rdBox(b, DOCK.hp * 2, 0.5, DOCK.pont, pont, 0, yp - 0.25, pz); rdBox(b, DOCK.hp * 2 + 0.1, 0.16, DOCK.pont + 0.1, pontS, 0, yp - 0.34, pz);   /* bè nổi */
+    for (const sx of [-1, 1]){
+      for (const s of [-0.5, 1.5, DOCK.flat]){ rdTube(b, [sx * DOCK.hw, -2.4, s], [sx * DOCK.hw, 0.95, s], 0.085, wood2); }
+      rdBox(b, 0.07, 0.07, DOCK.flat + 0.5, wood2, sx * DOCK.hw, 0.9, DOCK.flat / 2 - 0.25); rdBox(b, 0.05, 0.05, DOCK.flat + 0.5, wood2, sx * DOCK.hw, 0.5, DOCK.flat / 2 - 0.25);    /* lan can */
+      for (const s of [pz - DOCK.pont / 2 + 0.3, pz + DOCK.pont / 2 - 0.3]) rdTube(b, [sx * (DOCK.hp - 0.2), yp, s], [sx * (DOCK.hp - 0.2), yp + 0.45, s], 0.09, white);                             /* cọc buộc thuyền */
+      rdTube(b, [sx * (DOCK.hw + 0.2), -0.1, -0.5], [sx * (DOCK.hw + 0.2), 3.0, -0.5], 0.1, wood2);                                                                                                  /* cột cổng */
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 8, 16), red); ring.position.set(DOCK.hw + 0.2, 1.5, -0.38); b.add(ring);                                           /* phao cứu sinh */
+    rdBox(b, DOCK.hw * 2 + 0.6, 0.86, 0.07, wood2, 0, 2.86, -0.5);
+    const mesh = new THREE.Mesh(rdBake(b), RD_MAT); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+    const sg = rdSign('BẾN THUYỀN', d.name.replace(/^Bến thuyền\s*/, ''), '#1f5f8b', DOCK.hw * 2 + 0.4, 0.74); sg.position.set(0, 2.86, -0.5); g.add(sg);
+    g.position.set(d.x, d.y, d.z); g.rotation.y = Math.atan2(d.nx, d.nz); scene.add(g);
+    const W = (s, w) => ({ x:d.x + d.nx * s - d.nz * w, z:d.z + d.nz * s + d.nx * w });
+    d.mid = W(pz, 0); d.board = W(DOCK.len + 3.4, 0); d.lblY = d.y + 3.9;
+    [[DOCK.hp + 1.35, pz - 1.2, 0], [-DOCK.hp - 1.35, pz - 1.2, Math.PI], [DOCK.hp + 1.35, pz + 1.5, 0]].forEach((s, i) => { const q = W(s[1], s[0]); swans.push({ x:q.x, z:q.z, a:Math.atan2(d.nx, d.nz) + s[2], c:(di + i) % 3 }); });
+    rdNpc(g, 'h_vit', -0.75, yp, pz - 1.9, 0);
+    d.lbl = mkLabel('tag', '<b>' + escH(d.name) + '</b><span class="s gold">Thuyền thiên nga · ' + fmt(RIDE_PRICE.boat) + ' xu</span>');
+    RIDE.sites.push({ g, x:d.x, z:d.z });
+  });
+  /* thuyền đậu sẵn ở bến: ba màu ghế, mỗi màu một lưới dựng nhiều bản */
+  ['#3c9aa8', '#e2708a', '#e9b23c'].forEach((c, ci) => { const list = swans.filter(s => s.c === ci); if (!list.length) return; const im = new THREE.InstancedMesh(rdSwanGeo(c), RD_MAT, list.length), o = new THREE.Object3D();
+    list.forEach((s, i) => { o.position.set(s.x, WATER_Y, s.z); o.rotation.set(0, s.a, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; scene.add(im); });
+  RIDE.swans = swans;
+}
+/* ---- dựng 5 điểm thuê xe ---- */
+function rdBuildRents(){
+  const bikeG = rdBikeGeo(), wheelG = rdWheelGeo(), bikes = [];
+  RIDE.geo = { bike:bikeG, wheel:wheelG };
+  (WORLD.rents || []).forEach((r, ri) => {
+    const g = new THREE.Group(), b = new THREE.Group(), teal = pm('#2f8f8a'), woodT = pm('#b98a5a'), post = pm('#5d6470'), s1 = pm('#f08a3c'), s2 = pm('#fbf6ea');
+    rdBox(b, 3.0, 0.92, 0.7, teal, 0, 0.46, -1.0); rdBox(b, 3.14, 0.07, 0.84, woodT, 0, 0.955, -1.0); rdBox(b, 3.0, 0.2, 0.04, s2, 0, 0.6, -0.64);          /* quầy */
+    for (const sx of [-1, 1]) for (const sz of [-1.5, -0.1]) rdTube(b, [sx * 1.6, 0, sz], [sx * 1.6, 2.5 - (sz > -1 ? 0.25 : 0), sz], 0.05, post);
+    for (let i = 0; i < 7; i++){ const st = rdBox(b, 0.5, 0.05, 1.75, i % 2 ? s2 : s1, -1.5 + i * 0.5, 2.42, -0.8); st.rotation.x = 0.17; }                   /* mái bạt sọc */
+    rdBox(b, 3.3, 0.66, 0.06, post, 0, 2.98, -0.1);
+    for (const x of [-3.1, -2.45, 2.45, 3.1]) rdBox(b, 0.5, 0.04, 1.9, pm('#c9c5bb'), x, 0.02, 0.35);                                                        /* vạch chỗ để xe */
+    const mesh = new THREE.Mesh(rdBake(b), RD_MAT); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+    const sg = rdSign('THUÊ XE', 'xe đạp · xe máy', '#d9622b', 3.2, 0.6); sg.position.set(0, 2.98, -0.1); g.add(sg);
+    g.position.set(r.x, r.y, r.z); g.rotation.y = r.a; scene.add(g);
+    const c = Math.cos(r.a), s = Math.sin(r.a), Wp = (u, v) => ({ x:r.x + c * u + s * v, z:r.z - s * u + c * v });
+    r.front = Wp(0, 1.0); r.lblY = r.y + 3.9; r.motoAt = [Wp(2.45, 0.35), Wp(3.1, 0.35)];
+    [Wp(-3.1, 0.35), Wp(-2.45, 0.35)].forEach(q => bikes.push({ x:q.x, y:hAt(q.x, q.z) > -50 ? hAt(q.x, q.z) : r.y, z:q.z, a:r.a }));
+    rdNpc(g, 'h_xedap', 0, 0, -1.75, 0);
+    r.lbl = mkLabel('tag', '<b>' + escH(r.name) + '</b><span class="s gold">Xe đạp ' + fmt(RIDE_PRICE.bike) + ' xu · Xe máy ' + fmt(RIDE_PRICE.moto) + ' xu</span>');
+    RIDE.sites.push({ g, x:r.x, z:r.z }); RIDE.motoWait.push(r);
+  });
+  if (bikes.length){ const o = new THREE.Object3D(), mk = (geo, pts) => { const im = new THREE.InstancedMesh(geo, RD_MAT, pts.length); pts.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.a, p.t || 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); };
+    mk(bikeG, bikes.map(b => ({ x:b.x, y:b.y, z:b.z, a:b.a, t:0.12 })));
+    const wh = []; bikes.forEach(b => { for (const dz of [0.55, -0.5]) wh.push({ x:b.x + Math.sin(b.a) * dz - Math.cos(b.a) * 0.04, y:b.y + 0.345, z:b.z + Math.cos(b.a) * dz + Math.sin(b.a) * 0.04, a:b.a, t:0.12 }); }); mk(wheelG, wh); }
+}
+/* xe máy đậu ở quầy: dùng mẫu xe của dòng xe trên đường, chờ gói vật trang trí nạp xong mới có */
+function rdMotoGroup(){ const p = DECOR.protos.moto; if (!p) return null; const g = new THREE.Group(); p.parts.forEach(pt => g.add(new THREE.Mesh(pt.g, pt.m))); const k = 1.9 / p.len; g.scale.setScalar(k);
+  if (!p.box){ const b = new THREE.Box3(); p.parts.forEach(pt => { pt.g.computeBoundingBox(); b.union(pt.g.boundingBox); }); p.box = b; } g.userData.seat = (p.box.min.y + (p.box.max.y - p.box.min.y) * 0.72) * k; return g; }
+function rdParkMotos(){ if (!RIDE.motoWait.length || !DECOR.protos.moto) return; RIDE.motoWait.forEach(r => r.motoAt.forEach(q => { const m = rdMotoGroup(); m.position.set(q.x, hAt(q.x, q.z) > -50 ? hAt(q.x, q.z) : r.y, q.z); m.rotation.y = r.a; scene.add(m); RIDE.sites.push({ g:m, x:q.x, z:q.z }); })); RIDE.motoWait.length = 0; }
+/* ---- vùng thuyền chạy được: mặt hồ (ô nước liền với bến), trừ bè có sẵn và thuyền đang đậu, lùi vào 2 ô so với bờ ---- */
+function rdLake(){
+  const nx = GR.nx, nz = GR.nz, n = nx * nz, w = new Uint8Array(n), q = new Int32Array(n), cell = (x, z) => Math.round((z - GR.z0) / GR.cs) * nx + Math.round((x - GR.x0) / GR.cs);
+  const isW = i => GR.k[i] === 2 && GR.h[i] <= 142; let qh = 0, qt = 0;
+  (WORLD.docks || []).forEach(d => { const c = cell(d.board.x, d.board.z); if (c >= 0 && c < n && isW(c) && !w[c]){ w[c] = 1; q[qt++] = c; } });
+  while (qh < qt){ const c = q[qh++], ci = c % nx, t = d => { if (!w[d] && isW(d)){ w[d] = 1; q[qt++] = d; } }; if (ci > 0) t(c - 1); if (ci < nx - 1) t(c + 1); if (c >= nx) t(c - nx); if (c < n - nx) t(c + nx); }
+  (WORLD.waterBlock || []).forEach(b => { for (let z = Math.floor(b[1]); z <= Math.ceil(b[3]); z++) for (let x = Math.floor(b[0]); x <= Math.ceil(b[2]); x++){ const c = cell(x, z); if (c >= 0 && c < n) w[c] = 0; } });
+  (RIDE.swans || []).forEach(s => { for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++){ const c = cell(s.x + dx, s.z + dz); if (c >= 0 && c < n) w[c] = 0; } });
+  const e = new Uint8Array(n); let cnt = 0;
+  for (let k = 0; k < qt; k++){ const c = q[k]; if (!w[c]) continue; const ci = c % nx, cj = (c / nx) | 0; if (ci < 2 || cj < 2 || ci >= nx - 2 || cj >= nz - 2) continue; let ok = 1;
+    for (let dj = -2; dj <= 2 && ok; dj++) for (let di = -2; di <= 2; di++) if (!w[c + dj * nx + di]){ ok = 0; break; } if (ok){ e[c] = 1; cnt++; } }
+  RIDE.lake = e; RIDE.lakeCells = cnt;
+  (WORLD.docks || []).forEach(d => { for (let t = DOCK.len + 3; t < DOCK.len + 16; t += 0.5){ const x = d.x + d.nx * t, z = d.z + d.nz * t; if (boatOk(x, z)){ d.board = { x, z }; break; } } });   /* điểm thả thuyền: chỗ gần bè nhất mà thuyền chạy được */
+}
+function boatOk(x, z){ const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i >= 0 && j >= 0 && i < GR.nx && j < GR.nz && RIDE.lake[j * GR.nx + i] === 1; }
+function boatMove(dx, dz){ const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25)), sx = dx / n, sz = dz / n;
+  for (let i = 0; i < n; i++){ if (boatOk(P.x + sx, P.z + sz)){ P.x += sx; P.z += sz; } else if (Math.abs(sx) > 1e-5 && boatOk(P.x + sx, P.z)) P.x += sx; else if (Math.abs(sz) > 1e-5 && boatOk(P.x, P.z + sz)) P.z += sz; else break; } }
+/* ---- lên xe, xuống xe ---- */
+function rideMesh(kind){
+  const P0 = RIDE.parts;
+  if (!RIDE.g){ RIDE.g = new THREE.Group(); scene.add(RIDE.g); }
+  if (!P0[kind]){
+    let m;
+    if (kind === 'boat'){ m = new THREE.Mesh(rdSwanGeo('#d7ff6b'), RD_MAT); m.castShadow = true; }
+    else if (kind === 'bike'){ m = new THREE.Group(); const f = new THREE.Mesh(RIDE.geo.bike, RD_MAT); f.castShadow = true; m.add(f); m.userData.wheels = [0.55, -0.5].map(z => { const w = new THREE.Mesh(RIDE.geo.wheel, RD_MAT); w.position.set(0, 0.345, z); w.castShadow = true; m.add(w); return w; }); }
+    else { m = rdMotoGroup(); if (!m) return null; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); RIDE_K.moto.sy = m.userData.seat - 0.5; }
+    P0[kind] = m; RIDE.g.add(m);
+  }
+  for (const k in P0) P0[k].visible = k === kind;
+  RIDE.g.visible = true; return P0[kind];
+}
+function rideStart(kind, site, free){
+  if (RIDE.kind || !RIDE_ON) return false;
+  if (typeof DANCE !== 'undefined' && DANCE.on) return false;
+  if (S.cartPush){ toast('Bạn đang đẩy xe hàng. Đỗ xe hàng lại rồi hãy thuê xe hoặc lên thuyền.'); return false; }
+  const price = RIDE_PRICE[kind];
+  if (!free && S.coins < price){ toast('Chưa đủ xu: cần ' + fmt(price) + ' xu.'); sfx('bad'); return false; }
+  if (!rideMesh(kind)){ toast('Xe máy đang được chuẩn bị, bạn thử lại sau vài giây.'); return false; }
+  if (!free){ S.coins -= price; sfx('buy'); }
+  RIDE.kind = kind; RIDE.v = 0; RIDE.ph = 0; RIDE.spin = 0; RIDE.lean = 0; P.goto = null; P.j = 0; P.vy = 0;
+  if (typeof runOn !== 'undefined' && runOn){ runOn = false; setRunBtn(); }
+  if (kind === 'boat'){ RIDE.from = site; P.x = site.board.x; P.z = site.board.z; P.h = WATER_Y; P.y = WATER_Y; P.ang = Math.atan2(site.nx, site.nz); toast('Lên thuyền rồi! Dạo hồ thoải mái, ghé bến nào cũng lên bờ được.', 'gold'); }
+  else toast(kind === 'bike' ? 'Đã thuê xe đạp. Trả xe ở đâu cũng được.' : 'Đã thuê xe máy. Trả xe ở đâu cũng được.', 'gold');
+  ctxKey = ''; return true;
+}
+function rideStop(silent){
+  const k = RIDE.kind; if (!k) return false;
+  if (k === 'boat'){ const d = RIDE.near || (silent ? RIDE.from : null); if (!d){ toast('Chỉ lên bờ được ở bến thuyền.'); return false; } P.x = d.mid.x; P.z = d.mid.z; const g = hAt(P.x, P.z); P.h = g > -50 ? g : d.y; P.y = P.h; P.ang = Math.atan2(-d.nx, -d.nz); if (!silent) toast('Đã lên bờ ở ' + d.name + '.'); }
+  else if (!silent) toast(k === 'bike' ? 'Đã trả xe đạp.' : 'Đã trả xe máy.');
+  RIDE.kind = null; RIDE.v = 0; if (RIDE.g) RIDE.g.visible = false;
+  const u = playerMesh.userData; if (u.nv) u.nv.setOver(null);
+  ctxKey = ''; return true;
+}
+function rideStep(dt, wx, wz, ml){
+  const R = RIDE, K = RIDE_K[R.kind], want = ml > 0.12 && (wx !== 0 || wz !== 0), pa = P.ang;
+  if (want) P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(K.turn, dt));
+  R.dAng = (P.ang - pa) / Math.max(dt, 1e-3);
+  R.v += ((want ? K.v * ml : 0) - R.v) * Math.min(1, dt * (want ? K.acc : K.brk)); if (!want && R.v < 0.08) R.v = 0;
+  const px = P.x, pz = P.z, dx = Math.sin(P.ang) * R.v * dt, dz = Math.cos(P.ang) * R.v * dt;
+  if (R.v > 0){ if (R.kind === 'boat') boatMove(dx, dz); else movePlayer(dx, dz); }
+  const moved = Math.hypot(P.x - px, P.z - pz); if (R.v > 0.6 && moved < R.v * dt * 0.35) R.v *= 0.6;   /* vướng vật cản: chậm lại */
+  R.ph += moved * K.ph; R.spin += moved / 0.345; R.lean += (Math.max(-0.3, Math.min(0.3, R.dAng * R.v * 0.012)) - R.lean) * Math.min(1, dt * 6);
+  if (R.kind === 'boat'){ P.h = WATER_Y; P.goto = null; }
+  P.moving = false;
+}
+function ridePose(){
+  const R = RIDE, K = RIDE_K[R.kind], u = playerMesh.userData, boat = R.kind === 'boat', base = boat ? WATER_Y + Math.sin(T * 1.7) * 0.03 : P.y, s = Math.sin(P.ang), c = Math.cos(P.ang), a = R.ph, sn = Math.sin(a);
+  R.g.position.set(P.x, base, P.z); R.g.rotation.set(boat ? Math.sin(T * 1.3) * 0.02 : 0, P.ang, boat ? Math.sin(T * 1.1) * 0.025 - R.lean * 0.3 : -R.lean);
+  const m = R.parts[R.kind]; if (m && m.userData.wheels) m.userData.wheels.forEach(w => { w.rotation.x = R.spin; });
+  playerMesh.position.set(P.x + s * K.sz, base + K.sy, P.z + c * K.sz); playerMesh.rotation.y = P.ang;
+  const over = R.kind === 'bike' ? { 'UpperLeg.L':[-1.12 - 0.36 * sn, 0, 0.1], 'UpperLeg.R':[-1.12 + 0.36 * sn, 0, -0.1], 'LowerLeg.L':[1.2 + 0.38 * sn, 0, 0], 'LowerLeg.R':[1.2 - 0.38 * sn, 0, 0], 'UpperArm.L':[-1.05, 0, 0.12], 'UpperArm.R':[-1.05, 0, -0.12] }
+    : R.kind === 'moto' ? { 'UpperLeg.L':[-1.35, 0, 0.2], 'UpperLeg.R':[-1.35, 0, -0.2], 'LowerLeg.L':[1.2, 0, 0], 'LowerLeg.R':[1.2, 0, 0], 'UpperArm.L':[-1.05, 0, 0], 'UpperArm.R':[-1.05, 0, 0] }
+    : { 'UpperLeg.L':[-1.3 - 0.18 * sn, 0, 0.12], 'UpperLeg.R':[-1.3 + 0.18 * sn, 0, -0.12], 'LowerLeg.L':[1.05 + 0.2 * sn, 0, 0], 'LowerLeg.R':[1.05 - 0.2 * sn, 0, 0], 'UpperArm.L':[-0.5, 0, 0.1], 'UpperArm.R':[-0.5, 0, -0.1] };
+  if (u.nv){ u.nv.sample('Idle', 0, 1); u.nv.setOver(over); u.nv.write(); }
+  else if (u.legL && u.legR){ u.legL.rotation.x = over['UpperLeg.L'][0]; u.legR.rotation.x = over['UpperLeg.R'][0]; if (u.armL && u.armR){ u.armL.rotation.x = u.armR.rotation.x = -1.05; } }
+}
+/* mỗi khung hình: tìm bến, quầy gần người chơi; ẩn công trình ở xa; đặt xe máy đậu khi gói vật trang trí đã nạp */
+let rdCullT = 0;
+function rideTick(dt){
+  if (!RIDE_ON) return;
+  const R = RIDE; R.dock = R.rent = R.near = null;
+  if (R.kind === 'boat'){ let bd = 15; (WORLD.docks || []).forEach(d => { const dd = Math.hypot(P.x - d.board.x, P.z - d.board.z); if (dd < bd){ bd = dd; R.near = d; } }); }
+  else if (!R.kind){
+    let bd = 1e9; (WORLD.docks || []).forEach(d => { const ax = P.x - d.x, az = P.z - d.z, s = Math.max(0, Math.min(DOCK.len, ax * d.nx + az * d.nz)), dd = Math.hypot(ax - d.nx * s, az - d.nz * s); if (dd < 3.2 && dd < bd && Math.abs(P.h - d.y) < 2.5){ bd = dd; R.dock = d; } });
+    bd = 5; (WORLD.rents || []).forEach(r => { const dd = Math.hypot(P.x - r.front.x, P.z - r.front.z); if (dd < bd){ bd = dd; R.rent = r; } });
+  }
+  if (R.kind && R.kind !== 'boat' && ((typeof DANCE !== 'undefined' && DANCE.on) || (window.MG && MG.raceOn()))) rideStop(true);
+  rdCullT -= dt; if (rdCullT <= 0){ rdCullT = 0.5; rdParkMotos(); for (const s of R.sites) s.g.visible = Math.hypot(P.x - s.x, P.z - s.z) < 260; }
+}
+function rideCtx(el){
+  const R = RIDE; let key, name, lv, stats, btns;
+  if (R.kind === 'boat'){ const d = R.near; key = 'rd:boat:' + (d ? d.id : ''); name = 'Thuyền thiên nga'; lv = d ? d.name : 'Đang dạo hồ Xuân Hương';
+    stats = d ? 'Thuyền đã vào bến.' : 'Muốn lên bờ, ghé một trong ' + WORLD.docks.length + ' bến thuyền quanh hồ (chấm xanh dương trên bản đồ nhỏ).';
+    btns = d ? '<button class="gbtn green" data-act="rdoff">Lên bờ<small>' + escH(d.name) + '</small></button>' : '<button class="gbtn" disabled>Lên bờ<small>Chỉ lên được ở bến thuyền</small></button>'; }
+  else if (R.kind){ key = 'rd:' + R.kind; name = RIDE_K[R.kind].name; lv = 'Đang thuê'; stats = 'Đi được ở mọi nơi đi bộ được. Trả xe ở đâu cũng được.'; btns = '<button class="gbtn blue" data-act="rdoff">Trả xe<small>xuống đi bộ</small></button>'; }
+  else if (R.dock){ const ok = S.coins >= RIDE_PRICE.boat; key = 'rd:dock:' + R.dock.id + ':' + ok; name = R.dock.name; lv = 'Thuyền thiên nga đạp nước'; stats = 'Thuê một chiếc dạo quanh hồ, lên bờ ở bất kỳ bến nào trong ' + WORLD.docks.length + ' bến.';
+    btns = '<button class="gbtn ' + (ok ? 'green' : 'poor') + '" data-act="rdboat">Lên thuyền<small>' + fmt(RIDE_PRICE.boat) + ' xu / lượt</small></button>'; }
+  else if (R.rent){ const o1 = S.coins >= RIDE_PRICE.bike, o2 = S.coins >= RIDE_PRICE.moto; key = 'rd:rent:' + R.rent.id + ':' + o1 + o2; name = R.rent.name; lv = 'Xe đạp · Xe máy'; stats = 'Thuê xe đi vòng quanh hồ cho nhanh. Trả xe ở đâu cũng được.';
+    btns = '<button class="gbtn ' + (o1 ? 'green' : 'poor') + '" data-act="rdbike">Thuê xe đạp<small>' + fmt(RIDE_PRICE.bike) + ' xu · nhanh gấp đôi đi bộ</small></button><button class="gbtn ' + (o2 ? 'blue' : 'poor') + '" data-act="rdmoto">Thuê xe máy<small>' + fmt(RIDE_PRICE.moto) + ' xu · nhanh gấp ba</small></button>'; }
+  else return false;
+  el.hidden = false; if (ctxKey !== key){ ctxKey = key; $('cName').textContent = name; $('cLv').textContent = lv; $('cStats').innerHTML = stats; $('cBtns').innerHTML = btns; } return true;
+}
+function rideAct(a){ const R = RIDE; if (a === 'rdoff') rideStop(); else if (a === 'rdboat' && R.dock) rideStart('boat', R.dock); else if (a === 'rdbike' && R.rent) rideStart('bike', R.rent); else if (a === 'rdmoto' && R.rent) rideStart('moto', R.rent); save(); }
+function placeRide(){ if (!RIDE_ON) return; (WORLD.docks || []).forEach(d => place(d.lbl, d.x, d.lblY, d.z, 70)); (WORLD.rents || []).forEach(r => place(r.lbl, r.x, r.lblY, r.z, 60)); }
+function rideMini(g){ if (!RIDE_ON) return; g.lineWidth = 1.2; g.strokeStyle = '#ffffff';
+  (WORLD.docks || []).forEach(d => { g.fillStyle = '#1f6fd0'; g.beginPath(); g.arc(d.x, d.z, 6, 0, TAU); g.fill(); g.stroke(); });
+  (WORLD.rents || []).forEach(r => { g.fillStyle = '#f0802c'; g.fillRect(r.x - 5, r.z - 5, 10, 10); g.strokeRect(r.x - 5, r.z - 5, 10, 10); }); }
+if (RIDE_ON){ try { rdBuildDocks(); rdBuildRents(); rdLake(); } catch(e){ console.error('ride', e); } }
 function updatePortal(dt){
   if (!portalFx.g) return;
   const u = portalFx.g.userData; u.disc.rotation.z -= dt * 1.6; u.glow.material.opacity = 0.35 + Math.sin(T * 3) * 0.15; u.ring.scale.setScalar(1 + Math.sin(T * 2) * 0.03);
@@ -3615,7 +3859,7 @@ function farmPrimary(){
 /* ================= Điều khiển & camera ================= */
 const keys = {}, J = { x:0, y:0 };
 let runOn = false, yaw = 0, pitch = 0.2, camDist = 7.5, dragging = false;
-function jump(){ if (P.j <= 0 && P.vy === 0) P.vy = 5.6; }
+function jump(){ if (RIDE.kind) return; if (P.j <= 0 && P.vy === 0) P.vy = 5.6; }
 function setRunBtn(){ const b = $('btnRun'); b.classList.toggle('on', runOn); b.setAttribute('aria-pressed', runOn ? 'true' : 'false'); }
 function interact(){ if (FARM && !nearId){ farmPrimary(); updateHud(); updateCtx(); return; } if (!nearId) return; if (!st(nearId).owned) buyStall(nearId); else serveNow(nearId); }
 let rotateDismissed = false;
@@ -3909,9 +4153,10 @@ function update(dt){
   }
   P.moving = ml > 0.12 && (wx !== 0 || wz !== 0);
   if (mgRace){ const v = MG.raceSpeed(); P.moving = v > 0.6; if (P.moving) P.walk += dt * Math.min(15, 4 + v * 1.1); }
-  const running = (keys.ShiftLeft || keys.ShiftRight || runOn) && P.sta > 1 && P.moving;
+  const running = !RIDE.kind && (keys.ShiftLeft || keys.ShiftRight || runOn) && P.sta > 1 && P.moving;
   const sp = (running ? 9.5 : 5.2) * ml, px = P.x, pz = P.z;
-  if (P.moving){ movePlayer(wx * sp * dt, wz * sp * dt); P.walk += dt * (running ? 15 : 9.5); P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(0.0001, dt)); }
+  if (RIDE.kind){ P.goto = null; rideStep(dt, wx, wz, ml); }   /* đang đi thuyền hoặc xe thuê */
+  else if (P.moving){ movePlayer(wx * sp * dt, wz * sp * dt); P.walk += dt * (running ? 15 : 9.5); P.ang = lerpAng(P.ang, Math.atan2(wx, wz), 1 - Math.pow(0.0001, dt)); }
   if (MAP === 'lv') lakeEdge(dt, wx, wz, ml);
   if (running) P.sta = Math.max(0, P.sta - 22 * dt); else P.sta = Math.min(100, P.sta + (P.moving ? 10 : 18) * dt);
   if (runOn && P.sta <= 1){ runOn = false; setRunBtn(); toast('Hết thể lực, nghỉ một chút rồi chạy tiếp.'); }
@@ -3976,7 +4221,8 @@ function update(dt){
   gotoRing.visible = !!P.goto; if (P.goto) gotoRing.position.set(P.goto.fx, (P.goto.fy !== undefined ? P.goto.fy : Math.max(0, hAt(P.goto.fx, P.goto.fz))) + 0.1, P.goto.fz);
   playerRing.visible = false; playerRing.position.set(P.x, P.h + 0.1, P.z);
   playerMesh.position.set(P.x, P.y, P.z); playerMesh.rotation.y = P.ang;
-  if (playerMesh.userData.nv && (P.j > 0 || P.vy !== 0) && !DANCE.on) playerMesh.userData.nv.tick('Jump', (5.6 - P.vy) / 11.2);
+  if (RIDE.kind) ridePose();
+  else if (playerMesh.userData.nv && (P.j > 0 || P.vy !== 0) && !DANCE.on) playerMesh.userData.nv.tick('Jump', (5.6 - P.vy) / 11.2);
   else animPerson(playerMesh, P.walk, P.moving, running ? 2 : 1, !!S.cartPush || mgRace);
   nvAutoUpdate(dt); danceUpdate(dt);
 
@@ -3985,7 +4231,7 @@ function update(dt){
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM) updateFarm(dt);
+  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); rideTick(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM) updateFarm(dt);
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
@@ -4020,7 +4266,7 @@ function placeLabels(){
   } else if (bangLbl.style.display !== 'none') bangLbl.style.display = 'none';
   for (const p of people){ if (p.seller && p.lbl) place(p.lbl, p.x, p.y + 2.5, p.z, 45); }
   place(nameLbl, P.x, P.y + 2.05, P.z, 60);
-  placeOnline(); placePortal(); placeCheckins(); placeEdge(); if (FARM) placeFarm();
+  placeOnline(); placePortal(); placeCheckins(); placeRide(); placeEdge(); if (FARM) placeFarm();
   for (const f of floats){ if (place(f.el, f.x, f.y, f.z, 70)) f.el.style.opacity = clamp(f.life, 0, 1); }
 }
 const MAPIMG = new Image(); MAPIMG.src = WORLD.map;
@@ -4035,6 +4281,7 @@ function drawMinimap(){
   STALLS.forEach(d => { g.fillStyle = st(d.id).owned ? '#ffc83d' : '#8d8a85'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.7; g.fillRect(d.x - 3, d.z - 3, 6, 6); g.strokeRect(d.x - 3, d.z - 3, 6, 6); });
   items.forEach(it => { if (Math.abs(it.x - P.x) > 90 || Math.abs(it.z - P.z) > 90) return; g.fillStyle = ITEM_DEF[it.type].color; g.strokeStyle = '#1d2c45'; g.lineWidth = 0.5; g.beginPath(); g.arc(it.x, it.z, it.type === 'tem' || it.type === 'qua' ? 2.8 : 2.1, 0, TAU); g.fill(); g.stroke(); }); dvMini(g); if (PORTAL){ g.fillStyle = '#8a5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.beginPath(); g.arc(PORTAL.x, PORTAL.z, 3.4, 0, TAU); g.fill(); g.stroke(); }
   if (BIGMAP || FARM) CHECKINS.forEach(k => { g.fillStyle = ckDone(k) ? '#9fc7b0' : '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.z, 5, 0, TAU); g.fill(); g.stroke(); });
+  rideMini(g);
   const hq = curHunt();
   if (hq && huntP(hq) < hq.goal){
     const want = hq.type === 'open' ? 'qua' : hq.type; let best = null, bd = 1e9;
@@ -4384,6 +4631,7 @@ function updateCtx(){
     if (hudCache.sv !== sv){ hudCache.sv = sv; $('cLv').textContent = 'Vé số kiến thiết'; $('cStats').innerHTML = `Giá <b>${fmt(LOTTO_PRICE)}</b> xu/vé · Hôm nay <b>${cnt}/${LOTTO_MAX}</b> vé · ${drawn ? 'Đã quay số hôm nay' : 'Quay số lúc <b>' + LOTTO_HOUR + ':00</b>'}`; const bb = $('cBuy'); bb.innerHTML = `Mua vé số<small>${fmt(LOTTO_PRICE)} xu</small>`; bb.disabled = drawn || cnt >= LOTTO_MAX; }
     return;
   }
+  if (!nearId && RIDE_ON && rideCtx(el)) return;
   if (!nearId && FARM && farmCtx(el)) return;
   if (!nearId){ if (!el.hidden){ el.hidden = true; ctxKey = ''; } return; }
   const d = byId[nearId], s = st(nearId), key = nearId + ':' + s.owned; el.hidden = false;
@@ -4422,6 +4670,7 @@ function updateCtx(){
 }
 $('cBtns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
+  if (a && a.indexOf('rd') === 0){ rideAct(a); updateHud(); updateCtx(); return; }
   if (FARM && !nearId && a && a.indexOf('fm') === 0){ farmCtxAct(a); updateHud(); updateCtx(); return; }
   if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') buyBooth(); else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') openModal('bdeco'); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
   if (a === 'serve') serveNow(nearId); else if (a === 'restock') restock(nearId); else if (a === 'upgrade') upgrade(nearId); else if (a === 'buy') buyStall(nearId); else if (a === 'staff') hireStaff(nearId); else if (a === 'deco'){ decoId = nearId; dcDraft = null; openModal('deco'); }
@@ -4758,7 +5007,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){

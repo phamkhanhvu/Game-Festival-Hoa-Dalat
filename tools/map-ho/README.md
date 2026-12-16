@@ -51,3 +51,19 @@ Dựng theo ảnh chụp thật (7 ảnh, tháng 11/2026), kích thước ước
 5. Ghi `ho.glb` (mặt đất chia 4×4 ô, vật thể chia 4×4 ô, mặt nước, dải đất nối ra chân trời) và `world_ho.js`.
 
 Công cụ phụ: `plan.py` (vẽ mặt bằng OSM), `zoom.py` (phóng to nhãn vùng sau khi chạy gen), `rend.py` (xem trước GLB bằng Blender/bpy).
+
+## Bến thuyền, thuyền thiên nga và điểm thuê xe (16.12.2026)
+
+Yêu cầu của anh Vũ: làm thuyền, bổ sung 5 bến thuyền quanh hồ, bố trí 5 điểm cho thuê xe đạp và xe máy.
+Không dựng lại `ho.glb` (thiếu `osm_ho.json` trong kho): vị trí ghi vào `world_ho.js`, hình và cách chơi nằm trong `index.html` (khối "Thuyền trên hồ, bến thuyền và điểm thuê xe").
+
+    python3 benthuyen.py <world_ho.js vào> <world_ho.js ra>      # khoảng 6 giây; sau đó chạy tools/build_v.py
+
+- `benthuyen.py` chọn chỗ theo lưới đi lại: bến là ô bờ đi tới được, trước mặt là hồ trống 34 m × 11 m, cách công trình từ 10 m; điểm thuê xe là ô phẳng không nằm trên lòng đường,
+  cách vật cản, cách quầy và điểm check-in từ 9 m, đi thẳng ra mép đường được, quay mặt ra đường. Ghi thêm `docks`, `rents`, `waterY` (0), `waterBlock` (bè thiên nga có sẵn cạnh Thủy Tạ).
+- 5 bến: Thủy Tạ (mé tây nam đảo vườn, tránh dãy lan can trắng), Thanh Thủy, Quảng trường, Đồi Cù, Vườn hoa. 5 điểm thuê xe: Thủy Tạ (cạnh điểm xuất phát), Quảng trường, Thanh Thủy, Đồi Cù, Vườn hoa.
+  Điểm ở cầu Ông Đạo bị loại vì chỗ trống duy nhất nằm sau lan can cầu.
+- Bến: cầu gỗ ngang 3,5 m, dốc 3,5 m xuống bè nổi 5,6 m (mặt bè cao hơn mặt nước 0,42 m); lưới đi lại được khoét theo đúng hình cầu lúc nạp map (`DOCK` trong `index.html`).
+- Thuyền thiên nga: 500 xu một lượt, chạy trong vùng mặt hồ cách bờ từ 2 ô, chỉ lên bờ được ở bến (trong 15 m quanh điểm thả thuyền). Xe đạp 300 xu (11 m/s), xe máy 800 xu (17 m/s; đi bộ 5,2, chạy 9,5):
+  đi được ở mọi chỗ đi bộ được, trả ở đâu cũng được. Đang ở trên thuyền mà thoát game thì lần sau đứng ở bè của bến đã lên.
+- Chưa làm: người chơi khác chưa thấy mình ngồi thuyền hay xe (chỉ thấy nhân vật di chuyển).
