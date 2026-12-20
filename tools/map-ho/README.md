@@ -45,7 +45,7 @@ Dựng theo ảnh chụp thật (7 ảnh, tháng 11/2026), kích thước ước
 ## Các bước trong `gen_ho.py`
 1. `ho_base.build_height`: mặt cao độ liên tục; `ho_base.regions`: chia mặt bằng thành các vùng có nhãn (nước, lòng đường, vỉa hè, lối đi, nhà, công viên, sân golf…).
 2. `ho_mesh.ground`: tam giác hoá có ràng buộc theo ranh vùng; mọi vùng không phải lòng đường cao hơn mặt nhựa 10 cm (có mặt bó vỉa); mép nước có kè đá.
-3. Nhà OSM + nhà lấp (`ho_build`), đèn, ghế, cây hoa, vạch đường, lan can, công trình mốc, thiên nga đạp nước, thông, bồn hoa.
+3. Nhà OSM + nhà lấp (`ho_build`), đèn, cây hoa, vạch đường, lan can, công trình mốc, thiên nga đạp nước, thông, bồn hoa; băng ghế đặt sau cùng (xem mục "Băng ghế ven hồ").
 4. Lưới đi lại 1 m: cao độ nội suy từ đúng lưới tam giác mặt đất, lưu thưa 2 m (`h2`), ô chặn và ô có vật cao lưu dạng độ dài loạt (`blk`, `bld`).
    Kiểm tra loang từ điểm xuất phát với bậc tối đa 52 cm như trong game.
 5. Ghi `ho.glb` (mặt đất chia 4×4 ô, vật thể chia 4×4 ô, mặt nước, dải đất nối ra chân trời) và `world_ho.js`.
@@ -71,3 +71,23 @@ Không dựng lại `ho.glb` (thiếu `osm_ho.json` trong kho): vị trí ghi v�
   đang đi xe thì bám đích như đi bộ, tới gần thì chậm lại; đang ngồi thuyền thì chạm xuống mặt hồ, thuyền tìm đường trên lưới thưa 4 m của mặt hồ (`boatPath`), chạm vào bến thì về điểm thả thuyền của bến đó.
   Thử trong máy: đi bộ từ điểm xuất phát ra bè bến Thủy Tạ rồi quay về quầy thuê xe, xe đạp ra bè, xe máy từ Quảng trường về Thủy Tạ, thuyền từ Thủy Tạ tới Quảng trường rồi tới Vườn hoa: đều tới nơi.
 - Chưa làm: người chơi khác chưa thấy mình ngồi thuyền hay xe (chỉ thấy nhân vật di chuyển).
+
+## Băng ghế ven hồ (bố trí lại 21.12.2026)
+Lỗi cũ: ghế đặt trên dải vỉa hè đầu tiên gặp được khi đi từ đường vòng hồ (`RING`) ra phía nước. Ở khoảng nửa chu vi, `RING` chạy bên mép trong của đường,
+nên dải gặp trước là vỉa hè phía trong: ghế nằm sát mép lòng đường, quay mặt ra đường xe chạy; chỗ khác ghế nằm ngay trên lối đi. Ghế cũng không chặn đi lại nên xe chạy xuyên qua.
+
+Cách đặt mới (khối "băng ghế ven hồ" gần cuối `gen_ho.py`, chạy sau khi đã có đủ cây, đèn, bụi, quầy, điểm check-in):
+- Từ mỗi trạm trên `RING` (48 m một trạm) kẻ tia ra hồ, cắt với đúng đường bao các vùng (`R`, không dùng lưới nhãn 1 m). Lấy lối lát cuối cùng trước mặt nước, nằm sau làn xe cuối cùng (`_lake_edge`).
+- Ghế nằm trên dải cỏ ngay sau mép lối lát đó, lưng cách mép lát chừng 0,3 m, song song với mép lát, quay mặt ra hồ. Dải cỏ hẹp hơn 1,3 m thì không đặt (không còn ghế nào nằm trên lối lát).
+- Trạm lệch 4 m so với hàng mai anh đào (cây trồng 8 m một gốc) để ghế xen giữa hai gốc; vướng thì thử lệch dần ±2…14 m.
+- Tránh: cây 1,9 m, thông 2,2 m, đèn 1,6 m, bụi 1,1 m, công trình 2 m, điểm check-in 6 m, quầy 7 m, chỗ xuất hiện và cổng 8 m, bến thuyền và điểm thuê xe 10 m, ghế khác 24 m.
+  Bến thuyền và điểm thuê xe do `benthuyen.py` chọn sau bước này, nên toạ độ hiện tại được ghi sẵn trong `_BT`; nếu `benthuyen.py` cho kết quả khác thì sửa `_BT` rồi sinh lại.
+- Kết quả: 94 ghế (trước 74). Mỗi ghế cách lòng đường từ 4 m, mép trước ghế cách mặt nước 0,55…31 m, hướng nhìn lệch hướng ra mép nước gần nhất nhiều nhất 43°; hai ghế liền nhau cách 28…234 m
+  (đoạn dài không ghế là nơi lối lát chạy sát kè, không có dải cỏ).
+- `world_ho.js` có thêm `benches`: mỗi ghế `[x, z, trục x, trục z]`. Game thêm hai vòng chặn bán kính 0,45 m dọc thân ghế (`PROPS` trong `index.html`), nên không còn đi hay chạy xe xuyên qua ghế.
+  Lưới đi lại (`blk`) không đổi, vì vậy `benthuyen.py` vẫn chọn đúng 5 bến và 5 điểm thuê xe như cũ.
+
+Sinh lại lần này còn kéo theo hai thay đổi nhỏ không liên quan tới ghế: hai cột đèn của Quảng trường trên map hồ theo vị trí mới trong `world.js` (đã dời khi dựng sân khấu Festival),
+và ảnh atlas nén lại lệch vài điểm ảnh do phiên bản Pillow khác. Lưới mặt đất, mặt nước và mọi vật thể khác giống hệt bản trước.
+
+Đã thử trong máy: đi từ lối đi vào ghế thì dừng cách tâm ghế 0,7 m; đi dọc lối đi sau lưng ghế không vướng; có đường từ chỗ xuất hiện tới ghế gần nhất; cây thông Noel, bến thuyền, điểm thuê xe giữ nguyên chỗ.

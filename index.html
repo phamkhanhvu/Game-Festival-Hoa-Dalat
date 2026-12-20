@@ -479,10 +479,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=daaa10e7"></script>
+<script src="nv.js?v=1ea4fdee"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'daaa10e7'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '1ea4fdee'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1529,6 +1529,7 @@ STALLS.forEach(d => { if (d.cart) return; PROPS.push({ x:d.x, z:d.z - 0.45, r:2.
 WORLD.trees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.45 }));
 WORLD.utrees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.5 }));
 WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
+(WORLD.benches || []).forEach(b => [-0.45, 0.45].forEach(s => PROPS.push({ x:b[0] + b[2] * s, z:b[1] + b[3] * s, r:0.45 })));   /* băng ghế ven hồ [x, z, trục x, trục z]: hai vòng chặn dọc thân ghế */
 PROPS.push({ x:WORLD.balloon.x, z:WORLD.balloon.z, r:0.7 }, { x:WORLD.man.x, z:WORLD.man.z, r:0.5 });
 if (festOn()){ WORLD.pots.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.6 })); [-2.6, 2.6].forEach(dx => PROPS.push({ x:WORLD.gate.x + dx, z:WORLD.gate.z, r:0.3 })); }
 const RECTP = [];                      /* vật cản hình chữ nhật: sân khấu chính, gian trưng bày */

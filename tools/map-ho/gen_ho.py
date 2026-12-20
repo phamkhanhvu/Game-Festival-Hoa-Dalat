@@ -101,7 +101,6 @@ for i_,s in enumerate(np.arange(0,RING.length,8.0)):
         if m_ is None: continue
         din,dout=m_; q_in=p+n*sg*(din+0.7); q_out=p+n*sg*(dout-0.8)
         if i_%4==(0 if sg>0 else 2) and dout-din>=1.4: add_lamp(q_in)
-        if sg>0 and i_%6==3 and dout-din>=2.4: U.bench(buf(*q_out),q_out[0],q_out[1],hy(*q_out),t)
         g_=march(p,n*sg,grassy,maxd=dout+8.0,d0=dout)
         if g_ is not None and g_[1]-g_[0]>=2.5 and (sg>0 or i_%2==1):
             q=p+n*sg*(g_[0]+1.6+rng.uniform(0,0.5))
@@ -467,6 +466,68 @@ for r in B.ROADS:
 W['streets']=[dict(n=k,x=round(v[1][0]),z=round(v[1][1])) for k,v in sorted(sl.items(),key=lambda t:-t[1][0])[:16] if v[0]>=180]
 log('tên đường',[d_['n'] for d_ in W['streets']])
 W['pines']=[v for p_ in pines for v in p_]
+# ---------- băng ghế ven hồ (bố trí lại 21.12.2026) ----------
+# Trước đây ghế đặt trên dải vỉa hè đầu tiên gặp được khi đi từ vòng hồ ra phía nước. Ở nửa chu vi, dải đó là vỉa hè phía trong (bên kia lòng đường),
+# nên ghế nằm sát mép đường xe chạy, quay mặt ra đường. Nay: ghế luôn nằm bên bờ nước, trên dải cỏ ngay sau mép lối lát cuối cùng trước mặt hồ
+# (lưng ghế cách mép lát chừng 0,3 m, không chiếm lối đi), quay mặt ra hồ, xen giữa hai gốc mai anh đào. Chỗ nào dải cỏ hẹp hơn 1,3 m thì không đặt ghế.
+from shapely.strtree import STRtree as _STR
+_RG=[g_ for _,g_ in R]; _RL=[l_ for l_,_ in R]; _RT=_STR(_RG)
+_PAVED=('walk','ped'); _SOFT=('bank','park','garden','grass','land')
+def _cut(p,n,d0=-20.0,d1=80.0):
+    """các đoạn nhãn dọc tia p+n*d (theo đường bao vùng thật, không theo lưới 1 m): [(nhãn, d vào, d ra)] xếp theo d"""
+    L=LineString([p+n*d0,p+n*d1]); out=[]
+    for k_ in _RT.query(L):
+        x_=_RG[k_].intersection(L)
+        if x_.is_empty: continue
+        for sg_ in ([x_] if x_.geom_type=='LineString' else [q_ for q_ in getattr(x_,'geoms',[]) if q_.geom_type=='LineString']):
+            ds=[float(np.dot(np.array(c_)-p,n)) for c_ in sg_.coords]; out.append((_RL[k_],min(ds),max(ds)))
+    out.sort(key=lambda r_: r_[1]); return out
+def _lab_pt(x,z):
+    q_=Point(x,z)
+    for k_ in _RT.query(q_):
+        if _RG[k_].covers(q_): return _RL[k_]
+    return ''
+def _lake_edge(p,n):
+    """lối lát cuối cùng trước mặt nước (sau làn xe cuối): a, b = mép trong, mép phía hồ; verge = bề rộng dải cỏ từ mép lát tới nước"""
+    iv=_cut(p,n); wi=next((k_ for k_,r_ in enumerate(iv) if r_[0]=='water' and r_[2]>0.5 and r_[1]>-1.0),None)
+    if wi is None: return None
+    dw=iv[wi][1]; pre=iv[:wi]; ci=max([k_ for k_,r_ in enumerate(pre) if r_[0]=='carr'],default=-1); seg=pre[ci+1:]
+    pk=max([k_ for k_,r_ in enumerate(seg) if r_[0] in _PAVED],default=None)
+    if pk is None or any(r_[0] not in _SOFT for r_ in seg[pk+1:]): return None
+    a_,b_=seg[pk][1],seg[pk][2]; k_=pk
+    while k_>0 and seg[k_-1][0] in _PAVED and a_-seg[k_-1][2]<0.3: k_-=1; a_=seg[k_][1]
+    return dict(a=a_,b=b_,verge=dw-b_)
+# chỗ ghế phải tránh: cây, thông, đèn, bụi; điểm check-in, quầy, chỗ xuất hiện, cổng; công trình; bến thuyền và điểm thuê xe (benthuyen.py chọn sau bước này, đây là kết quả hiện tại)
+_BT=[(-396,597),(-624,341),(23,527),(89,233),(520,-482),(-330,676),(-45,613),(-654,341),(-92,269),(518,-523)]
+_KEEP=[(x_,z_,10.0) for x_,z_ in _BT]+[(c_['x'],c_['z'],6.0) for c_ in CHK]+[(v_['x'],v_['z'],7.0) for v_ in W['stalls'].values()]+[(W['spawn']['x'],W['spawn']['z'],8.0),(W['portal']['x'],W['portal']['z'],8.0),(W['balloon']['x'],W['balloon']['z'],3.0),(W['man']['x'],W['man']['z'],3.0)]
+_TR=np.array([[t_['x'],t_['z']] for t_ in trees]); _PN=np.array([[p_[0],p_[1]] for p_ in pines]); _LM=np.array([[l_['x'],l_['z']] for l_ in lamps]); _SM=np.array([[f_[0],f_[2]] for k_ in ('bush','plant') for f_ in W['flowers'].get(k_,[])]+[[1e9,1e9]])
+_SOLID=unary_union(list(SOL)+[LV.fp])
+def _near(A,x,z,r): return bool((np.hypot(A[:,0]-x,A[:,1]-z)<r).any())
+def _bench_at(s_):
+    p,t,n=ring_pt(s_); e=_lake_edge(p,n)
+    if e is None or e['verge']<1.3: return None
+    off=0.62 if e['verge']>=1.8 else 0.47; pts=[]
+    for sg_ in (-1,1):                                   # hướng mép lát ngay tại chỗ: hai tia lệch 1 m về hai phía
+        e2=_lake_edge(p+t*sg_*1.0,n)
+        if e2 is None or abs(e2['b']-e['b'])>0.8: return None
+        pts.append(p+t*sg_*1.0+n*e2['b'])
+    ax=pts[1]-pts[0]; ax=ax/np.hypot(*ax); fc=np.array([-ax[1],ax[0]])
+    if np.dot(fc,n)<0: fc=-fc
+    c=(pts[0]+pts[1])/2+fc*off
+    if any(_lab_pt(*(c+ax*u_+fc*v_)) not in _SOFT for u_ in (-0.92,0.0,0.92) for v_ in (-0.26,0.3)): return None     # cả thân ghế nằm trên cỏ
+    if _near(_TR,c[0],c[1],1.9) or _near(_PN,c[0],c[1],2.2) or _near(_LM,c[0],c[1],1.6) or _near(_SM,c[0],c[1],1.1): return None
+    if any(math.hypot(c[0]-x_,c[1]-z_)<r_ for x_,z_,r_ in _KEEP) or _SOLID.distance(Point(*c))<2.0: return None
+    return c,ax,fc
+benches=[]
+for i_,s in enumerate(np.arange(0,RING.length,8.0)):
+    if i_%6!=3: continue                                # một ghế mỗi 48 m; thử lệch dần quanh điểm giữa hai gốc cây (cây trồng mỗi 8 m)
+    for ds in (4.0,2.0,6.0,0.0,8.0,-2.0,10.0,-4.0,12.0,-6.0,14.0,-8.0):
+        got=_bench_at(s+ds)
+        if got and all(math.hypot(got[0][0]-b_[0],got[0][1]-b_[1])>24 for b_ in benches):
+            c,ax,fc=got; ax=ax if (-ax[1]*fc[0]+ax[0]*fc[1])<0 else -ax      # U.bench đặt tựa lưng về phía (-ax_z, ax_x): chọn chiều ax để tựa lưng quay về lối đi, mặt quay ra hồ
+            U.bench(buf(c[0],c[1]),c[0],c[1],hy(c[0],c[1]),ax); benches.append((float(c[0]),float(c[1]),float(ax[0]),float(ax[1]))); break
+W['benches']=[[round(v_,2) for v_ in b_] for b_ in benches]      # game dùng để chặn đi xuyên qua ghế
+log('băng ghế ven hồ',len(benches))
 W.update(nx=B.NX,nz=B.NZ,x0=B.X0,z0=B.Z0,step=1.0,h2=base64.b64encode(h2.tobytes()).decode(),h2nx=int(h2.shape[1]),h2nz=int(h2.shape[0]),blk=rle(blk),bld=rle(tall))
 # bản đồ nhỏ (2 m một điểm ảnh, bảng màu)
 MC={'water':(86,150,214),'carr':(124,126,132),'walk':(214,206,190),'ped':(226,216,196),'deck':(150,118,84),'park_k':(150,152,158),'sand':(232,218,170),'golf':(146,198,108),'forest':(84,134,74),'bld':(196,150,120),'flower':(232,150,186),'bank':(122,174,98),'park':(126,182,104),'garden':(150,196,112)}
