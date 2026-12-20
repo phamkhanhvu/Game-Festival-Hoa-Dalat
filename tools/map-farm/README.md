@@ -47,3 +47,18 @@ Anh Vũ muốn nông trại "trau chuốt và đẳng cấp hơn" theo kiểu �
 
 ### Đã thử trong máy
 Tìm đường từ điểm vào tới bảng nông trại, kho, giếng, nhà kính, luống, cối xay, ao, đỉnh đồi và cạnh các khu mới: đều có. Ảnh chụp chiều vàng và ban đêm (tự bật), màn hình dọc có giao diện. Bản đồ Quảng trường không đổi.
+
+## Ghế ngồi (bố trí lại 20.12.2026)
+Trước đó có ba ghế đặt rời rạc: bàn picnic khuất sau nhà dưới tán cây, một băng ghế nằm chéo ngay cuối lối ra ao sát điểm check-in, một băng ghế trên đồi dưới tán cây.
+Nay có 6 chỗ ngồi, khai báo trong danh sách `SEATS` của `gen_farm.py` (mỗi mục: loại, x, z, góc; băng ghế quay mặt về hướng (−sin góc, cos góc)):
+- **Hiên nhà**: một băng ghế dưới cửa sổ phía bắc cửa chính, nhìn ra sân (đặt trên sàn hiên, nằm trong ô chặn của nhà).
+- **Bờ đông ao vịt**: hai băng ghế cách mép nước 2 m, quay mặt về tâm ao (`pond_bank(góc)`), và bàn picnic trên bãi cỏ ngay phía sau, ở (127,6; −98,8). Điểm check-in Ao vịt và cuối lối mòn nằm phía nam cụm ghế, không bị chắn.
+- **Đồi thông ngắm hồ**: hai băng ghế hai bên cuối lối mòn, sát hàng rào bắc, chụm nhẹ vào nhau, nhìn xuống trại và mặt hồ. Trên đất dốc mặt ghế vẫn nằm ngang, chân dài xuống tới đất.
+
+Mẫu ghế: băng ghế gỗ có mặt ngồi ba nan, tựa lưng hai nan và tay vịn (`bench`); bàn picnic liền hai băng ghế, xoay được (`picnic`).
+
+Giữ nguyên cây cối khi đổi chỗ ghế: phần rải cây (`free`) vẫn dùng vùng cấm của ba ghế cũ (`VEG_B`, `VEG_C`) thay cho ghế mới, nên dãy số ngẫu nhiên không đổi và cây, hoa, cỏ toàn trại nằm nguyên chỗ.
+Sau khi rải xong mới dọn quanh ghế mới: bỏ cây có tán trùm lên ghế (khoảng cách dưới 0,43 × chiều cao cây + 0,6 m), bỏ thông trong rào cách ghế dưới 5 m, bỏ hoa cỏ mọc trong chỗ đặt ghế.
+Lần này bỏ đúng một cây lá thu ở (154,35; −147,97) và một cây thông ở (147,5; −145,5), cả hai trên đỉnh đồi; lưới đi lại chỉ đổi ở các ô ghế cũ (nay đi được), ô ghế mới (chặn) và ô cây thông đã bỏ.
+
+Đã thử trong máy: có đường từ điểm vào tới hai điểm check-in, tới trước từng ghế, giữa ghế và bàn, và qua các chỗ ghế cũ; đi thẳng vào băng ghế và bàn picnic thì bị chặn; đi lọt giữa hai ghế trên đồi; cây thông Noel vẫn ở (150; −68,5).

@@ -376,14 +376,28 @@ def crate(b, x, z, y, col):
     b.box((x, z), (1, 0), 0.38, 0.28, y, y + 0.36, C['woodl'], T_PLANK, top=False)
     for i in range(3):
         for j in range(2): b.prism((x - 0.24 + i * 0.24, z - 0.12 + j * 0.24), 0.12, 0.06, y + 0.3, y + 0.46, 5, col)
-def bench(b, x, z, ang):
-    y = float(H(x, z)); ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]])
-    b.box((x, z), ax, 0.9, 0.22, y + 0.4, y + 0.47, C['woodl'], T_PLANK, bottom=True); b.box(np.array([x, z]) - az * 0.22, ax, 0.9, 0.03, y + 0.47, y + 0.95, C['woodl'], T_PLANK)
-    for s in (-0.75, 0.75): b.box(np.array([x, z]) + ax * s, ax, 0.04, 0.2, y - 0.05, y + 0.4, C['woodd'])
-def picnic(b, x, z):
-    y = float(H(x, z)); b.box((x, z), (1, 0), 0.95, 0.42, y + 0.72, y + 0.78, C['woodl'], T_PLANK, bottom=True)
-    for s in (-1, 1): b.box((x, z + s * 0.78), (1, 0), 0.95, 0.15, y + 0.42, y + 0.47, C['woodl'], T_PLANK, bottom=True)
-    for sx in (-0.7, 0.7): b.beam((x + sx, y, z - 0.85), (x + sx, y + 0.72, z + 0.3), 0.07, C['woodd']); b.beam((x + sx, y, z + 0.85), (x + sx, y + 0.72, z - 0.3), 0.07, C['woodd'])
+def bench(b, x, z, ang, y=None):
+    """băng ghế gỗ có tựa lưng và tay vịn: tâm (x, z), thân ghế dọc theo góc ang; người ngồi nhìn về hướng (-sin ang, cos ang).
+    y: cao độ chân ghế (mặc định theo mặt đất; trên đất dốc mặt ghế nằm ngang, chân dài xuống tới đất)"""
+    c = np.array([x, z], float); ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]]); lt, dk = C['woodl'], C['woodd']
+    if y is None: hs = [float(H(*(c + ax * s + az * d))) for s in (-0.78, 0.78) for d in (-0.24, 0.17)]; y = max(hs); y0 = min(hs) - 0.08
+    else: y0 = y
+    for d in (-0.15, 0.0, 0.15): b.box(c + az * d, ax, 0.9, 0.065, y + 0.4, y + 0.45, lt, T_PLANK, bottom=True)              # mặt ngồi ba nan
+    for ya, yb in ((0.58, 0.71), (0.77, 0.9)): b.box(c - az * 0.24, ax, 0.9, 0.025, y + ya, y + yb, lt, T_PLANK, bottom=True)   # tựa lưng hai nan
+    for s in (-0.78, 0.78):
+        q = c + ax * s
+        b.box(q + az * 0.17, ax, 0.035, 0.035, y0, y + 0.62, dk); b.box(q - az * 0.24, ax, 0.035, 0.035, y0, y + 0.93, dk)      # chân trước, chân sau
+        b.box(q - az * 0.035, ax, 0.035, 0.24, y + 0.33, y + 0.4, dk); b.box(q - az * 0.035, ax, 0.045, 0.27, y + 0.62, y + 0.67, dk)   # thanh đỡ mặt ngồi, tay vịn
+def picnic(b, x, z, ang=0.0):
+    """bàn picnic liền hai băng ghế: mặt bàn dài theo góc ang"""
+    y = float(H(x, z)); c = np.array([x, z], float); ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]]); lt, dk = C['woodl'], C['woodd']
+    for d in (-0.29, 0.0, 0.29): b.box(c + az * d, ax, 0.95, 0.135, y + 0.72, y + 0.78, lt, T_PLANK, bottom=True)              # mặt bàn ba tấm
+    for sd in (-1, 1):
+        for d in (0.7, 0.86): b.box(c + az * sd * d, ax, 0.95, 0.07, y + 0.42, y + 0.47, lt, T_PLANK, bottom=True)             # băng ghế hai nan
+    for sx in (-0.7, 0.7):
+        q = c + ax * sx
+        for sd in (-1, 1): p0 = q + az * sd * 0.85; p1 = q - az * sd * 0.3; b.beam((p0[0], y, p0[1]), (p1[0], y + 0.72, p1[1]), 0.07, dk)   # chân chữ A
+        p0 = q - az * 0.9; p1 = q + az * 0.9; b.beam((p0[0], y + 0.39, p0[1]), (p1[0], y + 0.39, p1[1]), 0.07, dk, h=0.06)      # thanh ngang đỡ hai băng ghế
 
 # ---------- vật trang trí thêm (20.12.2026): cuộn rơm, đống củi, bí ngô, thùng gỗ, chuồng gà, ruộng lúa mì, cầu tàu, thuyền buồm ----------
 def hcyl(b, c, ax, r, L, yc, col, tile=T_PLAIN, n=12, capcol=None, captile=None):
@@ -521,8 +535,23 @@ for x, z, a in [(109.0, -99.5, 0.5), (114.5, -96.0, 2.2), (111.0, -94.6, 3.6)]: 
 hay(B, 169.2, -58.4, 0.0, 3); circles.append((169.2, -58.4, 1.9, 0)); hay(B, 183.6, -72.2, 1.57, 2); circles.append((183.6, -72.2, 1.4, 0))
 for i, col in enumerate([lin('#d93a3a'), lin('#f08a2a'), lin('#6fb04a')]): crate(B, 163.2 + i * 0.95, -56.4, PL, col)
 blocks.append((162.7, 165.7, -56.8, -56.0, 0))
-picnic(B, 123.0, -81.0); blocks.append((121.9, 124.1, -82.1, -79.9, 0))
-bench(B, 150.0, -149.2, 0.0); blocks.append((149.0, 151.0, -149.6, -148.9, 0)); bench(B, 121.5, -92.5, 0.9); circles.append((121.5, -92.5, 0.9, 0))
+# ghế ngồi (bố trí lại 20.12.2026): ba cụm, ghế nào cũng quay mặt ra cảnh, nằm ngoài tán cây và không chắn lối đi hay điểm check-in
+#   hiên nhà: một băng ghế dưới cửa sổ, nhìn ra sân · bờ đông ao vịt: hai băng ghế sát mép nước nhìn qua ao, bàn picnic trên bãi cỏ ngay phía sau
+#   đồi thông ngắm hồ: hai băng ghế hai bên cuối lối mòn, chụm nhẹ vào nhau, nhìn xuống trại và mặt hồ
+def pond_bank(deg, off=2.0):
+    """điểm trên bờ ao cách mép nước off mét, ở góc deg tính từ tâm ao (0 = chính đông); trả về x, z và góc đặt ghế để người ngồi nhìn về tâm ao"""
+    t = math.radians(deg); x = POND[0] + (POND[2] + off) * math.cos(t); z = POND[1] + (POND[3] + off) * math.sin(t); return x, z, math.atan2(x - POND[0], POND[1] - z)
+SEATS = [dict(k='bench', x=HOUSE[0] + 4.84, z=HOUSE[1] - 2.4, a=-math.pi / 2, y=PL + 0.4, porch=True)]
+SEATS += [dict(k='bench', x=x_, z=z_, a=a_) for x_, z_, a_ in (pond_bank(7.0), pond_bank(-17.0))]
+SEATS += [dict(k='picnic', x=127.6, z=-98.8, a=math.pi / 2)]
+SEATS += [dict(k='bench', x=148.2, z=-149.6, a=-0.12), dict(k='bench', x=151.8, z=-149.6, a=0.12)]
+SEAT_B = []; SEAT_C = []                                    # ô chặn của ghế mới (ghế hiên nằm sẵn trong ô chặn của nhà)
+for st in SEATS:
+    if st['k'] == 'bench':
+        bench(B, st['x'], st['z'], st['a'], st.get('y')); st['hl'], st['hd'] = 0.95, 0.4
+        if not st.get('porch'): ca, sa = abs(math.cos(st['a'])), abs(math.sin(st['a'])); hx_ = ca * 0.95 + sa * 0.35; hz_ = sa * 0.95 + ca * 0.35; SEAT_B.append((round(st['x'] - hx_, 2), round(st['x'] + hx_, 2), round(st['z'] - hz_, 2), round(st['z'] + hz_, 2), 0))
+    else: picnic(B, st['x'], st['z'], st['a']); st['hl'], st['hd'] = 1.05, 1.05; SEAT_C.append((st['x'], st['z'], 1.25, 0))
+blocks += SEAT_B; circles += SEAT_C
 # vật trang trí thêm: ruộng lúa mì, luống bí ngô, chuồng gà, cuộn rơm, đống củi, thùng gỗ, bình sữa, cầu tàu và thuyền trên hồ
 blocks += wheat(B); blocks += pumpkin_patch(B); blocks += coop(B)
 for x, z, a in [(196.5, -61.8, 0.3), (203.6, -60.6, 1.9), (118.0, -120.0, 0.9), (125.5, -126.5, 2.4), (168.0, -118.5, 0.2), (99.0, -131.0, 1.2)]: round_bale(B, x, z, a); circles.append((x, z, 1.15, 0))
@@ -595,12 +624,16 @@ beds.sort(key=lambda d: (d['lv'], abs(d['x'] - 150), d['x']))
 # ---------- cây cối, hoa ----------
 SPAWN = (150.0, -25.0); PORTAL = (140.6, -21.5)          # vào game đứng trong cổng, quay mặt lên sân; cổng dịch chuyển nằm bên trái lối vào
 def P3(x, z, **k): d = dict(x=round(float(x), 2), z=round(float(z), 2), y=round(float(H(x, z)), 2)); d.update(k); return d
+# Vùng cấm rải cây: lấy chỗ của ba ghế CŨ (bàn picnic sau nhà, ghế ở cuối lối ra ao, ghế trên đồi) thay cho ghế mới.
+# Nhờ vậy dãy số ngẫu nhiên của phần cây cối không đổi: cây, hoa, cỏ toàn trại nằm nguyên chỗ cũ; quanh ghế mới thì dọn riêng ở cuối phần này.
+VEG_B = [b_ for b_ in blocks if b_ not in SEAT_B] + [(121.9, 124.1, -82.1, -79.9, 0), (149.0, 151.0, -149.6, -148.9, 0)]
+VEG_C = [c_ for c_ in circles if c_ not in SEAT_C] + [(121.5, -92.5, 0.9, 0)]
 def free(x, z, r=1.2):
     """chỗ trống: trong rào, không đè nhà, luống, đường, sân, ao"""
     if not (FX0 + 1.5 < x < FX1 - 1.5 and FZ0 + 1.5 < z < FZ1 - 1.5): return False
-    for x0_, x1_, z0_, z1_, _ in blocks:
+    for x0_, x1_, z0_, z1_, _ in VEG_B:
         if x0_ - r < x < x1_ + r and z0_ - r < z < z1_ + r: return False
-    for x_, z_, r_, _ in circles:
+    for x_, z_, r_, _ in VEG_C:
         if math.hypot(x - x_, z - z_) < r_ + r: return False
     if rect_dist(x, z, *YARD) < r + 0.5 or rect_dist(x, z, *FIELD) < r + 1.0 or rect_dist(x, z, 153.0, 167.0, -58.0, -46.5) < r + 0.5: return False
     if seg_dist(x, z, ROAD) < 2.6 + r: return False
@@ -685,7 +718,18 @@ while n_in < 34 and tries < 5000:
     if not free(x, z, 2.0) or (px0 - 3 < x < px1 + 3 and pz0 - 3 < z < pz1 + 3) or any((x - p[0]) ** 2 + (z - p[1]) ** 2 < 30 for p in pines[-80:]) or any(math.hypot(x - t_['x'], z - t_['z']) < 4 for t_ in trees): continue
     x = round(x * 2) / 2; z = round(z * 2) / 2; pines.append((x, z, round(float(H(x, z)), 2), round(float(rng.uniform(8.0, 12.5)), 1))); n_in += 1
     blk |= (np.abs(LX - x) < 0.01) & (np.abs(LZ - z) < 0.01)
-log('cây %d (lá thu trong trại %d, ngoài rào %d), thông %d (trong rào %d), hoa/cỏ %s' % (len(trees), sum(1 for t_ in trees if t_['k'] == 'thu'), len(thu_far), len(pines), n_in, {k: len(v) for k, v in flowers.items() if v}))
+# quanh ghế mới: bỏ cây có tán trùm lên ghế (tán rộng chừng 0,43 lần chiều cao cây), bỏ hoa cỏ mọc ngay trong chỗ đặt ghế
+def seat_rel(st, x, z): ca, sa = math.cos(st['a']), math.sin(st['a']); dx, dz = x - st['x'], z - st['z']; return abs(dx * ca + dz * sa), abs(-dx * sa + dz * ca)
+OPEN_SEATS = [st for st in SEATS if not st.get('porch')]
+cut = [t_ for t_ in trees if any(math.hypot(t_['x'] - st['x'], t_['z'] - st['z']) < 0.43 * t_['s'] + 0.6 for st in OPEN_SEATS)]
+for t_ in cut: trees.remove(t_); THU[:] = [u for u in THU if not (u[0] == t_['x'] and u[1] == t_['z'])]
+nfl = 0
+for k_, v_ in flowers.items():
+    keep_ = [f_ for f_ in v_ if not any(a_ < st['hl'] + 0.15 and d_ < st['hd'] + 0.15 for st in OPEN_SEATS for a_, d_ in [seat_rel(st, f_[0], f_[2])])]; nfl += len(v_) - len(keep_); v_[:] = keep_
+cutp = [p for p in pines if FX0 < p[0] < FX1 and FZ0 < p[1] < FZ1 and any(math.hypot(p[0] - st['x'], p[1] - st['z']) < 5.0 for st in OPEN_SEATS)]      # thông trong rào đứng chắn ngay trước ghế
+for p in cutp: pines.remove(p); blk[(np.abs(LX - p[0]) < 0.01) & (np.abs(LZ - p[1]) < 0.01)] = False
+log('ghế ngồi %d (băng ghế %d, bàn picnic %d); bỏ %d cây trùm lên ghế %s, %d cây thông chắn trước ghế %s, %d khóm hoa cỏ trong chỗ đặt ghế' % (len(SEATS), sum(1 for st in SEATS if st['k'] == 'bench'), sum(1 for st in SEATS if st['k'] == 'picnic'), len(cut), [(t_['k'], t_['x'], t_['z']) for t_ in cut], len(cutp), [(p[0], p[1]) for p in cutp], nfl))
+log('cây %d (lá thu trong trại %d, ngoài rào %d), thông %d (trong rào %d), hoa/cỏ %s' % (len(trees), sum(1 for t_ in trees if t_['k'] == 'thu'), len(thu_far), len(pines), n_in - len(cutp), {k: len(v) for k, v in flowers.items() if v}))
 json.dump([[p[0], p[1], p[2], p[3]] for p in pines], open(os.path.join(OUT, 'pines.json'), 'w'))
 
 # ---------- lưới mặt đất và tệp farm.glb (sau phần cây cối vì màu đất cần vị trí cây lá thu) ----------
