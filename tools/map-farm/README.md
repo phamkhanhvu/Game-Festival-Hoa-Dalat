@@ -25,3 +25,25 @@ Chỗ dựng nhà kính và giếng luôn bị chặn trong lưới đi lại, k
 ## Luật chơi
 Nằm trong `index.html`, khối "Nông trại trong mơ": bảng `CROPS` (8 loại cây), `FARM_LV` (cấp nông trại), `FARM_UP` (công trình), `FQ` (chuỗi nhiệm vụ).
 Trạng thái lưu trong `S.farm` nên dùng chung tiến trình với các map khác. Luống và cây do game dựng lúc chạy; cây cối trang trí, hoa, thông lấy từ `world_farm.js`.
+
+## Nắng chiều vàng, cây lá thu và vật trang trí (20.12.2026)
+
+Anh Vũ muốn nông trại "trau chuốt và đẳng cấp hơn" theo kiểu ảnh game nông trại nắng chiều, lá thu. Mẫu dựng và bảng màu là của riêng game.
+
+### Trong `gen_farm.py`
+- Bảng màu mặt đất mới: cỏ ngả vàng theo mảng, sân và lối đi ấm màu, lá rụng quanh gốc cây lá thu (`THU`, `LEAF`). Lưới mặt đất và tệp GLB nay dựng sau phần cây cối vì màu đất cần vị trí cây.
+- Cây lá thu (`k = 'thu'`, `c` = chỉ số màu tán: 0 đỏ, 1 cam, 2 hổ phách, 3 vàng, 4 nâu, 5 còn xanh): thay cây xanh rải trong trại, thêm một hàng men theo hàng rào; game tự dựng lúc chạy, không lấy từ `decor.json`.
+  Ngoài rào, khoảng bốn phần mười số thông gần trại đổi thành cây lá thu (`WORLD.thu_far`: x, z, cao độ gốc, cao, màu nối tiếp nhau). Hàng mai anh đào ở lối vào và liễu ven ao giữ nguyên.
+- Nhà gỗ mái xanh đá, kho đỏ mái xám; cửa sổ có bốn ô kính sáng đèn (lưới `win_glow`, vật liệu `WinGlow` trong `fmesh.py`). Hàng rào quanh trại và cánh cổng màu gỗ mộc.
+- Vật trang trí mới: ruộng lúa mì (`WHEAT`), luống bí ngô (`PUMP`), chuồng gà rào cọc trắng (`COOP`), sáu cuộn rơm tròn, đống củi và gốc bổ củi cạnh nhà, thùng gỗ và bình sữa cạnh cửa kho,
+  cầu tàu gỗ trước cổng, một thuyền chèo và bốn thuyền buồm trên hồ. Ruộng lúa mì, luống bí ngô, sân gà đều bị chặn trong lưới đi lại (không đi xuyên qua).
+
+### Trong `index.html` (chỉ ở bản đồ nông trại, cờ `FARM`)
+- Nông trại luôn là buổi chiều nắng vàng (`dayK` trả 1), trừ khi người chơi tự bật đêm bằng nút trên dải thông báo.
+- Mặt trời thấp phía tây nam (`SUN_OFF`), nắng màu vàng cam, sương ấm bắt đầu từ 60 m, vòm trời chiều có quầng mặt trời, mặt hồ phản chiếu rõ hơn, vệt nắng lấp lánh trên hồ (`buildSunGlitter`).
+- `buildThuTrees`: thân và tán dựng bằng InstancedMesh, màu từng cây qua instanceColor; cây trong trại có ba dáng và đổ bóng, cây ngoài rào dáng gọn không đổ bóng.
+- Bụi nắng bay quanh người chơi và khói bếp trên ống khói (`buildFarmAir`).
+- Giao diện: kính ngả nâu ấm cho chữ dễ đọc trên nền trời sáng (`body.farm`), viền tối nhẹ quanh màn hình.
+
+### Đã thử trong máy
+Tìm đường từ điểm vào tới bảng nông trại, kho, giếng, nhà kính, luống, cối xay, ao, đỉnh đồi và cạnh các khu mới: đều có. Ảnh chụp chiều vàng và ban đêm (tự bật), màn hình dọc có giao diện. Bản đồ Quảng trường không đổi.

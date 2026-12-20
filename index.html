@@ -300,6 +300,20 @@ button.stamp{font:inherit;color:#fff;border:0;cursor:pointer;padding:0}
 .row{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 .qbox{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 .toast{background:rgba(24,52,92,.5)}
+/* nông trại: trời chiều màu kem rất sáng nên kính giao diện ngả nâu ấm cho chữ dễ đọc; thêm viền tối nhẹ quanh màn hình */
+body.farm{
+  --panel: linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.04)), rgba(66,38,16,.52);
+  --panel-solid: linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03)), rgba(66,38,16,.7);
+}
+body.farm .quest,body.farm .event,body.farm .hunt,body.farm .ctx,body.farm .pill,body.farm .toast,body.farm .pinfo{text-shadow:0 1px 2px rgba(40,18,0,.75)}
+body.farm .pill,body.farm .quest,body.farm .event,body.farm .hunt,body.farm .ctx,body.farm .toast,body.farm .rotate,body.farm .sheet,body.farm .act{box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 .4rem 1.1rem rgba(70,36,8,.3)}
+body.farm .pinfo{background:linear-gradient(90deg,rgba(66,38,16,.55),rgba(66,38,16,.06))}
+body.farm .act{background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05)), rgba(84,50,20,.46)}
+body.farm .row,body.farm .qbox{background:rgba(66,38,16,.3)}
+body.farm .modal{background:rgba(110,72,36,.28)}
+body.farm .mm-title{background:rgba(66,38,16,.6)}
+body.farm .toast{background:rgba(66,38,16,.62)}
+body.farm #hud::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(64,26,0,.22) 100%)}
 .pill{background:var(--panel)}
 .chip{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.1)),rgba(255,200,61,.6);border:.1rem solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 </style>
@@ -459,10 +473,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=a4023c38"></script>
+<script src="nv.js?v=060ebab6"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'a4023c38'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '060ebab6'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -471,7 +485,7 @@ const MAP = window.MAP_ID || 'lv';   /* lv: Quảng trường Lâm Viên · cho:
 const MAPS = [{ id:'lv', url:'index.html', name:'Quảng trường Lâm Viên' }, { id:'cho', url:'index.html?map=cho', name:'Chợ Đà Lạt · Khu Hòa Bình' }, { id:'ho', url:'index.html?map=ho', name:'Hồ Xuân Hương' }, { id:'farm', url:'index.html?map=farm', name:'Nông trại trong mơ' }];
 const MAP_NAME = (MAPS.find(m => m.id === MAP) || MAPS[0]).name, BIGMAP = MAP === 'ho', FARM = MAP === 'farm';   /* BIGMAP: bản đồ rộng gần 2 km, cần chia cụm và giới hạn tầm vẽ · FARM: đang ở map nông trại */
 if (MAP === 'ho'){ document.title = 'DalatEvent · Hồ Xuân Hương'; const ln = document.getElementById('loadName'); if (ln) ln.textContent = 'Đang tải một vòng Hồ Xuân Hương… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
-if (FARM){ document.title = 'DalatEvent · Nông trại trong mơ'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Nông trại trong mơ…'; }
+if (FARM){ document.body.classList.add('farm'); document.title = 'DalatEvent · Nông trại trong mơ'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Nông trại trong mơ…'; }
 if (MAP === 'cho'){ document.title = 'DalatEvent · Chợ Đà Lạt'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Chợ Đà Lạt – Khu Hòa Bình… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
 const TAU = Math.PI * 2;
 const fmt = n => Math.floor(n).toLocaleString('en-US');
@@ -1130,7 +1144,7 @@ renderer.toneMappingExposure = 0.74;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const isTouch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc9dfee, BIGMAP ? 260 : 140, BIGMAP ? 1700 : 720);
+scene.fog = new THREE.Fog(0xc9dfee, BIGMAP ? 260 : FARM ? 60 : 140, BIGMAP ? 1700 : FARM ? 540 : 720);   /* nông trại: sương ấm bắt đầu gần hơn cho cảnh có chiều sâu */
 const camera = new THREE.PerspectiveCamera(55, 1, 0.3, BIGMAP ? 3300 : 1500);
 const C = hex => new THREE.Color(hex).convertSRGBToLinear();
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1145,7 +1159,7 @@ const std = (hex, o) => new THREE.MeshStandardMaterial(Object.assign({ color:C(h
 function add(mesh, cast, recv){ mesh.castShadow = !!cast; mesh.receiveShadow = !!recv; scene.add(mesh); return mesh; }
 
 /* ánh sáng */
-const hemi = new THREE.HemisphereLight(0xdcecff, 0x7c8a5e, 0.3); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xdcecff, FARM ? 0xa8804c : 0x7c8a5e, 0.3); scene.add(hemi);
 /* mưa phùn: các hạt rơi quanh người chơi */
 const RAIN = (() => { const n = 500, a = new Float32Array(n * 3); for (let i = 0; i < n; i++){ a[i * 3] = rand(-30, 30); a[i * 3 + 1] = rand(0, 25); a[i * 3 + 2] = rand(-30, 30); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color:0xbfd9ef, size:0.12, transparent:true, opacity:0.7, depthWrite:false })); p.frustumCulled = false; p.visible = false; scene.add(p); return { p, a }; })();
 /* mưa: khoảng 3/5 người đi dạo tìm đường vào cửa hầm trú mưa */
@@ -1167,6 +1181,8 @@ function updateWeather(dt){
   if (RAIN.p.visible){ RAIN.p.position.set(P.x, P.h, P.z); const a = RAIN.a; for (let i = 1; i < a.length; i += 3){ a[i] -= dt * 16; if (a[i] < 0) a[i] += 25; } RAIN.p.geometry.attributes.position.needsUpdate = true; }
 }
 const sun = new THREE.DirectionalLight(0xfff1d6, 1.2); scene.add(sun); scene.add(sun.target);
+/* vị trí mặt trời so với người chơi. Nông trại: nắng chiều xiên thấp từ phía tây nam, phía mặt hồ, bóng đổ dài */
+const SUN_OFF = FARM ? [-56, 42, 62] : [45, 75, 35];
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left:-55, right:55, top:55, bottom:-55, near:1, far:260 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
@@ -1181,28 +1197,30 @@ const SKY_NAME = { auto:'Theo giờ thật', day:'Luôn ban ngày', night:'Luôn
 function skyToggle(){ const cur = S.sky === 'day' || S.sky === 'night' ? S.sky : 'auto', dark = cur === 'night' || (cur === 'auto' && dayK() < 0.5);
   /* bấm một lần là đổi ngay sáng/tối; bấm lần nữa khi trùng với giờ thật thì trở về tự động */
   const want = dark ? 'day' : 'night'; S.sky = 'auto'; const real = dayK() < 0.5 ? 'night' : 'day'; S.sky = want === real ? 'auto' : want;
-  toast(S.sky === 'auto' ? 'Cảnh ngày đêm: theo giờ thật.' : S.sky === 'day' ? 'Đã tắt ban đêm: cảnh luôn sáng như ban ngày.' : 'Đã bật ban đêm: cảnh luôn tối, lên đèn.', 'gold'); hudCache.buffs = ''; save(); updateHud(); }
-function dayK(){ if (typeof S !== 'undefined' && S){ if (S.sky === 'day') return 1; if (S.sky === 'night') return 0; } const h = hourNow(); if (h >= 7 && h < 17) return 1; if (h < 5.5 || h >= 19.5) return 0; if (h < 7) return (h - 5.5) / 1.5; return (19.5 - h) / 2.5; }
+  toast(S.sky === 'auto' ? (FARM ? 'Nông trại trở lại buổi chiều nắng vàng.' : 'Cảnh ngày đêm: theo giờ thật.') : S.sky === 'day' ? 'Đã tắt ban đêm: cảnh luôn sáng như ban ngày.' : 'Đã bật ban đêm: cảnh luôn tối, lên đèn.', 'gold'); hudCache.buffs = ''; save(); updateHud(); }
+function dayK(){ if (typeof S !== 'undefined' && S){ if (S.sky === 'day') return 1; if (S.sky === 'night') return 0; } if (FARM) return 1;   /* Nông trại trong mơ: luôn là buổi chiều nắng vàng, trừ khi tự bật đêm */
+  const h = hourNow(); if (h >= 7 && h < 17) return 1; if (h < 5.5 || h >= 19.5) return 0; if (h < 7) return (h - 5.5) / 1.5; return (19.5 - h) / 2.5; }
 function clockChip(){
   const h = hourNow(), hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
-  const name = h < 5.5 ? 'Ban đêm' : h < 7 ? 'Bình minh' : h < 17 ? 'Ban ngày' : h < 19.5 ? 'Hoàng hôn' : 'Ban đêm';
+  const name = FARM ? 'Chiều vàng' : h < 5.5 ? 'Ban đêm' : h < 7 ? 'Bình minh' : h < 17 ? 'Ban ngày' : h < 19.5 ? 'Hoàng hôn' : 'Ban đêm';
   const forced = typeof S !== 'undefined' && S && (S.sky === 'day' || S.sky === 'night');
   return '<b data-sky="1" style="cursor:pointer;font-weight:inherit">' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ' · ' + (forced ? (S.sky === 'day' ? 'Xem ban ngày' : 'Xem ban đêm') : name) + ' · <u>' + (dayK() < 0.5 ? 'Tắt đêm' : 'Bật đêm') + '</u></b>';
 }
 const NIGHT_C = { fog:new THREE.Color(0x1b2843), hemi:new THREE.Color(0x3d5282), sky:new THREE.Color(0x3a4a78), sun:new THREE.Color(0x9fb4ff) };
-const DAY_C = { fog:new THREE.Color(0xc9dfee), hemi:new THREE.Color(0xdcecff), sky:new THREE.Color(0xffffff), sun:new THREE.Color(0xfff1d6) };
-let lastK = -1;
+const DAY_C = FARM ? { fog:new THREE.Color(0xf0cda4), hemi:new THREE.Color(0xffe4c4), sky:new THREE.Color(0xffffff), sun:new THREE.Color(0xffc37c) }   /* nông trại: nắng chiều vàng, sương ấm */
+  : { fog:new THREE.Color(0xc9dfee), hemi:new THREE.Color(0xdcecff), sky:new THREE.Color(0xffffff), sun:new THREE.Color(0xfff1d6) };
+let lastK = -1, FARM_GLOW = null;
 function applyDayNight(){
   const k = dayK(); if (Math.abs(k - lastK) < 0.003) return; lastK = k;
-  sun.intensity = 0.12 + 1.08 * k;
-  hemi.intensity = 0.25 + 0.05 * k;
+  sun.intensity = 0.12 + (FARM ? 1.2 : 1.08) * k;
+  hemi.intensity = 0.25 + (FARM ? 0.2 : 0.05) * k;
   hemi.color.copy(NIGHT_C.hemi).lerp(DAY_C.hemi, k);
   sun.color.copy(NIGHT_C.sun).lerp(DAY_C.sun, k);
   scene.fog.color.copy(NIGHT_C.fog).lerp(DAY_C.fog, k);
   renderer.toneMappingExposure = 0.52 + 0.22 * k;
   const sk = scene.getObjectByName('sky'); if (sk) sk.material.color.copy(NIGHT_C.sky).lerp(DAY_C.sky, k);
   const stars = scene.getObjectByName('stars'); if (stars) stars.material.opacity = clamp((0.7 - k) / 0.4, 0, 1) * 0.9;
-  nightK = 1 - k;
+  nightK = 1 - k; if (FARM_GLOW) FARM_GLOW.emissiveIntensity = 1 + 1.4 * nightK;
 }
 
 /* bầu trời */
@@ -1210,13 +1228,19 @@ let skyFollow = null;
 {
   const R = rng(7);
   const tex = canvasTex(2048, 1024, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, '#2a74cc'); gr.addColorStop(0.7, '#6fabe6'); gr.addColorStop(1, '#a9cfee');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#a9cfee'; g.fillRect(0, h * 0.55, w, h * 0.45);
+    const gr = g.createLinearGradient(0, 0, 0, h * 0.55); let cw = '255,255,255';
+    if (FARM){   /* nông trại: trời chiều, chân trời vàng đào, mặt trời thấp có quầng (đúng hướng SUN_OFF) */
+      gr.addColorStop(0, '#5a82c4'); gr.addColorStop(0.36, '#86a8d6'); gr.addColorStop(0.6, '#bccde2'); gr.addColorStop(0.78, '#ecdcc6'); gr.addColorStop(0.9, '#fbdcb0'); gr.addColorStop(1, '#ffd29c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#f7cf9c'; g.fillRect(0, h * 0.55, w, h * 0.45);
+      const sd = new THREE.Vector3(SUN_OFF[0], SUN_OFF[1], SUN_OFF[2]).normalize(), sx = ((Math.atan2(sd.z, -sd.x) + TAU) % TAU) / TAU * w, sy = Math.acos(sd.y) / Math.PI * h;
+      for (const ox of [0, w, -w]){ const rg = g.createRadialGradient(sx + ox, sy, 0, sx + ox, sy, 560); rg.addColorStop(0, 'rgba(255,252,232,1)'); rg.addColorStop(0.055, 'rgba(255,246,206,1)'); rg.addColorStop(0.075, 'rgba(255,232,170,.78)'); rg.addColorStop(0.2, 'rgba(255,212,140,.5)'); rg.addColorStop(0.5, 'rgba(255,196,124,.22)'); rg.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = rg; g.fillRect(sx + ox - 560, sy - 560, 1120, 1120); }
+      cw = '255,238,216';
+    } else { gr.addColorStop(0, '#2a74cc'); gr.addColorStop(0.7, '#6fabe6'); gr.addColorStop(1, '#a9cfee');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#a9cfee'; g.fillRect(0, h * 0.55, w, h * 0.45); }
     for (let i = 0; i < 13; i++){
       const cx = R() * w, cy = h * (0.1 + R() * 0.27), s = 36 + R() * 60;
       for (let k = 0; k < 16; k++){
         const x = cx + (R() - 0.5) * s * 4.5, y = cy + (R() - 0.5) * s * 0.9 + (k % 2 ? s * 0.25 : 0), r = s * (0.5 + R() * 0.7);
-        const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(255,255,255,.75)'); rg.addColorStop(0.6, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(' + cw + ',.75)'); rg.addColorStop(0.6, 'rgba(' + cw + ',.35)'); rg.addColorStop(1, 'rgba(' + cw + ',0)');
         g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
         if (x < r){ g.beginPath(); g.arc(x + w, y, r, 0, TAU); g.fill(); }
       }
@@ -1240,11 +1264,11 @@ const grassTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#5f9a46'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++){ g.fillStyle = `hsl(${95 + R0() * 25}, ${35 + R0() * 25}%, ${28 + R0() * 22}%)`; g.fillRect(R0() * w, R0() * h, 2 + R0() * 3, 2 + R0() * 3); }
 }, 300, 300);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), lamb('#ffffff', { map:grassTex }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), lamb(FARM ? '#d6cc98' : '#ffffff', { map:grassTex }));   /* nông trại: cỏ nền ngả vàng cho hợp tông chiều */
 ground.rotation.x = -Math.PI / 2; ground.position.set(150, 0.6, -100); add(ground, false, true);
 if (BIGMAP) ground.visible = false;
 if (!BIGMAP){
-  const lake = new THREE.Mesh(new THREE.PlaneGeometry(2400, 320), new THREE.MeshStandardMaterial({ color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }));
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(2400, 320), new THREE.MeshStandardMaterial(FARM ? { color:C('#5d87a3'), roughness:0.1, metalness:0.45, envMapIntensity:0.8 } : { color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }));
   lake.rotation.x = -Math.PI / 2; lake.position.set(150, 0.68, 5 + 160); scene.add(lake);
 }
 /* mô hình Quảng trường Lâm Viên */
@@ -1377,7 +1401,7 @@ function buildPines(model){
     const g = new THREE.BufferGeometry(); g.setAttribute('position', aP); g.setAttribute('normal', aN); g.setAttribute('color', aC);
     const im = new THREE.InstancedMesh(g, mat, list.length); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
     list.forEach((i, q) => { const x = A[i * 4], z = A[i * 4 + 1], y = A[i * 4 + 2], hh = A[i * 4 + 3], w = hh * (0.78 + R() * 0.3);
-      d.position.set(x, y - 0.15, z); d.rotation.set(0, R() * TAU, 0); d.scale.set(w, hh, w); d.updateMatrix(); im.setMatrixAt(q, d.matrix); const kk = 0.84 + R() * 0.3; im.setColorAt(q, col.setRGB(kk, kk, kk * 0.96));
+      d.position.set(x, y - 0.15, z); d.rotation.set(0, R() * TAU, 0); d.scale.set(w, hh, w); d.updateMatrix(); im.setMatrixAt(q, d.matrix); const kk = 0.84 + R() * 0.3; if (FARM) im.setColorAt(q, col.setRGB(kk * 0.9, kk * 0.86, kk * 0.62)); else im.setColorAt(q, col.setRGB(kk, kk, kk * 0.96));
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y + hh); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 6);
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.castShadow = true; im.receiveShadow = false;
@@ -1413,7 +1437,8 @@ function loadModel(){
   const PLAZA_IN = BIGMAP && !!WORLD.lvx, K1 = PLAZA_IN ? 0.64 : 1;   /* map hồ: 64% đầu là mô hình hồ, phần còn lại là mô hình Quảng trường đặt vào */
   const fixMesh = o => {
       if (!o.isMesh) return; const m = o.material, nm = m.name || '';
-      if ((BIGMAP || FARM) && nm === 'Water'){ o.material = new THREE.MeshStandardMaterial({ color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }); o.castShadow = false; o.receiveShadow = true; return; }   /* mặt hồ: bóng như mặt hồ ở map Quảng trường */
+      if ((BIGMAP || FARM) && nm === 'Water'){ o.material = new THREE.MeshStandardMaterial(FARM ? { color:C('#5d87a3'), roughness:0.1, metalness:0.45, envMapIntensity:0.8 } : { color:C('#3f7ea6'), roughness:0.12, metalness:0.35 }); o.castShadow = false; o.receiveShadow = true; return; }   /* mặt hồ: bóng như mặt hồ ở map Quảng trường */
+      if (nm === 'WinGlow'){ o.castShadow = false; o.receiveShadow = false; m.emissiveIntensity = 1 + 1.4 * nightK; FARM_GLOW = m; return; }   /* ô kính sáng đèn ở nông trại */
       if (/^background_/.test(nm)){ o.visible = false; return; }      /* ba tấm ảnh cây nền đen dựng đứng ở góc đông bắc của mô hình gốc: bỏ */
       if ('metalness' in m){ m.metalness = 0; m.roughness = Math.max(m.roughness, 0.8); m.envMapIntensity = /Glass|Water/.test(nm) ? 0.9 : 0.18; }
       if (m.map) m.map.anisotropy = ANISO;
@@ -3994,12 +4019,73 @@ function farmLookAll(){
   const set = (k, on) => { if (N[k]) N[k].visible = on; };
   set('pre_green', !F.up.green); set('up_green', !!F.up.green); set('up_green_glass', !!F.up.green); set('pre_well', !F.up.well); set('up_well', !!F.up.well); set('up_scare', !!F.up.scare); set('up_sprink', !!F.up.sprink);
 }
+/* ----- Nông trại: cây lá thu (WORLD.trees có k = 'thu' ở trong trại, WORLD.thu_far ở ngoài rào) -----
+   Thân nâu, tán gồm nhiều khối cầu góc cạnh. Tán tô xám trắng theo đỉnh (trên sáng, dưới sẫm, mỗi mặt lệch một chút như lá); màu thật của từng cây
+   (đỏ, cam, hổ phách, vàng, nâu, xanh) đặt qua instanceColor. Cây trong trại có ba dáng và có đổ bóng; cây ngoài rào dáng gọn, không đổ bóng. */
+function buildThuTrees(){
+  const near = (WORLD.trees || []).filter(t => t.k === 'thu'), F = WORLD.thu_far || [], far = []; for (let i = 0; i + 4 < F.length; i += 5) far.push({ x:F[i], z:F[i + 1], y:F[i + 2], s:F[i + 3], c:F[i + 4] });
+  if (!near.length && !far.length) return;
+  const PAL = ['#b9442e', '#d9702b', '#e39a33', '#e9bf4a', '#a67c32', '#7d9a3e'].map(h => C(h)), R = rng(515), grp = new THREE.Group(); grp.name = 'thu';
+  const foliage = blobs => { const pos = [], col = [], v = new THREE.Vector3();
+    blobs.forEach(([bx, by, bz, br, det]) => { const g = new THREE.IcosahedronGeometry(br, det === undefined ? 1 : det), q = g.index ? g.toNonIndexed() : g, A = q.attributes.position, jit = new Map();
+      for (let f = 0; f < A.count; f += 3){ const k = 0.86 + R() * 0.2;
+        for (let i = f; i < f + 3; i++){ v.fromBufferAttribute(A, i); const key = Math.round(v.x * 1e3) + '_' + Math.round(v.y * 1e3) + '_' + Math.round(v.z * 1e3); let s = jit.get(key); if (s === undefined){ s = 0.86 + R() * 0.3; jit.set(key, s); }
+          v.multiplyScalar(s); const y = by + v.y, sh = k * (0.68 + 0.44 * Math.max(0, Math.min(1, (y - 0.42) / 0.5))); pos.push(bx + v.x, y, bz + v.z); col.push(sh, sh, sh); } }
+      g.dispose(); if (q !== g) q.dispose(); });
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); ge.computeVertexNormals(); return ge; };
+  const SHAPES = [
+    [[0, 0.66, 0, 0.27], [0.17, 0.6, 0.08, 0.19], [-0.16, 0.62, -0.1, 0.2], [0.03, 0.58, -0.2, 0.17], [-0.06, 0.6, 0.2, 0.18], [0.06, 0.84, 0.02, 0.17], [-0.1, 0.8, -0.03, 0.15]],
+    [[0, 0.7, 0, 0.24], [0.12, 0.58, 0.1, 0.18], [-0.13, 0.6, 0.06, 0.18], [0.02, 0.56, -0.16, 0.17], [0, 0.88, 0, 0.16], [0.1, 0.76, -0.08, 0.15], [-0.1, 0.78, 0.08, 0.15]],
+    [[0.02, 0.62, 0, 0.25], [0.22, 0.6, 0.02, 0.19], [-0.22, 0.6, -0.02, 0.19], [0, 0.6, 0.22, 0.18], [0, 0.6, -0.22, 0.18], [0.08, 0.8, 0.05, 0.17], [-0.09, 0.78, -0.06, 0.16]]].map(foliage);
+  const FARG = foliage([[0, 0.66, 0, 0.29, 1], [0.15, 0.58, 0.08, 0.2, 0], [-0.14, 0.6, -0.1, 0.2, 0], [0, 0.87, 0, 0.17, 0]]);
+  const trunk = (() => { const g = new THREE.Group(), m = lamb('#5e4330'), m2 = lamb('#70513a'), t = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.05, 0.54, 6), m); t.position.y = 0.27; g.add(t);
+    [[1, 0.62], [-1, 0.5]].forEach(([sg, tilt]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.26, 5), m2); b.position.set(sg * 0.075, 0.5, 0); b.rotation.z = -sg * tilt; g.add(b); }); return rdBake(g); })();
+  const TRM = new THREE.MeshLambertMaterial({ vertexColors:true }), FOM = new THREE.MeshLambertMaterial({ vertexColors:true }), d = new THREE.Object3D(), tc = new THREE.Color();
+  const place = (list, geo, shadow) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, FOM, list.length), tm = new THREE.InstancedMesh(trunk, TRM, list.length);
+    list.forEach((t, i) => { const w = t.s * (0.92 + R() * 0.24); d.position.set(t.x, t.y - 0.1, t.z); d.rotation.set(0, R() * TAU, 0); d.scale.set(w, t.s, w); d.updateMatrix(); im.setMatrixAt(i, d.matrix); tm.setMatrixAt(i, d.matrix);
+      const k = 0.88 + R() * 0.24; tc.copy(PAL[t.c] || PAL[1]); tc.r *= k; tc.g *= k * (0.93 + R() * 0.14); tc.b *= k; im.setColorAt(i, tc); });
+    im.instanceMatrix.needsUpdate = tm.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.frustumCulled = tm.frustumCulled = false; im.castShadow = tm.castShadow = shadow; im.receiveShadow = tm.receiveShadow = false; grp.add(im); grp.add(tm); };
+  SHAPES.forEach((g, k) => place(near.filter((t, i) => i % 3 === k), g, true));
+  place(far, FARG, false);
+  scene.add(grp);
+}
+/* vệt nắng lấp lánh trên mặt hồ, nằm giữa người chơi và mặt trời (nông trại) */
+let SUN_GLIT = null;
+const SUN_D = (() => { const l = Math.hypot(SUN_OFF[0], SUN_OFF[2]); return { x:SUN_OFF[0] / l, z:SUN_OFF[2] / l }; })();
+function buildSunGlitter(){
+  const tex = canvasTex(64, 512, (c, w, h) => { c.clearRect(0, 0, w, h); let sd = 9; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 520; i++){ const u = Math.pow(r(), 1.35), y = u * h, ww = w * (0.1 + 0.8 * u) * (0.25 + r() * 0.75), x = w / 2 + (r() - 0.5) * w * (0.08 + 0.55 * u) - ww / 2, a = (0.75 * Math.pow(1 - u, 0.7) + 0.12) * (0.5 + r() * 0.5);
+      c.fillStyle = 'rgba(255,' + Math.round(226 + r() * 20) + ',' + Math.round(170 + r() * 40) + ',' + a.toFixed(3) + ')'; c.fillRect(x, y, ww, 1 + r() * 2.2); } });
+  const L = 330, HW = 24, px = -SUN_D.z, pz = SUN_D.x, g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-px * HW, 0, -pz * HW, px * HW, 0, pz * HW, SUN_D.x * L + px * HW * 0.5, 0, SUN_D.z * L + pz * HW * 0.5, SUN_D.x * L - px * HW * 0.5, 0, SUN_D.z * L - pz * HW * 0.5], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, toneMapped:false, fog:false })); m.frustumCulled = false; m.renderOrder = 2; scene.add(m); SUN_GLIT = m;
+}
+/* bụi nắng bay quanh người chơi và khói bếp trên ống khói nhà gỗ (nông trại) */
+const FAIR = { motes:null, smoke:[] };
+function buildFarmAir(){
+  const N = 130, a = new Float32Array(N * 3), R = rng(88); for (let i = 0; i < N; i++){ a[i * 3] = (R() - 0.5) * 36; a[i * 3 + 1] = 0.4 + R() * 7; a[i * 3 + 2] = (R() - 0.5) * 36; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const dot = canvasTex(32, 32, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ map:dot, size:0.1, color:0xffe2a0, transparent:true, opacity:0.7, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false })); p.frustumCulled = false; p.renderOrder = 3; scene.add(p); FAIR.motes = { p, a, n:N };
+  for (let i = 0; i < 6; i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:dot, color:0xf4ead8, transparent:true, opacity:0, depthWrite:false })); sp.renderOrder = 3; scene.add(sp); FAIR.smoke.push({ sp, t:i / 6 }); }
+}
+function updateFarmAir(dt){
+  const m = FAIR.motes; if (!m) return; const a = m.a, d = Math.min(dt, 0.1);
+  for (let i = 0; i < m.n; i++){ const k = i * 3; a[k] += (0.25 + Math.sin(T * 0.5 + i) * 0.3) * d; a[k + 1] += Math.sin(T * 0.7 + i * 1.7) * 0.18 * d; a[k + 2] += Math.cos(T * 0.4 + i * 0.6) * 0.25 * d;
+    if (a[k] > 18) a[k] -= 36; else if (a[k] < -18) a[k] += 36; if (a[k + 2] > 18) a[k + 2] -= 36; else if (a[k + 2] < -18) a[k + 2] += 36; if (a[k + 1] < 0.3) a[k + 1] = 7.2; else if (a[k + 1] > 7.6) a[k + 1] = 0.4; }
+  m.p.geometry.attributes.position.needsUpdate = true; m.p.position.set(P.x, P.h, P.z); m.p.material.opacity = 0.7 * Math.max(0, 1 - nightK * 1.3);
+  FAIR.smoke.forEach(s => { s.t += d / 7; if (s.t > 1) s.t -= 1; const u = s.t; s.sp.position.set(124.2 + u * u * 3.2, 12.6 + u * 5.2, -66.6 - u * 1.1); s.sp.scale.setScalar(0.7 + u * 2.6); s.sp.material.opacity = 0.55 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * 0.5); });
+}
+function updateSunGlitter(){ if (!SUN_GLIT) return; const t0 = Math.max(0, (8 - P.z) / SUN_D.z); SUN_GLIT.position.set(P.x + SUN_D.x * t0, 0.72, P.z + SUN_D.z * t0); SUN_GLIT.material.opacity = Math.max(0, 1 - nightK * 1.4); SUN_GLIT.visible = nightK < 0.7; }
 function farmModelReady(){
   FV.nodes = {}; ['pre_green', 'up_green', 'up_green_glass', 'pre_well', 'up_well', 'up_scare', 'up_sprink', 'windmill_blades'].forEach(k => { FV.nodes[k] = model.getObjectByName(k) || null; });
   FV.blades = FV.nodes.windmill_blades; farmLookAll();
 }
 if (FARM && WORLD.farm){
   { const qh = document.querySelector('#quest .qh-t'); if (qh) qh.textContent = 'Việc nông trại'; }
+  buildThuTrees(); buildSunGlitter(); buildFarmAir();
   CG.mat = new THREE.MeshLambertMaterial({ vertexColors:true }); CG.soilD = lamb('#8a623f'); CG.soilW = lamb('#54392a'); CG.lockM = lamb('#7c9a58');
   WORLD.farm.beds.forEach((d, i) => {
     const g = new THREE.Group(); g.position.set(d.x, d.y, d.z);
@@ -4482,11 +4568,11 @@ function update(dt){
   nvAutoUpdate(dt); danceUpdate(dt);
 
   balloons.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(T * 1.4 + i) * 0.06; });
-  sun.position.set(P.x + 45, P.h + 75, P.z + 35); sun.target.position.set(P.x, P.h, P.z); sun.target.updateMatrixWorld();
+  sun.position.set(P.x + SUN_OFF[0], P.h + SUN_OFF[1], P.z + SUN_OFF[2]); sun.target.position.set(P.x, P.h, P.z); sun.target.updateMatrixWorld();
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); rideTick(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM) updateFarm(dt);
+  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); rideTick(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM){ updateFarm(dt); updateSunGlitter(); updateFarmAir(dt); }
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
@@ -4803,7 +4889,7 @@ const TRAFFIC = (WORLD.lanes || []).length ? [
 ] : [];
 function loadDecor(){
   if (!THREE.GLTFLoader) return Promise.reject(new Error('thiếu GLTFLoader'));
-  const low = S.gfx === 'low', treeKeys = [...new Set(WORLD.trees.map(t => t.k))], dotKeys = Object.keys(WORLD.flowers), tk = [...new Set(TRAFFIC.map(t => t[0]).concat(ROUTE_VEH.map(v => v.key)))];
+  const low = S.gfx === 'low', treeKeys = [...new Set(WORLD.trees.map(t => t.k))].filter(k => k !== 'thu'), dotKeys = Object.keys(WORLD.flowers), tk = [...new Set(TRAFFIC.map(t => t[0]).concat(ROUTE_VEH.map(v => v.key)))];
   return fetch('decor.json?v=' + (window.BUILD_V || '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(pack =>
     [...treeKeys, ...dotKeys, 'lamp', ...tk].reduce((q, k) => q.then(() => decorParse(pack, k)), Promise.resolve())
   ).then(() => {

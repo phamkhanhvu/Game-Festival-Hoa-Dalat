@@ -29,6 +29,10 @@ PADDOCK = (177.0, 195.0, -140.0, -128.0)
 STALL = (160.0, -54.0)
 YARD = (133.0, 167.0, -79.0, -58.0)
 FIELD = (141.2, 158.8, -104.6, -82.4)
+WHEAT = (190.0, 210.0, -86.0, -65.0)                         # ruộng lúa mì trang trí: x0, x1, z0, z1
+PUMP = (162.0, 169.0, -104.0, -92.0)                         # luống bí ngô
+COOP = (100.0, 110.0, -74.0, -66.0)                          # sân gà rào cọc trắng, chuồng ở đầu phía tây
+LAKE_Y = 0.68                                                # mặt hồ chung của game
 BED_X = [143, 145, 147, 149, 151, 153, 155, 157]; ROW_A = (-92.0, -84.0); ROW_B = (-103.0, -95.0)
 # thứ tự mở luống theo cấp nông trại: 4 luống giữa hàng trước, rồi mỗi cấp thêm 2
 BED_LV = {('A', 149): 1, ('A', 151): 1, ('A', 147): 1, ('A', 153): 1, ('A', 145): 2, ('A', 155): 2, ('A', 143): 3, ('A', 157): 3,
@@ -187,29 +191,39 @@ def fence(b, pts, col, h=1.15, step=2.5, rails=(0.45, 0.9), pw=0.14):
                 for r in rails: b.beam((prev[0][0], prev[1] + r, prev[0][1]), (q[0], y + r, q[1]), 0.05, col, T_PLAIN, h=0.11, caps=False)
             prev = (q, y)
 
-C = dict(cream=lin('#f3e9d2'), white=lin('#fbf8f1'), red=lin('#b5402f'), roof=lin('#a8483a'), roofg=lin('#5f7d5a'), roofd=lin('#7a3a30'), wood=lin('#9a6b43'), woodd=lin('#6b4a2e'), woodl=lin('#c79a63'),
+C = dict(cream=lin('#f6f0e2'), white=lin('#fbf8f1'), red=lin('#b5402f'), roof=lin('#a8483a'), roofg=lin('#5f7d5a'), roofd=lin('#7a3a30'), wood=lin('#9a6b43'), woodd=lin('#6b4a2e'), woodl=lin('#c79a63'),
          stone=lin('#c9c2b4'), fencew=lin('#f1ece0'), metal=lin('#c9d0d6'), hay=lin('#e8c96a'), teal=lin('#3f7a6a'), dark=lin('#2b2a28'), green=lin('#4f8f3c'), leaf=lin('#3f7d3a'), brick=lin('#ffffff'),
-         soil=lin('#6f4f34'), blue=lin('#4d7fb0'), straw=lin('#d9b45a'), pink=lin('#e8557f'), yellow=lin('#f4cf45'))
+         soil=lin('#6f4f34'), blue=lin('#4d7fb0'), straw=lin('#d9b45a'), pink=lin('#e8557f'), yellow=lin('#f4cf45'),
+         roofb=lin('#5b7189'), roofs=lin('#59626f'), rail=lin('#c39a66'), bark=lin('#5e4330'), logend=lin('#e3c08f'), gold=lin('#ecc75c'), goldd=lin('#b98f38'), pumpkin=lin('#e8822a'), pumpkind=lin('#c9661f'),
+         hull=lin('#f4f1ea'), sail=lin('#fbf7ee'), navy=lin('#35557a'), comb=lin('#d8362c'), hen=lin('#b97a45'))
+WGL = Buf()          # ô kính sáng đèn của các cửa sổ (vật liệu WinGlow)
+def win(b, c, n2, w, h, off=0.04):
+    """cửa sổ: tấm khung (ô atlas T_WIN) và bốn ô kính sáng đèn đặt sát phía trước"""
+    panel(b, c, n2, w, h, T_WIN, off=off)
+    n2 = np.asarray(n2, float); n2 = n2 / np.linalg.norm(n2); r = np.array([n2[1], -n2[0]]); cx, cy, cz = c; o2 = n2 * (off + 0.015)
+    for u0, u1 in ((48 / 256, 122 / 256), (132 / 256, 206 / 256)):
+        for v0, v1 in ((1 - 112 / 256, 1 - 40 / 256), (1 - 192 / 256, 1 - 120 / 256)):
+            WGL.quad([(cx + r[0] * (u - 0.5) * w + o2[0], cy + v * h, cz + r[1] * (u - 0.5) * w + o2[1]) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], T_PLAIN, (1, 1, 1), np.array([n2[0], 0, n2[1]]))
 
 def house(b, cx, cz):
     y = PL; c = (cx, cz); E = (1.0, 0.0)
     b.box(c, E, 4.7, 4.2, y - 0.6, y + 0.45, C['stone'], T_STONE)
     wall_box(b, c, E, 4.5, 4.0, y + 0.45, y + 3.4, C['cream'], T_SIDING, 2.6, 2.95)
-    gable_roof(b, c, E, 4.5, 4.0, y + 3.4, y + 7.3, C['roof'], C['cream'], T_PLANK, over=0.7)
+    gable_roof(b, c, E, 4.5, 4.0, y + 3.4, y + 7.3, C['roofb'], C['cream'], T_PLANK, over=0.7)
     # mặt trước quay về sân (phía đông)
     fx = cx + 4.5
     panel(b, (fx, y + 0.45, cz), (1, 0), 1.25, 2.3, T_DOOR)
-    for dz in (-2.5, 2.5): panel(b, (fx, y + 1.15, cz + dz), (1, 0), 1.5, 1.6, T_WIN)
-    panel(b, (fx, y + 4.2, cz), (1, 0), 1.2, 1.3, T_WIN)                                     # cửa sổ áp mái
+    for dz in (-2.5, 2.5): win(b, (fx, y + 1.15, cz + dz), (1, 0), 1.5, 1.6)
+    win(b, (fx, y + 4.2, cz), (1, 0), 1.2, 1.3)                                     # cửa sổ áp mái
     for sz in (-1, 1):
-        for dx in (-2.3, 1.2): panel(b, (cx + dx, y + 1.15, cz + sz * 4.0), (0, sz), 1.5, 1.6, T_WIN)
-    panel(b, (cx - 4.5, y + 1.15, cz - 1.5), (-1, 0), 1.5, 1.6, T_WIN); panel(b, (cx - 4.5, y + 4.2, cz), (-1, 0), 1.2, 1.3, T_WIN)
+        for dx in (-2.3, 1.2): win(b, (cx + dx, y + 1.15, cz + sz * 4.0), (0, sz), 1.5, 1.6)
+    win(b, (cx - 4.5, y + 1.15, cz - 1.5), (-1, 0), 1.5, 1.6); win(b, (cx - 4.5, y + 4.2, cz), (-1, 0), 1.2, 1.3)
     # hiên gỗ có mái che
     b.box((fx + 1.15, cz), E, 1.15, 3.4, y - 0.3, y + 0.4, C['woodl'], T_PLANK, topcol=C['woodl'])
     for dz in (-3.2, 0.0, 3.2):
         if dz: b.box((fx + 2.1, cz + dz), E, 0.09, 0.09, y + 0.4, y + 2.95, C['white'])
     for dz in (-1.6, 1.6): b.beam((fx + 2.1, y + 1.25, cz + dz * 2 - np.sign(dz) * 0.1), (fx + 2.1, y + 1.25, cz + np.sign(dz) * 0.75), 0.06, C['white'], h=0.08)
-    b.quad([(fx - 0.05, y + 3.45, cz - 3.7), (fx - 0.05, y + 3.45, cz + 3.7), (fx + 2.55, y + 2.85, cz + 3.7), (fx + 2.55, y + 2.85, cz - 3.7)], T_ROOF, C['roof'], np.array([0.3, 1, 0]))
+    b.quad([(fx - 0.05, y + 3.45, cz - 3.7), (fx - 0.05, y + 3.45, cz + 3.7), (fx + 2.55, y + 2.85, cz + 3.7), (fx + 2.55, y + 2.85, cz - 3.7)], T_ROOF, C['roofb'], np.array([0.3, 1, 0]))
     for k in range(2): b.box((fx + 2.55 + k * 0.32, cz), E, 0.16, 0.75, y - 0.3, y + 0.24 - k * 0.2, C['stone'], T_STONE)
     # ống khói
     b.box((cx - 1.8, cz + 1.4), E, 0.42, 0.42, y + 4.6, y + 8.2, C['brick'], T_BRICK); b.box((cx - 1.8, cz + 1.4), E, 0.52, 0.52, y + 8.2, y + 8.4, C['stone'])
@@ -220,19 +234,19 @@ def barn(b, cx, cz):
     b.box(c, E, hl + 0.15, hw + 0.15, y - 0.6, y + 0.35, C['stone'], T_STONE)
     wall_box(b, c, E, hl, hw, y + 0.35, y + 4.2, C['red'], T_PLANK, 2.4, 3.85)
     prof = [(0.0, y + 4.2), (0.42, y + 6.5), (1.0, y + 7.7)]
-    gable_roof(b, c, E, hl, hw, y + 4.2, y + 7.7, C['roofd'], C['red'], T_PLANK, over=0.55, prof=prof)
+    gable_roof(b, c, E, hl, hw, y + 4.2, y + 7.7, C['roofs'], C['red'], T_PLANK, over=0.55, prof=prof)
     fx = cx - hl                                                                                # đầu hồi phía tây quay ra sân
     panel(b, (fx, y + 0.35, cz), (-1, 0), 3.6, 3.3, T_BARNDOOR)
     panel(b, (fx, y + 3.95, cz), (-1, 0), 3.2, 1.25, T_KHO, off=0.06, sub=(0.0, 0.16, 1.0, 0.84))
-    panel(b, (fx, y + 5.55, cz), (-1, 0), 1.2, 1.2, T_WIN, off=0.06)
+    win(b, (fx, y + 5.55, cz), (-1, 0), 1.2, 1.2, off=0.06)
     for sz in (-1, 1):
-        for dx in (-3.2, 0.0, 3.2): panel(b, (cx + dx, y + 1.7, cz + sz * hw), (0, sz), 1.3, 1.4, T_WIN)
+        for dx in (-3.2, 0.0, 3.2): win(b, (cx + dx, y + 1.7, cz + sz * hw), (0, sz), 1.3, 1.4)
         for dx in (-hl, hl): b.box((cx + dx, cz + sz * hw), E, 0.1, 0.1, y + 0.35, y + 4.2, C['white'])        # nẹp góc trắng
     panel(b, (cx + hl, y + 0.35, cz), (1, 0), 3.6, 3.3, T_BARNDOOR)
     return [(cx - hl - 0.3, cx + hl + 0.3, cz - hw - 0.3, cz + hw + 0.3, 8.0)]
 
 def silo(b, cx, cz):
-    y = PL; b.prism((cx, cz), 1.9, 1.9, y - 0.3, y + 8.2, 14, C['metal'], T_METAL, cap=False); b.prism((cx, cz), 1.95, 0.0, y + 8.2, y + 9.6, 14, C['roofd'], T_PLAIN)
+    y = PL; b.prism((cx, cz), 1.9, 1.9, y - 0.3, y + 8.2, 14, C['metal'], T_METAL, cap=False); b.prism((cx, cz), 1.95, 0.0, y + 8.2, y + 9.6, 14, C['roofs'], T_PLAIN)
     b.prism((cx, cz), 1.98, 1.98, y + 2.6, y + 2.8, 14, C['dark'], T_PLAIN, cap=False); b.prism((cx, cz), 1.98, 1.98, y + 5.4, y + 5.6, 14, C['dark'], T_PLAIN, cap=False)
 
 def windmill(b, bl, cx, cz):
@@ -244,7 +258,7 @@ def windmill(b, bl, cx, cz):
     b.prism((cx, cz), 1.9, 0.0, y + 8.9, y + 10.9, 8, C['roof'], T_ROOF, rot=math.pi / 8)
     b.box((cx, cz + 2.0), (1, 0), 0.72, 0.3, y + 0.5, y + 2.75, C['woodd'], T_PLANK); panel(b, (cx, y + 0.5, cz + 2.3), (0, 1), 1.1, 2.1, T_DOOR, off=0.03)
     for a, yy in ((math.pi / 2, 4.6), (-math.pi / 4, 5.4), (math.pi * 1.25, 3.4)):
-        r = 2.4 - (yy - 0.5) / 8.1 * 0.9 + 0.02; panel(b, (cx + math.cos(a) * r, y + yy, cz + math.sin(a) * r), (math.cos(a), math.sin(a)), 0.8, 0.95, T_WIN, off=0.04)
+        r = 2.4 - (yy - 0.5) / 8.1 * 0.9 + 0.02; win(b, (cx + math.cos(a) * r, y + yy, cz + math.sin(a) * r), (math.cos(a), math.sin(a)), 0.8, 0.95, off=0.04)
     hub = np.array([cx, y + 8.2, cz + 2.15]); b.beam((cx, y + 8.2, cz + 0.6), hub, 0.3, C['woodd'])
     # cánh quạt: mặt phẳng XY, quay quanh trục z đi qua trục quạt
     bl.box((hub[0], hub[2]), (1, 0), 0.3, 0.14, hub[1] - 0.3, hub[1] + 0.3, C['woodd'], bottom=True)
@@ -340,9 +354,9 @@ def gate(b):
     # hai cánh cổng mở vào trong
     for sx in (-1, 1):
         a = np.array([gx + sx * hw, gz]); d = np.array([sx * 0.35, -0.94]); e = a + d * 3.0; ya = float(H(*a)); ye = float(H(*e))
-        for r in (0.3, 0.75, 1.2): b.beam((a[0], ya + r, a[1]), (e[0], ye + r, e[1]), 0.05, C['fencew'], h=0.11)
-        b.beam((a[0], ya + 0.3, a[1]), (e[0], ye + 1.2, e[1]), 0.05, C['fencew'], h=0.09)
-        for t in (0.0, 1.0): q = a + d * 3.0 * t; yq = float(H(*q)); b.box(q, (1, 0), 0.06, 0.06, yq, yq + 1.35, C['fencew'])
+        for r in (0.3, 0.75, 1.2): b.beam((a[0], ya + r, a[1]), (e[0], ye + r, e[1]), 0.05, C['rail'], h=0.11)
+        b.beam((a[0], ya + 0.3, a[1]), (e[0], ye + 1.2, e[1]), 0.05, C['rail'], h=0.09)
+        for t in (0.0, 1.0): q = a + d * 3.0 * t; yq = float(H(*q)); b.box(q, (1, 0), 0.06, 0.06, yq, yq + 1.35, C['rail'])
 
 def cow(b, x, z, ang, seed=0):
     y = float(H(x, z)); ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]])
@@ -371,6 +385,122 @@ def picnic(b, x, z):
     for s in (-1, 1): b.box((x, z + s * 0.78), (1, 0), 0.95, 0.15, y + 0.42, y + 0.47, C['woodl'], T_PLANK, bottom=True)
     for sx in (-0.7, 0.7): b.beam((x + sx, y, z - 0.85), (x + sx, y + 0.72, z + 0.3), 0.07, C['woodd']); b.beam((x + sx, y, z + 0.85), (x + sx, y + 0.72, z - 0.3), 0.07, C['woodd'])
 
+# ---------- vật trang trí thêm (20.12.2026): cuộn rơm, đống củi, bí ngô, thùng gỗ, chuồng gà, ruộng lúa mì, cầu tàu, thuyền buồm ----------
+def hcyl(b, c, ax, r, L, yc, col, tile=T_PLAIN, n=12, capcol=None, captile=None):
+    """trụ nằm ngang: tâm c=(x,z), trục ax (trên mặt bằng), bán kính r, dài L, cao độ tâm yc"""
+    ax = np.asarray(ax, float); ax = ax / np.linalg.norm(ax); c3 = np.array([c[0], yc, c[1]]); a3 = np.array([ax[0], 0, ax[1]]); s3 = np.array([-ax[1], 0, ax[0]]); up = np.array([0, 1.0, 0])
+    ring = [up * math.cos(t) * r + s3 * math.sin(t) * r for t in np.arange(n + 1) * 2 * np.pi / n]
+    for k in range(n): b.quad([c3 - a3 * L / 2 + ring[k], c3 + a3 * L / 2 + ring[k], c3 + a3 * L / 2 + ring[k + 1], c3 - a3 * L / 2 + ring[k + 1]], tile, col, ring[k] + ring[k + 1])
+    for sg in (-1, 1): b.poly([c3 + a3 * sg * L / 2 + q for q in ring[:-1]], capcol if capcol is not None else col, captile or tile, a3 * sg)
+def round_bale(b, x, z, ang):
+    y = float(H(x, z)); hcyl(b, (x, z), (math.cos(ang), math.sin(ang)), 0.78, 1.35, y + 0.74, C['hay'], T_HAY, 12, capcol=lin('#f0d88a'), captile=T_HAY)
+def log_pile(b, x, z, ang, rows=(4, 3, 2), L=1.7, r=0.17):
+    y = float(H(x, z)); ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]])
+    for lv, n in enumerate(rows):
+        for k in range(n): hcyl(b, np.array([x, z]) + az * (k - (n - 1) / 2) * 2 * r * 1.02, ax, r, L * (0.94 + 0.1 * ((k + lv) % 2)), y + r + lv * r * 1.74, C['bark'], T_PLAIN, 8, capcol=C['logend'])
+    for sg in (-1, 1): b.box(np.array([x, z]) + az * sg * (rows[0] * r + 0.1), ax, 0.05, 0.05, y - 0.1, y + rows[0] * r * 1.25, C['woodd'])
+def stump_axe(b, x, z):
+    y = float(H(x, z)); b.prism((x, z), 0.3, 0.27, y - 0.05, y + 0.42, 9, C['bark'], T_PLAIN, capcol=C['logend'])
+    b.beam((x - 0.05, y + 0.46, z), (x + 0.42, y + 0.96, z + 0.1), 0.045, C['woodl']); b.box((x - 0.03, z), (1, 0), 0.03, 0.1, y + 0.4, y + 0.6, C['metal'])
+def pumpkin(b, x, z, s=1.0, col=None):
+    y = float(H(x, z)); col = C['pumpkin'] if col is None else np.clip(col, 0, 1)
+    b.prism((x, z), 0.17 * s, 0.3 * s, y, y + 0.13 * s, 8, col, cap=False); b.prism((x, z), 0.3 * s, 0.3 * s, y + 0.13 * s, y + 0.25 * s, 8, col, cap=False); b.prism((x, z), 0.3 * s, 0.13 * s, y + 0.25 * s, y + 0.37 * s, 8, C['pumpkind'])
+    b.prism((x, z), 0.035 * s, 0.03 * s, y + 0.37 * s, y + 0.5 * s, 5, lin('#6f7f3a'))
+def barrel(b, x, z):
+    y = float(H(x, z)); b.prism((x, z), 0.27, 0.33, y, y + 0.42, 10, C['wood'], T_PLANK, cap=False); b.prism((x, z), 0.33, 0.27, y + 0.42, y + 0.84, 10, C['wood'], T_PLANK, capcol=C['woodd'])
+    for yy in (0.1, 0.42, 0.74): rr = 0.345 - abs(yy - 0.42) * 0.14; b.prism((x, z), rr, rr, y + yy - 0.03, y + yy + 0.03, 10, C['dark'], cap=False)
+def milk_can(b, x, z):
+    y = float(H(x, z)); b.prism((x, z), 0.17, 0.17, y, y + 0.44, 9, C['metal'], T_METAL, cap=False); b.prism((x, z), 0.17, 0.09, y + 0.44, y + 0.58, 9, C['metal'], cap=False); b.prism((x, z), 0.1, 0.1, y + 0.58, y + 0.66, 9, C['metal'])
+def chicken(b, x, z, ang, col):
+    y = float(H(x, z)); ax = np.array([math.cos(ang), math.sin(ang)]); c = np.array([x, z])
+    b.box(c, ax, 0.17, 0.11, y + 0.12, y + 0.34, col, bottom=True); b.box(c - ax * 0.2, ax, 0.06, 0.07, y + 0.24, y + 0.42, col)
+    hc = c + ax * 0.17; b.box(hc, ax, 0.07, 0.07, y + 0.3, y + 0.5, col); b.box(hc, ax, 0.03, 0.02, y + 0.5, y + 0.56, C['comb']); b.box(hc + ax * 0.09, ax, 0.03, 0.025, y + 0.38, y + 0.43, lin('#f2a02f'))
+    for s_ in (-0.05, 0.05): b.box(c + np.array([-ax[1], ax[0]]) * s_, ax, 0.012, 0.012, y, y + 0.13, lin('#f2a02f'))
+def picket(b, pts, h=0.8, step=0.36):
+    """hàng rào cọc trắng"""
+    pts = [np.asarray(p, float) for p in pts]; col = C['white']
+    for a, c in zip(pts[:-1], pts[1:]):
+        L = np.hypot(*(c - a)); d = (c - a) / L; n = max(1, int(round(L / step))); ya = float(H(*a)); yc = float(H(*c))
+        for r in (0.22, 0.58): b.beam((a[0], ya + r, a[1]), (c[0], yc + r, c[1]), 0.035, col, T_PLAIN, h=0.07, caps=False)
+        for k in range(n + 1):
+            q = a + (c - a) * k / n; y = float(H(q[0], q[1])); post = k % 6 == 0
+            b.box(q, d, 0.05 if post else 0.035, 0.05 if post else 0.02, y - 0.05, y + (h + 0.12 if post else h), col, T_PLAIN)
+def coop(b):
+    x0, x1, z0, z1 = COOP; y = PL; cx, cz = x0 + 2.0, (z0 + z1) / 2
+    for sx in (-1, 1):
+        for sz in (-1, 1): b.box((cx + sx * 0.95, cz + sz * 0.75), (1, 0), 0.06, 0.06, y, y + 0.55, C['woodd'])
+    b.box((cx, cz), (1, 0), 1.15, 0.95, y + 0.5, y + 0.62, C['woodl'], T_PLANK, bottom=True)
+    wall_box(b, (cx, cz), (1, 0), 1.1, 0.9, y + 0.62, y + 1.75, C['cream'], T_SIDING, 2.2, 1.13)
+    gable_roof(b, (cx, cz), (0.0, 1.0), 0.9, 1.1, y + 1.75, y + 2.55, C['red'], C['cream'], T_PLANK, over=0.28)
+    panel(b, (cx + 1.1, y + 0.66, cz + 0.2), (1, 0), 0.5, 0.62, T_PLAIN, col=C['dark'], off=0.02)
+    win(b, (cx + 1.1, y + 1.0, cz - 0.42), (1, 0), 0.5, 0.52, off=0.03)
+    b.beam((cx + 1.15, y + 0.6, cz + 0.2), (cx + 2.5, y + 0.03, cz + 0.2), 0.42, C['woodl'], T_PLANK, h=0.05)
+    picket(b, [(x0, z0), (x1, z0), (x1, z1), (x0, z1), (x0, z0)])
+    R = np.random.default_rng(11); cols = [lin('#fbfbf6'), lin('#fbfbf6'), C['hen'], lin('#fbfbf6'), lin('#e9d9b8'), C['hen'], lin('#fbfbf6')]
+    for k in range(7): chicken(b, R.uniform(x0 + 3.6, x1 - 0.8), R.uniform(z0 + 0.8, z1 - 0.8), R.uniform(0, 6.28), cols[k])
+    b.box((x1 - 1.6, z0 + 1.1), (1, 0), 0.5, 0.18, y, y + 0.2, C['woodd'], T_PLANK, topcol=lin('#d9b45a'))
+    return [(x0 - 0.2, x1 + 0.2, z0 - 0.2, z1 + 0.2, 0)]
+def wheat(b):
+    """ruộng lúa mì: mặt lúa gợn sóng (lưới 0,5 m, sọc sáng tối theo luống) và vách bên"""
+    x0, x1, z0, z1 = WHEAT; xs = np.arange(x0, x1 + 0.01, 0.5); zs = np.arange(z0, z1 + 0.01, 0.5); R = np.random.default_rng(17); uvc = [M.tile_uv(T_PLAIN, .5, .5)] * 3
+    XX, ZZ = np.meshgrid(xs, zs); edge = np.minimum.reduce([XX - x0, x1 - XX, ZZ - z0, z1 - ZZ])
+    hh_ = (0.92 + 0.1 * np.sin(XX * 1.7 + ZZ * 0.6) + 0.07 * R.uniform(-1, 1, XX.shape)) * np.clip(0.55 + edge * 0.9, 0, 1); G0 = H(XX, ZZ); YY = G0 + hh_
+    stripe = 0.5 + 0.5 * np.cos(XX * 2 * np.pi)
+    col = (C['goldd'][None, None] + (C['gold'] - C['goldd'])[None, None] * (0.3 + 0.7 * stripe)[..., None]) * (0.92 + 0.14 * R.uniform(0, 1, XX.shape))[..., None]
+    P_ = lambda j, i: (XX[j, i], YY[j, i], ZZ[j, i]); up = np.array([0, 1.0, 0])
+    for j in range(len(zs) - 1):
+        for i in range(len(xs) - 1):
+            b.tri([P_(j, i), P_(j, i + 1), P_(j + 1, i + 1)], uvc, np.array([col[j, i], col[j, i + 1], col[j + 1, i + 1]]), up); b.tri([P_(j, i), P_(j + 1, i + 1), P_(j + 1, i)], uvc, np.array([col[j, i], col[j + 1, i + 1], col[j + 1, i]]), up)
+    nj, ni = len(zs) - 1, len(xs) - 1
+    path = [(0, i) for i in range(ni + 1)] + [(j, ni) for j in range(1, nj + 1)] + [(nj, i) for i in range(ni - 1, -1, -1)] + [(j, 0) for j in range(nj - 1, -1, -1)]
+    cxm, czm = (x0 + x1) / 2, (z0 + z1) / 2
+    for (ja, ia), (jb, ib) in zip(path[:-1], path[1:]):
+        pa = (XX[ja, ia], ZZ[ja, ia]); pb = (XX[jb, ib], ZZ[jb, ib]); nh = np.array([(pa[0] + pb[0]) / 2 - cxm, 0, (pa[1] + pb[1]) / 2 - czm]); nh = np.array([nh[0], 0, 0]) if abs(nh[0]) / (x1 - x0) > abs(nh[2]) / (z1 - z0) else np.array([0, 0, nh[2]])
+        b.quad([(pa[0], G0[ja, ia] - 0.05, pa[1]), (pb[0], G0[jb, ib] - 0.05, pb[1]), (pb[0], YY[jb, ib], pb[1]), (pa[0], YY[ja, ia], pa[1])], T_PLAIN, C['goldd'] * 0.85, nh)
+    return [(x0 - 0.1, x1 + 0.1, z0 - 0.1, z1 + 0.1, 1)]
+def pumpkin_patch(b):
+    x0, x1, z0, z1 = PUMP; R = np.random.default_rng(23); y = PL
+    for a, c in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))): b.beam((a[0], y + 0.1, a[1]), (c[0], y + 0.1, c[1]), 0.16, C['woodl'], T_PLANK, h=0.2)
+    pts = []
+    while len(pts) < 22:
+        x = R.uniform(x0 + 0.7, x1 - 0.7); z = R.uniform(z0 + 0.7, z1 - 0.7)
+        if any(math.hypot(x - p[0], z - p[1]) < 1.0 for p in pts): continue
+        pts.append((x, z)); pumpkin(b, x, z, R.uniform(0.8, 1.35), C['pumpkin'] * R.uniform(0.88, 1.08))
+        for q in range(3):
+            a = R.uniform(0, 6.28); lx = x + math.cos(a) * R.uniform(0.45, 0.7); lz = z + math.sin(a) * R.uniform(0.45, 0.7); s_ = R.uniform(0.22, 0.34)
+            b.quad([(lx - s_, y + 0.07, lz - s_ * 0.6), (lx + s_, y + 0.07, lz - s_ * 0.6), (lx + s_ * 0.8, y + 0.13, lz + s_ * 0.7), (lx - s_ * 0.8, y + 0.13, lz + s_ * 0.7)], T_PLAIN, np.clip(lin('#4f8a3a') * R.uniform(0.85, 1.1), 0, 1), np.array([0, 1.0, 0]))
+    return [(x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15, 0)]
+def extrude(b, pts, y0, y1, col, topcol=None, tile=T_PLAIN):
+    """đa giác lồi (x, z) dựng đứng từ y0 tới y1, có mặt trên"""
+    n = len(pts); cx = sum(p[0] for p in pts) / n; cz = sum(p[1] for p in pts) / n
+    for k in range(n):
+        a = pts[k]; c = pts[(k + 1) % n]
+        b.quad([(a[0], y0, a[1]), (c[0], y0, c[1]), (c[0], y1, c[1]), (a[0], y1, a[1])], tile, col, np.array([(a[0] + c[0]) / 2 - cx, 0, (a[1] + c[1]) / 2 - cz]))
+    b.poly([(p[0], y1, p[1]) for p in pts], topcol if topcol is not None else col, tile, (0, 1.0, 0))
+def sailboat(b, x, z, ang, s=1.0, sailcol=None):
+    ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]]); c = np.array([x, z]); uvc = [M.tile_uv(T_PLAIN, .5, .5)] * 3
+    def P(u, w): q = c + ax * u * s + az * w * s; return (q[0], q[1])
+    extrude(b, [P(2.3, 0), P(1.2, 0.62), P(-1.7, 0.6), P(-2.0, 0.0), P(-1.7, -0.6), P(1.2, -0.62)], LAKE_Y - 0.05, LAKE_Y + 0.42 * s, C['hull'], lin('#d9c7a6'))
+    extrude(b, [P(2.34, 0), P(1.22, 0.65), P(-1.73, 0.63), P(-2.04, 0.0), P(-1.73, -0.63), P(1.22, -0.65)], LAKE_Y + 0.3 * s, LAKE_Y + 0.4 * s, C['navy'])
+    m = P(0.35, 0); top = LAKE_Y + 5.4 * s; b.box(m, ax, 0.05 * s, 0.05 * s, LAKE_Y + 0.4 * s, top, C['woodd'])
+    sc = C['sail'] if sailcol is None else sailcol; a1 = P(0.22, 0); a2 = P(-1.75, 0); j1 = P(0.48, 0); j2 = P(2.2, 0)
+    b.tri([(a1[0], LAKE_Y + 0.95 * s, a1[1]), (a2[0], LAKE_Y + 0.95 * s, a2[1]), (a1[0], top - 0.1 * s, a1[1])], uvc, sc)
+    b.tri([(j1[0], LAKE_Y + 0.8 * s, j1[1]), (j2[0], LAKE_Y + 0.6 * s, j2[1]), (j1[0], top - 0.6 * s, j1[1])], uvc, sc * 0.94)
+def rowboat(b, x, z, ang):
+    ax = np.array([math.cos(ang), math.sin(ang)]); az = np.array([-ax[1], ax[0]]); c = np.array([x, z])
+    def P(u, w): q = c + ax * u + az * w; return (q[0], q[1])
+    extrude(b, [P(1.5, 0), P(0.8, 0.52), P(-1.2, 0.5), P(-1.4, 0.0), P(-1.2, -0.5), P(0.8, -0.52)], LAKE_Y - 0.05, LAKE_Y + 0.34, C['wood'], C['woodd'])
+    for u in (-0.5, 0.4): b.box(P(u, 0), ax, 0.1, 0.48, LAKE_Y + 0.34, LAKE_Y + 0.4, C['woodl'], T_PLANK)
+def jetty(b):
+    gx = GATE[0]; y = LAKE_Y + 0.38
+    for k in range(18): b.box((gx, -2.6 + k), (1, 0), 1.1, 0.46, y, y + 0.09, np.clip(C['woodl'] * (0.9 + 0.07 * (k % 3)), 0, 1), T_PLANK, bottom=True)
+    for z in (-2.5, 1.5, 5.5, 9.5, 13.5):
+        for sx in (-1, 1): b.box((gx + sx * 1.05, z), (1, 0), 0.08, 0.08, LAKE_Y - 1.2, y + (0.8 if z > 0 else 0.1), C['woodd'])
+    for k in range(4): b.box((gx, 15.2 + k), (1, 0), 2.4, 0.46, y, y + 0.09, np.clip(C['woodl'] * (0.9 + 0.07 * (k % 3)), 0, 1), T_PLANK, bottom=True)
+    for sx in (-1, 1):
+        for z in (15.0, 18.6): b.box((gx + sx * 2.35, z), (1, 0), 0.09, 0.09, LAKE_Y - 1.2, y + 0.85, C['woodd'])
+        b.beam((gx + sx * 1.05, y + 0.66, 1.5), (gx + sx * 1.05, y + 0.66, 13.5), 0.05, C['woodd'], h=0.07)
+
 # ---------- dựng vật thể ----------
 jpeg = atlas_jpeg()
 B = Buf(); BL = Buf(); GF = Buf(); GG = Buf(); PG = Buf(); UW = Buf(); PW = Buf(); US = Buf(); UP = Buf()
@@ -383,7 +513,7 @@ well(UW, PW); circles.append((WELL[0], WELL[1], 1.25, 0))
 scarecrow(US); sprinklers(UP); board(B); blocks.append((BOARD[0] - 0.3, BOARD[0] + 0.3, BOARD[1] - 1.25, BOARD[1] + 1.25, 0)); gate(B)
 # hàng rào quanh trại (chừa cổng) và chuồng bò
 gx, gz, ghw = GATE
-fence(B, [(gx - ghw - 0.2, FZ1), (FX0, FZ1), (FX0, FZ0), (FX1, FZ0), (FX1, FZ1), (gx + ghw + 0.2, FZ1)], C['fencew'])
+fence(B, [(gx - ghw - 0.2, FZ1), (FX0, FZ1), (FX0, FZ0), (FX1, FZ0), (FX1, FZ1), (gx + ghw + 0.2, FZ1)], C['rail'])
 px0, px1, pz0, pz1 = PADDOCK; fence(B, [(px0, pz0), (px1, pz0), (px1, pz1), (px0, pz1), (px0, pz0)], C['woodl'], h=1.2, step=2.25); blocks.append((px0 - 0.25, px1 + 0.25, pz0 - 0.25, pz1 + 0.25, 0))
 for k, (x, z, a) in enumerate([(182.0, -135.5, 0.4), (188.5, -132.0, 2.6), (191.0, -137.0, 4.4)]): cow(B, x, z, a, k)
 B.box((185.5, -129.3), (1, 0), 1.2, 0.3, float(H(185.5, -129.3)), float(H(185.5, -129.3)) + 0.45, C['woodd'], T_PLANK, topcol=lin('#3f7ea6'))
@@ -393,6 +523,16 @@ for i, col in enumerate([lin('#d93a3a'), lin('#f08a2a'), lin('#6fb04a')]): crate
 blocks.append((162.7, 165.7, -56.8, -56.0, 0))
 picnic(B, 123.0, -81.0); blocks.append((121.9, 124.1, -82.1, -79.9, 0))
 bench(B, 150.0, -149.2, 0.0); blocks.append((149.0, 151.0, -149.6, -148.9, 0)); bench(B, 121.5, -92.5, 0.9); circles.append((121.5, -92.5, 0.9, 0))
+# vật trang trí thêm: ruộng lúa mì, luống bí ngô, chuồng gà, cuộn rơm, đống củi, thùng gỗ, bình sữa, cầu tàu và thuyền trên hồ
+blocks += wheat(B); blocks += pumpkin_patch(B); blocks += coop(B)
+for x, z, a in [(196.5, -61.8, 0.3), (203.6, -60.6, 1.9), (118.0, -120.0, 0.9), (125.5, -126.5, 2.4), (168.0, -118.5, 0.2), (99.0, -131.0, 1.2)]: round_bale(B, x, z, a); circles.append((x, z, 1.15, 0))
+log_pile(B, 118.3, -69.6, math.pi / 2); blocks.append((117.4, 119.2, -70.7, -68.5, 0)); stump_axe(B, 118.6, -72.6); circles.append((118.6, -72.6, 0.6, 0))
+for x, z in [(168.9, -70.5), (168.75, -71.45)]: barrel(B, x, z); circles.append((x, z, 0.5, 0))
+for x, z in [(169.0, -63.3), (168.6, -63.75), (169.15, -64.2)]: milk_can(B, x, z)
+circles.append((168.9, -63.75, 0.7, 0))
+for x, z, s_ in [(161.2, -55.4, 1.2), (161.9, -56.0, 0.9), (166.6, -55.5, 1.05)]: pumpkin(B, x, z, s_)          # vài quả bí bày cạnh quầy nông sản
+jetty(B); rowboat(B, 152.6, 9.6, 1.45)
+sailboat(B, 121.0, 36.0, 0.5, 1.5); sailboat(B, 176.0, 58.0, 2.7, 1.8); sailboat(B, 98.0, 86.0, 0.2, 2.1, lin('#f6e3c2')); sailboat(B, 214.0, 104.0, 3.3, 2.2)
 # cầu ao gỗ
 for k in range(7): B.box((118.6 - k * 0.62, -100.6), (1, 0), 0.29, 0.75, WL + 0.18, WL + 0.26, C['woodl'], T_PLANK, bottom=True)
 for x in (118.6, 116.2, 114.9):
@@ -405,40 +545,35 @@ gxs = axis(VX0, X0, X1, VX1); gzs = axis(VZ0, Z0, Z1, VZ1); GXm, GZm = np.meshgr
 ROAD = [(150.0, -2.0), (150.0, -58.0)]
 PATHS = [([(150.0, -79.0), (150.0, -83.0)], 2.2), ([(133.0, -74.0), (126.0, -84.0), (121.0, -91.0)], 1.0), ([(167.0, -77.0), (171.0, -84.0), (176.0, -86.5)], 1.0),
          ([(167.0, -78.0), (184.0, -84.5), (192.0, -98.0), (196.2, -105.5)], 1.0), ([(150.0, -105.0), (150.0, -122.0), (144.5, -132.0), (152.0, -141.0), (150.0, -147.5)], 0.9), ([(133.0, -66.0), (136.5, -76.0), (137.0, -82.0)], 0.9)]
+THU = []            # cây lá thu (x, z, cao, chỉ số màu): điền ở phần cây cối, dùng để rải lá rụng trên mặt đất
+LEAF = [lin('#b5532e'), lin('#cf7a2e'), lin('#d99a38'), lin('#dfb84a'), lin('#a8803a')]
 def ground_rgb(x, z):
-    n1 = noise(x, z, 2.3); n2 = noise(x + 31, z - 17, 6.1); out = rect_dist(x, z, FX0, FX1, FZ0, FZ1)
-    g = lin('#6fa850')[None, None] + (lin('#86bb5c') - lin('#6fa850'))[None, None] * np.clip(0.5 + 0.55 * n1, 0, 1)[..., None]
+    """màu mặt đất: cỏ ngả vàng theo mảng, lối đi và sân ấm màu, lá rụng quanh gốc cây lá thu"""
+    n1 = noise(x, z, 2.3); n2 = noise(x + 31, z - 17, 6.1); n3 = noise(x - 77, z + 45, 1.1); out = rect_dist(x, z, FX0, FX1, FZ0, FZ1)
+    g = lin('#74983e')[None, None] + (lin('#98a94b') - lin('#74983e'))[None, None] * np.clip(0.5 + 0.55 * n1, 0, 1)[..., None]
+    dry = (sm(0.05, 0.6, n3) * 0.42)[..., None]; g = g * (1 - dry) + lin('#c2ad5e')[None, None] * dry                 # mảng cỏ khô vàng
     g = g * (1 + 0.07 * n2)[..., None]
-    hill = np.clip(sm(-126, -150, z) + sm(4, 30, out), 0, 1); g = g * (1 - hill[..., None]) + lin('#5a8f45')[None, None] * hill[..., None] * (1 + 0.08 * n2)[..., None]
+    hill = np.clip(sm(-126, -150, z) + sm(4, 30, out), 0, 1); hc = lin('#6c8a41')[None, None] + (lin('#a08c42') - lin('#6c8a41'))[None, None] * np.clip(0.5 + 0.6 * n3, 0, 1)[..., None]
+    g = g * (1 - hill[..., None]) + hc * hill[..., None] * (1 + 0.08 * n2)[..., None]
+    for tx, tz, ts, tc in THU:                                                                                        # lá rụng quanh gốc
+        if tc > 4: continue
+        d2 = (x - tx) ** 2 + (z - tz) ** 2
+        if float(np.min(d2)) > (ts * 0.6) ** 2: continue
+        w = (np.exp(-d2 / (2 * (0.27 * ts) ** 2)) * 0.6 * np.clip(0.75 + 0.5 * noise(x * 3.1 + tx, z * 3.1 - tz, 9.0), 0, 1))[..., None]; g = g * (1 - w) + LEAF[tc][None, None] * w
     def mix(col, w): nonlocal g; w = np.clip(w, 0, 1)[..., None]; g = g * (1 - w) + lin(col)[None, None] * w * (1 + 0.05 * n2)[..., None]
-    mix('#c2b89f', 1 - sm(-0.2, 0.9, rect_dist(x, z, *YARD)))
-    mix('#c2b89f', 1 - sm(-0.2, 0.9, rect_dist(x, z, 153.0, 167.0, -58.0, -46.5)))
-    mix('#c2b89f', 1 - sm(-0.2, 0.9, rect_dist(x, z, 167.0, 170.0, -72.0, -62.0)))
-    mix('#b89a72', 1 - sm(2.0, 3.0, seg_dist(x, z, ROAD)))
-    for pts, hw in PATHS: mix('#b89a72', 1 - sm(hw - 0.2, hw + 0.7, seg_dist(x, z, pts)))
+    mix('#cdbf9f', 1 - sm(-0.2, 0.9, rect_dist(x, z, *YARD)))
+    mix('#cdbf9f', 1 - sm(-0.2, 0.9, rect_dist(x, z, 153.0, 167.0, -58.0, -46.5)))
+    mix('#cdbf9f', 1 - sm(-0.2, 0.9, rect_dist(x, z, 167.0, 170.0, -72.0, -62.0)))
+    mix('#ba9566', 1 - sm(2.0, 3.0, seg_dist(x, z, ROAD)))
+    for pts, hw in PATHS: mix('#ba9566', 1 - sm(hw - 0.2, hw + 0.7, seg_dist(x, z, pts)))
     mix('#a8835a', 1 - sm(-0.2, 0.8, rect_dist(x, z, *FIELD)))
+    mix('#b08a4a', 1 - sm(-0.3, 0.9, rect_dist(x, z, *WHEAT)))
+    mix('#8f6a45', 1 - sm(-0.2, 0.5, rect_dist(x, z, *PUMP)))
+    mix('#c2a878', (1 - sm(-0.3, 0.7, rect_dist(x, z, *COOP))) * 0.85)
     r = np.hypot((x - POND[0]) / POND[2], (z - POND[1]) / POND[3]); mix('#d9cba0', (1 - sm(0.86, 1.02, r)) * 0.9); mix('#7f8f6a', 1 - sm(0.55, 0.8, r))
-    mix('#b89a72', 1 - sm(2.6, 3.8, np.hypot(x - MILL[0], z - MILL[1])))
+    mix('#ba9566', 1 - sm(2.6, 3.8, np.hypot(x - MILL[0], z - MILL[1])))
     mix('#9a8a5c', (1 - sm(-0.3, 0.6, rect_dist(x, z, *PADDOCK))) * 0.55)
     return np.clip(g, 0, 1)
-GC = ground_rgb(GXm, GZm)
-nzv, nxv = GXm.shape; idx = np.arange(nzv * nxv).reshape(nzv, nxv)
-a = idx[:-1, :-1].ravel(); b_ = idx[:-1, 1:].ravel(); c_ = idx[1:, 1:].ravel(); d_ = idx[1:, :-1].ravel()
-GI = np.concatenate([np.c_[a, d_, c_], np.c_[a, c_, b_]]); GP = np.c_[GXm.ravel(), GY.ravel(), GZm.ravel()]
-fn = np.cross(GP[GI[:, 1]] - GP[GI[:, 0]], GP[GI[:, 2]] - GP[GI[:, 0]]); assert (fn[:, 1] > 0).all()
-GN = np.zeros_like(GP); [np.add.at(GN, GI[:, k], fn) for k in range(3)]; GN /= np.linalg.norm(GN, axis=1, keepdims=True)
-uv0 = M.tile_uv(T_PLAIN, .5, .5)
-meshes = [dict(name='ground', mat=1, P=GP, N=GN, UV=np.tile(uv0, (len(GP), 1)), C=GC.reshape(-1, 3), I=GI)]
-# mặt ao
-t = np.arange(28) * 2 * np.pi / 28; wp = np.c_[POND[0] + np.cos(t) * POND[2] * 0.93, np.full(28, WL), POND[1] + np.sin(t) * POND[3] * 0.93]; wp = np.vstack([[POND[0], WL, POND[1]], wp])
-meshes.append(dict(name='Water', mat=2, P=wp, N=np.tile([0, 1.0, 0], (29, 1)), UV=np.tile(uv0, (29, 1)), C=np.ones((29, 3)), I=np.array([[0, 1 + (k + 1) % 28, 1 + k] for k in range(28)])))
-meshes.append(B.mesh('farm_objects', 0))
-bm = BL.mesh('windmill_blades', 0); bm['ctr'] = HUB; meshes.append(bm)
-meshes += [PG.mesh('pre_green', 0), GF.mesh('up_green', 3), GG.mesh('up_green_glass', 4), PW.mesh('pre_well', 0), UW.mesh('up_well', 0), US.mesh('up_scare', 0), UP.mesh('up_sprink', 0)]
-tot = M.write_glb(os.path.join(OUT, 'farm.glb'), meshes, jpeg)
-ntri = sum(len(m['I']) for m in meshes)
-log('farm.glb %.2f MB, %d lưới, %d tam giác (đất %d)' % (tot / 1e6, len(meshes), ntri, len(GI)))
-
 # ---------- lưới đi lại ----------
 LXv = X0 + np.arange(NX) * CS; LZv = Z0 + np.arange(NZ) * CS; LX, LZ = np.meshgrid(LXv, LZv); HG = H(LX, LZ)
 inside = (LX > FX0 + 0.3) & (LX < FX1 - 0.3) & (LZ > FZ0 + 0.3) & (LZ < FZ1 - 0.3)
@@ -476,16 +611,29 @@ def free(x, z, r=1.2):
     return True
 trees = []; flowers = {k: [] for k in ('dot_pink', 'dot_yellow', 'dot_violet', 'dot_red', 'dot_white', 'dot_orange', 'grass', 'bush', 'plant', 'hydrangea', 'flowers_pink', 'flowers_red', 'flowers_violet')}
 def tree(x, z, k, s): trees.append(P3(x, z, a=round(float(rng.uniform(0, 6.28)), 2), k=k, s=round(float(s), 2)))
+def thu_col(): return int(rng.choice(6, p=[0.2, 0.26, 0.2, 0.16, 0.08, 0.10]))                  # 0 đỏ, 1 cam, 2 hổ phách, 3 vàng, 4 nâu, 5 còn xanh
+def thu(x, z, s, c=None):
+    """cây lá thu trong trại: game dựng lúc chạy (k = 'thu', c = chỉ số màu tán)"""
+    c = thu_col() if c is None else c; d = P3(x, z, a=round(float(rng.uniform(0, 6.28)), 2), k='thu', s=round(float(s), 2), c=c); trees.append(d); THU.append((d['x'], d['z'], d['s'], c))
 def fl(k, x, z, s): flowers[k].append([round(float(x), 2), round(float(H(x, z)), 2), round(float(z), 2), round(float(rng.uniform(0, 6.28)), 2), round(float(s), 2)])
 for z in np.arange(-20.0, -47.0, -6.5):                                  # hàng mai anh đào hai bên đường vào
     for sx in (-1, 1): tree(150 + sx * 4.7, z, 'sakura', rng.uniform(5.0, 6.2))
-for x, z in [(131.5, -56.0), (168.5, -80.5), (131.0, -81.5), (119.5, -61.5), (184.0, -78.0), (200.0, -62.0), (100.0, -66.0), (96.0, -118.0), (204.0, -90.0)]: tree(x, z, 'sakura', rng.uniform(5.2, 6.6))
+for x, z in [(131.5, -56.0), (168.5, -80.5), (131.0, -81.5), (119.5, -61.5), (184.5, -77.0), (186.5, -60.5), (112.5, -63.0), (96.0, -118.0), (212.0, -92.0)]: thu(x, z, rng.uniform(6.4, 8.2))   # cây lá thu quanh sân và nhà
 for x, z in [(104.0, -89.5), (120.5, -104.5)]: tree(x, z, 'willow', rng.uniform(6.0, 7.2))
 n_ = 0
 while n_ < 46:                                                           # cây xanh rải trên bãi cỏ trong trại
     x = rng.uniform(FX0 + 3, FX1 - 3); z = rng.uniform(FZ0 + 3, -52)
     if not free(x, z, 2.2) or any(math.hypot(x - t_['x'], z - t_['z']) < 6.5 for t_ in trees) or (px0 - 3 < x < px1 + 3 and pz0 - 3 < z < pz1 + 3): continue
-    tree(x, z, ['tree_b', 'birch', 'tree_b', 'jacaranda', 'sakura'][int(rng.integers(5))] if z > -124 else ['tree_b', 'birch'][int(rng.integers(2))], rng.uniform(5.5, 8.0)); n_ += 1
+    if rng.uniform() < 0.14: tree(x, z, 'birch', rng.uniform(5.5, 8.0))
+    else: thu(x, z, rng.uniform(6.0, 9.0))
+    n_ += 1
+for (ax_, az_), (bx_, bz_) in (((FX0 + 3.4, FZ1 - 3.4), (FX0 + 3.4, FZ0 + 3.4)), ((FX0 + 3.4, FZ0 + 3.4), (FX1 - 3.4, FZ0 + 3.4)), ((FX1 - 3.4, FZ0 + 3.4), (FX1 - 3.4, FZ1 - 3.4)), ((FX1 - 3.4, FZ1 - 3.4), (FX0 + 3.4, FZ1 - 3.4))):   # hàng cây lá thu men theo hàng rào
+    L_ = math.hypot(bx_ - ax_, bz_ - az_)
+    for k in range(1, int(L_ // 10.5)):
+        t_ = (k * 10.5 + rng.uniform(-2.2, 2.2)) / L_; x = ax_ + (bx_ - ax_) * t_ + rng.uniform(-0.8, 0.8); z = az_ + (bz_ - az_) * t_ + rng.uniform(-0.8, 0.8)
+        if z > -30 and abs(x - 150) < 60: continue                                             # triền hoa phía nam để thoáng tầm nhìn ra hồ
+        if not free(x, z, 1.6) or any(math.hypot(x - t2['x'], z - t2['z']) < 5.0 for t2 in trees) or (px0 - 3 < x < px1 + 3 and pz0 - 3 < z < pz1 + 3): continue
+        thu(x, z, rng.uniform(7.0, 9.6))
 # đồi hoa trên triền nam: từng luống một loài, hai bên đường vào
 ROWS_FL = [('hydrangea', 1.05, 2.5), ('dot_violet', 0.62, 1.15), ('flowers_pink', 0.7, 1.3), ('dot_yellow', 0.6, 1.15), ('dot_violet', 0.62, 1.15), ('flowers_red', 0.7, 1.3), ('dot_white', 0.6, 1.15), ('dot_pink', 0.62, 1.15), ('flowers_violet', 0.7, 1.3), ('dot_orange', 0.6, 1.15)]
 for sx, (xa, xb) in ((-1, (96.0, 138.0)), (1, (160.5, 204.0))):
@@ -521,14 +669,44 @@ while len(pines) < 1150 and tries < 60000:
     if z > -30 and out < 30: dens *= 0.35                                # thưa bớt ở triền nam cho thoáng tầm nhìn ra hồ
     if rng.uniform() > dens or any((x - p[0]) ** 2 + (z - p[1]) ** 2 < 9.0 for p in pines[-260:]): continue
     pines.append((round(x, 1), round(z, 1), round(float(H(x, z)), 2), round(float(rng.uniform(8.5, 14.5)), 1)))
+thu_far = []                                                             # cây lá thu ngoài rào: (x, z, cao độ gốc, cao, màu)
+keep = []
+for p in pines:
+    out = float(rect_dist(p[0], p[1], FX0, FX1, FZ0, FZ1))
+    if out < 85 and rng.uniform() < (0.5 if out < 40 else 0.34): c_ = thu_col(); s_ = round(float(p[3] * rng.uniform(0.62, 0.8)), 1); thu_far.append((p[0], p[1], p[2], s_, c_)); THU.append((p[0], p[1], s_, c_))
+    else: keep.append(p)
+pines = keep
+for sx in (-1, 1):                                                        # vài cây lá thu ở mép hồ, hai bên lối vào
+    for x in np.arange(150 + sx * 17, 150 + sx * 66, sx * 8.5):
+        xx = float(x + rng.uniform(-1.5, 1.5)); zz = float(-9.6 + rng.uniform(-1.6, 1.4)); c_ = thu_col(); s_ = round(float(rng.uniform(6.2, 8.6)), 1); thu_far.append((round(xx, 1), round(zz, 1), round(float(H(xx, zz)), 2), s_, c_)); THU.append((xx, zz, s_, c_))
 n_in = 0; tries = 0
 while n_in < 34 and tries < 5000:
     tries += 1; x = rng.uniform(FX0 + 3, FX1 - 3); z = rng.uniform(FZ0 + 2.5, -127)
     if not free(x, z, 2.0) or (px0 - 3 < x < px1 + 3 and pz0 - 3 < z < pz1 + 3) or any((x - p[0]) ** 2 + (z - p[1]) ** 2 < 30 for p in pines[-80:]) or any(math.hypot(x - t_['x'], z - t_['z']) < 4 for t_ in trees): continue
     x = round(x * 2) / 2; z = round(z * 2) / 2; pines.append((x, z, round(float(H(x, z)), 2), round(float(rng.uniform(8.0, 12.5)), 1))); n_in += 1
     blk |= (np.abs(LX - x) < 0.01) & (np.abs(LZ - z) < 0.01)
-log('cây %d, thông %d (trong rào %d), hoa/cỏ %s' % (len(trees), len(pines), n_in, {k: len(v) for k, v in flowers.items() if v}))
+log('cây %d (lá thu trong trại %d, ngoài rào %d), thông %d (trong rào %d), hoa/cỏ %s' % (len(trees), sum(1 for t_ in trees if t_['k'] == 'thu'), len(thu_far), len(pines), n_in, {k: len(v) for k, v in flowers.items() if v}))
 json.dump([[p[0], p[1], p[2], p[3]] for p in pines], open(os.path.join(OUT, 'pines.json'), 'w'))
+
+# ---------- lưới mặt đất và tệp farm.glb (sau phần cây cối vì màu đất cần vị trí cây lá thu) ----------
+GC = ground_rgb(GXm, GZm)
+nzv, nxv = GXm.shape; idx = np.arange(nzv * nxv).reshape(nzv, nxv)
+a = idx[:-1, :-1].ravel(); b_ = idx[:-1, 1:].ravel(); c_ = idx[1:, 1:].ravel(); d_ = idx[1:, :-1].ravel()
+GI = np.concatenate([np.c_[a, d_, c_], np.c_[a, c_, b_]]); GP = np.c_[GXm.ravel(), GY.ravel(), GZm.ravel()]
+fn = np.cross(GP[GI[:, 1]] - GP[GI[:, 0]], GP[GI[:, 2]] - GP[GI[:, 0]]); assert (fn[:, 1] > 0).all()
+GN = np.zeros_like(GP); [np.add.at(GN, GI[:, k], fn) for k in range(3)]; GN /= np.linalg.norm(GN, axis=1, keepdims=True)
+uv0 = M.tile_uv(T_PLAIN, .5, .5)
+meshes = [dict(name='ground', mat=1, P=GP, N=GN, UV=np.tile(uv0, (len(GP), 1)), C=GC.reshape(-1, 3), I=GI)]
+# mặt ao
+t = np.arange(28) * 2 * np.pi / 28; wp = np.c_[POND[0] + np.cos(t) * POND[2] * 0.93, np.full(28, WL), POND[1] + np.sin(t) * POND[3] * 0.93]; wp = np.vstack([[POND[0], WL, POND[1]], wp])
+meshes.append(dict(name='Water', mat=2, P=wp, N=np.tile([0, 1.0, 0], (29, 1)), UV=np.tile(uv0, (29, 1)), C=np.ones((29, 3)), I=np.array([[0, 1 + (k + 1) % 28, 1 + k] for k in range(28)])))
+meshes.append(B.mesh('farm_objects', 0))
+bm = BL.mesh('windmill_blades', 0); bm['ctr'] = HUB; meshes.append(bm)
+meshes.append(WGL.mesh('win_glow', 5))
+meshes += [PG.mesh('pre_green', 0), GF.mesh('up_green', 3), GG.mesh('up_green_glass', 4), PW.mesh('pre_well', 0), UW.mesh('up_well', 0), US.mesh('up_scare', 0), UP.mesh('up_sprink', 0)]
+tot = M.write_glb(os.path.join(OUT, 'farm.glb'), meshes, jpeg)
+ntri = sum(len(m['I']) for m in meshes)
+log('farm.glb %.2f MB, %d lưới, %d tam giác (đất %d)' % (tot / 1e6, len(meshes), ntri, len(GI)))
 
 # ---------- lưới: cao độ, vật cao, loại ô ----------
 kk = np.where(water, 2, np.where(blk, 3, 1)).astype(np.uint8)
@@ -568,6 +746,7 @@ W['pots'] = [P3(x, z) for x, z in [(146.6, -59.0), (153.4, -59.0), (133.9, -62.6
 W['trees'] = trees; W['utrees'] = [P3(118.5, -79.5, a=1.3)]
 W['flowers'] = {k: v for k, v in flowers.items() if v}; W['flags'] = []
 W['pines'] = [v for p in pines for v in p]
+W['thu_far'] = [v for p in thu_far for v in p]
 W['map_name'] = 'farm'
 W['farm'] = dict(beds=beds, bedW=1.0, board=P3(BOARD[0] + 1.4, BOARD[1]), kho=P3(BARN[0] - 7.4, BARN[1]), well=P3(*WELL), green=P3(GREEN[0], GREEN[1] + GREEN[3] + 1.2), scare=P3(*SCARE), mill=[round(float(v), 2) for v in HUB])
 W.update(nx=NX, nz=NZ, x0=X0, z0=Z0, step=CS)
@@ -582,6 +761,7 @@ rc(HOUSE[0] - 5.2, HOUSE[0] + 5.2, HOUSE[1] - 4.6, HOUSE[1] + 4.6, '#a8483a', '#
 rc(GREEN[0] - GREEN[2], GREEN[0] + GREEN[2], GREEN[1] - GREEN[3], GREEN[1] + GREEN[3], '#cfe9ee', '#7fa7ad')
 dr.ellipse([px(SILO[0] - 1.9, SILO[1] - 1.9), px(SILO[0] + 1.9, SILO[1] + 1.9)], fill='#c9d0d6', outline='#70777d'); dr.ellipse([px(MILL[0] - 2.6, MILL[1] - 2.6), px(MILL[0] + 2.6, MILL[1] + 2.6)], fill='#f4efe6', outline='#8a8377')
 for bd in beds: rc(bd['x'] - 0.5, bd['x'] + 0.5, bd['z'] - bd['l'] / 2, bd['z'] + bd['l'] / 2, '#6f4f34')
+rc(WHEAT[0], WHEAT[1], WHEAT[2], WHEAT[3], '#e3c05c', '#b98f38'); rc(PUMP[0], PUMP[1], PUMP[2], PUMP[3], '#8f6a45', '#c79a63'); rc(COOP[0], COOP[1], COOP[2], COOP[3], None, '#fbf8f1'); rc(COOP[0] + 0.9, COOP[0] + 3.1, -71.0, -69.0, '#b5402f')
 dr.rectangle([px(FX0, FZ0), px(FX1, FZ1)], outline='#f1ece0'); dr.rectangle([px(px0, pz0), px(px1, pz1)], outline='#c79a63')
 dr.line([px(gx - ghw, FZ1), px(gx + ghw, FZ1)], fill='#b89a72', width=3)
 im = im.quantize(48, method=Image.MEDIANCUT, dither=Image.NONE); bb = io.BytesIO(); im.save(bb, 'PNG', optimize=True); W['map'] = 'data:image/png;base64,' + base64.b64encode(bb.getvalue()).decode()

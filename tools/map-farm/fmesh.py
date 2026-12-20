@@ -64,7 +64,7 @@ class Buf:
         P, N, UV, C = s.arrays(); return dict(name=name, mat=mat, P=P, N=N, UV=UV, C=C, I=np.arange(len(P)).reshape(-1, 3))
 
 def write_glb(path, meshes, jpeg):
-    """meshes: [dict(name, mat, P, N, UV, C(n×3 tuyến tính), I)]; vật liệu: 0 atlas, 1 BASE_ground (màu đỉnh), 2 Water, 3 atlas_lit, 4 Glass"""
+    """meshes: [dict(name, mat, P, N, UV, C(n×3 tuyến tính), I)]; vật liệu: 0 atlas, 1 BASE_ground (màu đỉnh), 2 Water, 3 atlas_lit, 4 Glass, 5 WinGlow (ô kính sáng đèn)"""
     def pad4(b, c=b'\0'): return b + c * ((4 - len(b) % 4) % 4)
     bin_ = b''; acc = []; bvs = []; ms = []; nodes = []
     for m in meshes:
@@ -94,7 +94,8 @@ def write_glb(path, meshes, jpeg):
                         dict(name='BASE_ground', doubleSided=False, pbrMetallicRoughness=dict(roughnessFactor=0.95, metallicFactor=0)),
                         dict(name='Water', doubleSided=False, alphaMode='BLEND', pbrMetallicRoughness=dict(baseColorFactor=[0.10, 0.30, 0.36, 0.86], roughnessFactor=0.12, metallicFactor=0)),
                         dict(name='atlas_lit', doubleSided=True, emissiveFactor=[0.3, 0.3, 0.3], emissiveTexture=dict(index=0), pbrMetallicRoughness=dict(roughnessFactor=0.9, metallicFactor=0, baseColorTexture=dict(index=0))),
-                        dict(name='Glass', doubleSided=True, alphaMode='BLEND', pbrMetallicRoughness=dict(baseColorFactor=[0.78, 0.90, 0.95, 0.30], roughnessFactor=0.15, metallicFactor=0))],
+                        dict(name='Glass', doubleSided=True, alphaMode='BLEND', pbrMetallicRoughness=dict(baseColorFactor=[0.78, 0.90, 0.95, 0.30], roughnessFactor=0.15, metallicFactor=0)),
+                        dict(name='WinGlow', doubleSided=True, emissiveFactor=[1.0, 0.56, 0.17], pbrMetallicRoughness=dict(baseColorFactor=[0.22, 0.13, 0.05, 1.0], roughnessFactor=0.6, metallicFactor=0))],
              meshes=ms, nodes=nodes, scenes=[dict(name='Scene', nodes=list(range(len(nodes))))], scene=0, extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'])
     js = pad4(json.dumps(j, separators=(',', ':')).encode(), b' '); total = 12 + 8 + len(js) + 8 + len(bin_)
     with open(path, 'wb') as f:
