@@ -37,5 +37,8 @@ Vật lý dùng Rapier 0.14 (`lib/rapier.es.js`, giấy phép Apache-2.0 trong `
 - **Ném Lon Chợ Đêm** (map Chợ): quầy đặt cạnh Xiên Nướng Chợ Đêm. Vuốt lên để ném; hướng vuốt chọn trái phải, độ dài vuốt chọn độ cao. 3 vòng, mỗi vòng 3 bóng; lon rơi khỏi bàn hoặc nằm lăn ra được 10 điểm, sạch bàn được thưởng thêm.
 - **Đua Xe Đẩy Bờ Hồ** (map Hồ): cổng xuất phát trên đường ven hồ gần chỗ xuất hiện. 1 km, cổng mỗi 100 m; cọc, thùng gỗ, cuộn rơm văng theo vật lý và làm xe chậm lại; đụng xe máy, ô tô thì bật lại; mỗi bông dã quỳ nhặt được trừ 1 giây.
 
+## Giao diện Giáng sinh
+Tự bật từ 1/12 đến hết 1/1 theo ngày trên máy người chơi; thử ngoài mùa bằng `?xmas=1`, tắt bằng `?xmas=0`. Toàn bộ nằm trong `index.html` (`XMAS`, `XMAS_TREE`, `buildXmas`, `updateXmas`, CSS `body.xmas`), không đổi tệp dữ liệu. Mỗi map có một cây thông (đèn nháy, sao, hộp quà, người tuyết, bảng chữ; nông trại không có người tuyết và tuyết rơi): Quảng trường và Nông trại đặt tại toạ độ chọn sẵn, Chợ và Hồ tự tìm chỗ phẳng đi được gần sân khấu hoặc điểm xuất hiện, tránh quầy, cổng, điểm check-in, bến thuyền, điểm thuê xe và đường xe chạy (`WORLD.routes`). Cây là vật cản tròn thêm vào `PROPS` trước khi dựng lưới tìm đường. Cột đèn có vòng nguyệt quế, màn LED sân khấu hiện "Mừng Giáng Sinh", giao diện có mũ Noel trên khung nhân vật, viền tuyết trên các bảng và dải tin đỏ xanh.
+
 ## Triển khai
 Push lên nhánh `main` là dalatevent.com/game cập nhật sau vài giây (webhook `https://dalatevent.com/hooks/github`).
