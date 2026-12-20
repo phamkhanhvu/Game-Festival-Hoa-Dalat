@@ -459,10 +459,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=d2f42382"></script>
+<script src="nv.js?v=a4023c38"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'd2f42382'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'a4023c38'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1494,7 +1494,12 @@ WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
 PROPS.push({ x:WORLD.balloon.x, z:WORLD.balloon.z, r:0.7 }, { x:WORLD.man.x, z:WORLD.man.z, r:0.5 });
 if (festOn()){ WORLD.pots.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.6 })); [-2.6, 2.6].forEach(dx => PROPS.push({ x:WORLD.gate.x + dx, z:WORLD.gate.z, r:0.3 })); }
 const RECTP = [];                      /* vật cản hình chữ nhật: sân khấu chính, gian trưng bày */
-if (WORLD.stage){ const t = WORLD.stage, c = Math.cos(t.rot || 0), sn = Math.sin(t.rot || 0), N = 6, sw = (t.w + 3) / N;
+if (WORLD.stage && WORLD.stage.fest){   /* sân khấu Festival (không xoay): sàn và giàn giáo, hai dãy bậc, giàn hai bên là ô chữ nhật; bục tròn và hai tháp hoa là vật cản tròn */
+  const t = WORLD.stage, R = (xa, xb, za, zb) => RECTP.push({ x0:t.x + xa, x1:t.x + xb, z0:t.z + za, z1:t.z + zb }), CIR = [{ x:t.x, z:t.z + 3.2, r:5.2 }, { x:t.x - 12.6, z:t.z + 6.0, r:1.0 }, { x:t.x + 12.6, z:t.z + 6.0, r:1.0 }];
+  R(-13.2, 13.2, -5.5, 4.5); R(-12.6, -4.6, 4.5, 5.4); R(4.6, 12.6, 4.5, 5.4); R(-20.2, -13.2, -5.6, -4.4); R(13.2, 20.2, -5.6, -4.4); CIR.forEach(c => PROPS.push(c));
+  /* bản lưu cũ có thể để người chơi đứng ở chỗ nay là sân khấu: đưa về điểm xuất phát */
+  if (!P.up && (RECTP.some(r => P.x > r.x0 - PR && P.x < r.x1 + PR && P.z > r.z0 - PR && P.z < r.z1 + PR) || CIR.some(c => Math.hypot(P.x - c.x, P.z - c.z) < c.r + PR))){ P.x = P.sx = SPAWN.x; P.z = P.sz = SPAWN.z; P.h = Math.max(0, hAt(P.x, P.z)); P.gy = groundAt(P.x, P.z); }
+} else if (WORLD.stage){ const t = WORLD.stage, c = Math.cos(t.rot || 0), sn = Math.sin(t.rot || 0), N = 6, sw = (t.w + 3) / N;
   for (let k = 0; k < N; k++){ const lx = -(t.w + 3) / 2 + (k + 0.5) * sw, inner = Math.abs(lx) < t.w / 2, z0 = inner ? -t.d / 2 : t.d / 2 - 1.1, z1 = inner ? t.d / 2 : t.d / 2 - 0.1, lz = (z0 + z1) / 2, hx = sw / 2 + 0.25, hz = (z1 - z0) / 2 + Math.abs(sn) * sw / 2;
     const cx = t.x + lx * c + lz * sn, cz = t.z - lx * sn + lz * c; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); } }
 /* gian thương hiệu chỉ dựng khi có sự kiện; gian hàng trước lối vào quay cửa về phía bắc (về sân khấu) */
@@ -1834,7 +1839,7 @@ function buildStall(d){
   if (!rt.ring){ const r = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.35, 48), new THREE.MeshBasicMaterial({ color:0xffd23f, transparent:true, opacity:0.6, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 })); r.rotation.x = -Math.PI / 2; r.position.set(d.x, d.y + 0.06, d.z + 0.7); r.renderOrder = 3; scene.add(r); rt.ring = r; }
 }
 /* đèn đêm: chỉ 4 bóng đèn thật, luôn gán cho 4 nguồn sáng gần người chơi nhất (quầy và cột đèn) để máy yếu vẫn mượt */
-const LIGHT_SRC = STALLS.filter(d => !d.cart).map(d => ({ x:d.x, y:d.y + 3.1, z:d.z + 0.7, c:0xffb35c })).concat(WORLD.lamps.map(p => ({ x:p.x, y:p.y + 4.9, z:p.z, c:0xffd08a }))).concat(WORLD.stage ? [{ x:WORLD.stage.x, y:WORLD.stage.y + 5.5, z:WORLD.stage.z + 3, c:0xff7ac8 }] : []);
+const LIGHT_SRC = STALLS.filter(d => !d.cart).map(d => ({ x:d.x, y:d.y + 3.1, z:d.z + 0.7, c:0xffb35c })).concat(WORLD.lamps.map(p => ({ x:p.x, y:p.y + 4.9, z:p.z, c:0xffd08a }))).concat(WORLD.stage ? [WORLD.stage.fest ? { x:WORLD.stage.x, y:WORLD.stage.y + 9, z:WORLD.stage.z + 7, c:0xffc890, i:6 } : { x:WORLD.stage.x, y:WORLD.stage.y + 5.5, z:WORLD.stage.z + 3, c:0xff7ac8 }] : []);
 if (CUR_EVENT) (WORLD.booths || []).forEach(b => LIGHT_SRC.push(b.nx !== undefined ? { x:b.x + b.nx * 0.6, y:b.y + 3.0, z:b.z + b.nz * 0.6, c:0xfff0d0, i:4 } : { x:b.x, y:b.y + 3.0, z:b.z + ((b.face ? b.face < 0 : b.z > -45) ? -0.6 : 0.6), c:0xfff0d0, i:4 }));
 /* đèn rọi nhẹ đi theo người chơi ban đêm, để nhân vật không thành bóng đen khi ở xa các nguồn sáng */
 const PLAYER_FILL = new THREE.PointLight(0xfff2dc, 0, 13, 1.4); PLAYER_FILL.visible = false; scene.add(PLAYER_FILL);
@@ -2536,6 +2541,7 @@ function songReq(a, i){
 const stageFx = { beams:[], bulbs:[], performers:[], screen:null, slot:-1, noteT:0 };
 function drawStageScreen(){
   if (!STAGE || !stageFx.screen) return; const slot = showSlot(); stageFx.slot = slot;
+  if (STAGE.fest){ drawFestScreen(); return; }
   const cv2 = stageFx.screen.image, c = cv2.getContext('2d'), w = cv2.width, h = cv2.height;
   /* màn hình LED theo nhận diện Sense: nền đen, chữ trắng có bóng lệch màu xanh chanh */
   const LIME = '#c8f03c';
@@ -2548,7 +2554,186 @@ function drawStageScreen(){
   c.font = '500 38px "Be Vietnam Pro", system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText((songReqd ? 'Theo yêu cầu của ' + String(S.name).slice(0, 16) + '  ·  ' : '') + 'Tiếp theo: ' + nextSong().title, w / 2, h * 0.84);
   stageFx.screen.needsUpdate = true;
 }
-if (STAGE){
+/* ----- sân khấu Festival (WORLD.stage.fest · Quảng trường Lâm Viên) -----
+   Kiểu sân khấu lễ hội ngoài trời: giàn giáo nhiều tầng gắn đèn vàng, màn LED vòm cong ở giữa (tên sân khấu và bài đang diễn), hai đồi LED bên phải, dãy LED hoa bên trái,
+   hai màn phụ treo trên giàn hai bên, bục tròn nhô ra có bậc tròn, hai dãy bậc thẳng viền đèn. Hình dựng và tranh trên màn hình là mẫu riêng của game.
+   Gốc toạ độ: tâm sàn, trên mặt đất; +z hướng về khán giả; sàn cao 1 m (người trên sân khấu đứng ở STAGE.y + 1,06). Không dùng với sân khấu xoay (rot). */
+const FEST_TOP = (() => { const E = (cx, rx, ry) => x => { const t = (x - cx) / rx; return t * t >= 1 ? 0 : ry * Math.sqrt(1 - t * t); }, a = E(0, 4.6, 9.3), b = E(-4.6, 1.6, 4.6), c = E(4.6, 1.6, 4.6);
+  return { main:x => Math.max(a(x), b(x), c(x)), hillA:E(8.9, 3.3, 6.2), hillB:E(11.2, 1.8, 3.4) }; })();
+/* tranh chiếu trên màn LED: hoàng hôn trên đồng hoa vàng, hồ nước, đồi xa và lều trại */
+function festScene(c, x0, y0, w, h, o){
+  c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.translate(x0, y0);
+  const hz = h * (o.hz || 0.56), sx = w * o.sun, ph = o.ph || 0.6;
+  let gr = c.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, '#3a3c8c'); gr.addColorStop(0.45, '#a45a9c'); gr.addColorStop(0.8, '#ff9d5c'); gr.addColorStop(1, '#ffe08a'); c.fillStyle = gr; c.fillRect(0, 0, w, hz + 2);
+  gr = c.createRadialGradient(sx, hz, 0, sx, hz, w * 0.45); gr.addColorStop(0, 'rgba(255,255,235,1)'); gr.addColorStop(0.12, 'rgba(255,236,150,.95)'); gr.addColorStop(0.45, 'rgba(255,170,90,.35)'); gr.addColorStop(1, 'rgba(255,150,90,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, hz + 2);
+  c.save(); c.translate(sx, hz); c.fillStyle = 'rgba(255,240,190,.10)'; for (let k = 0; k < 13; k++){ c.rotate(Math.PI / 14); c.beginPath(); c.moveTo(0, 0); c.lineTo(-w * 1.2, -w * 0.05); c.lineTo(-w * 1.2, w * 0.05); c.fill(); } c.restore();
+  const ridge = (yb, amp, col, p, f) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8){ const u = x / w; c.lineTo(x, yb - amp * (0.55 + 0.45 * Math.sin(u * f + p)) * (0.6 + 0.4 * Math.sin(u * f * 2.3 + p * 1.7))); } c.lineTo(w, h); c.fill(); };
+  ridge(hz + 2, h * 0.11, '#6a6fb0', ph, 5.2); ridge(hz + 4, h * 0.065, '#3f8494', ph + 2, 7.5);
+  gr = c.createLinearGradient(0, hz, 0, hz + h * 0.09); gr.addColorStop(0, '#ffd9a2'); gr.addColorStop(1, '#6fc3d6'); c.fillStyle = gr; c.fillRect(0, hz + 2, w, h * 0.09);
+  c.fillStyle = 'rgba(255,250,220,.75)'; for (let k = 0; k < 5; k++) c.fillRect(sx - w * (0.05 + k * 0.012), hz + 5 + k * h * 0.016, w * (0.1 + k * 0.024), Math.max(2, h * 0.006));
+  const my = hz + h * 0.085; gr = c.createLinearGradient(0, my, 0, h); gr.addColorStop(0, '#cfe05a'); gr.addColorStop(0.35, '#7cc24a'); gr.addColorStop(1, '#2c7d3c'); c.fillStyle = gr;
+  c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, my - h * 0.02 * Math.sin(x / w * 4.4 + ph * 3)); c.lineTo(w, h); c.fill();
+  let sd = o.seed || 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < (o.fl || 260); k++){ const v = Math.pow(rr(), 0.7), y = my + 6 + v * (h - my - 6), x = rr() * w, r = (1.2 + v * 4.2) * (o.fs || 1);
+    c.fillStyle = ['#ffd83a', '#ffb52e', '#fff3a8', '#ff8a3c'][k % 4]; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); if (r > 3.4){ c.fillStyle = '#b5651d'; c.beginPath(); c.arc(x, y, r * 0.35, 0, TAU); c.fill(); } }
+  (o.tents || []).forEach(([tx, ty, s]) => { const X = tx * w, Y = ty * h, L = s * h;
+    c.fillStyle = 'rgba(30,70,40,.35)'; c.beginPath(); c.ellipse(X + L * 0.1, Y, L * 0.85, L * 0.09, 0, 0, TAU); c.fill();
+    c.fillStyle = '#f7ede7'; c.beginPath(); c.moveTo(X, Y - L); c.quadraticCurveTo(X + L * 0.34, Y - L * 0.45, X + L * 0.72, Y); c.lineTo(X - L * 0.72, Y); c.quadraticCurveTo(X - L * 0.34, Y - L * 0.45, X, Y - L); c.fill();
+    c.fillStyle = '#cfa9cb'; c.beginPath(); c.moveTo(X, Y - L); c.quadraticCurveTo(X + L * 0.34, Y - L * 0.45, X + L * 0.72, Y); c.lineTo(X + L * 0.14, Y); c.closePath(); c.fill();
+    c.fillStyle = '#6b4a78'; c.beginPath(); c.moveTo(X - L * 0.17, Y); c.lineTo(X - L * 0.02, Y - L * 0.42); c.lineTo(X + L * 0.13, Y); c.fill();
+    c.strokeStyle = '#8a5f3a'; c.lineWidth = Math.max(1.5, L * 0.02); c.beginPath(); c.moveTo(X, Y - L); c.lineTo(X, Y - L * 1.14); c.stroke(); c.fillStyle = '#ff7a2e'; c.beginPath(); c.moveTo(X, Y - L * 1.14); c.lineTo(X + L * 0.14, Y - L * 1.09); c.lineTo(X, Y - L * 1.04); c.fill(); });
+  c.restore();
+}
+/* viền neon nhiều lớp chạy theo mép vòm (nửa ngoài của nét bị mép màn hình cắt mất) và hai nét mảnh đồng dạng phía trong */
+function festFrame(c, P, s, cx, by){
+  const st = (lw, col, k) => { c.lineWidth = lw * s; c.strokeStyle = col; c.lineJoin = c.lineCap = 'round'; c.beginPath(); P.forEach((p, i) => { const x = cx + (p[0] - cx) * k, y = by + (p[1] - by) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke(); };
+  st(60, '#0a5878', 1); st(40, '#15a9c8', 1); st(22, '#8eeef5', 1); st(8, '#ffffff', 1); st(5, 'rgba(130,235,245,.9)', 0.93); st(3, 'rgba(255,255,255,.65)', 0.885);
+}
+function festPts(top, xa, xb, H, rx, ry, rw, rh){ const o = []; for (let k = 0; k <= 64; k++) o.push([rx + k / 64 * rw, ry + rh - top(xa + (xb - xa) * k / 64) / H * rh]); return o; }
+function drawFestScreen(){
+  const cv = stageFx.screen.image, c = cv.getContext('2d'), w = cv.width, h = cv.height, FD = '"Baloo 2", "Trebuchet MS", sans-serif', FB = '"Be Vietnam Pro", system-ui, sans-serif';
+  c.drawImage(stageFx.bg, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const title = (t, y, fs) => { c.font = `800 ${fs}px ${FD}`; c.lineWidth = fs * 0.2; c.strokeStyle = '#fff6d8'; c.strokeText(t, w / 2, y); c.fillStyle = '#7a1024'; c.fillText(t, w / 2 + fs * 0.035, y + fs * 0.05);
+    const gr = c.createLinearGradient(0, y - fs * 0.5, 0, y + fs * 0.5); gr.addColorStop(0, '#ff6f3d'); gr.addColorStop(1, '#d81e46'); c.fillStyle = gr; c.fillText(t, w / 2, y); };
+  title('MUSIC', h * 0.27, 104); title('FESTIVAL', h * 0.405, 108);
+  c.font = `700 38px ${FB}`; c.lineWidth = 7; c.strokeStyle = 'rgba(20,40,70,.8)'; c.strokeText(STAGE_HOST, w / 2, h * 0.515); c.fillStyle = '#ffffff'; c.fillText(STAGE_HOST, w / 2, h * 0.515);
+  { const t = 'Đang diễn: ' + curSong().title; let fs = 40; do { c.font = `700 ${fs}px ${FB}`; fs -= 2; } while (c.measureText(t).width > w * 0.6 && fs > 20);
+    const tw = Math.min(w * 0.66, c.measureText(t).width + 60), y = h * 0.7, x = w / 2 - tw / 2, r = 32; c.fillStyle = 'rgba(12,28,40,.74)'; c.beginPath(); c.moveTo(x + r, y - r); c.arcTo(x + tw, y - r, x + tw, y + r, r); c.arcTo(x + tw, y + r, x, y + r, r); c.arcTo(x, y + r, x, y - r, r); c.arcTo(x, y - r, x + tw, y - r, r); c.fill();
+    c.fillStyle = '#ffe9a8'; c.fillText(t, w / 2, y + 2); }
+  { const t = (songReqd ? 'Theo yêu cầu của ' + String(S.name).slice(0, 16) + '  ·  ' : '') + 'Tiếp theo: ' + nextSong().title; c.font = `600 27px ${FB}`; c.lineWidth = 5; c.strokeStyle = 'rgba(20,60,30,.75)'; c.strokeText(t, w / 2, h * 0.8, w * 0.7); c.fillStyle = '#ffffff'; c.fillText(t, w / 2, h * 0.8, w * 0.7); }
+  stageFx.screen.needsUpdate = true;
+}
+function festStage(){
+  const g = new THREE.Group(), W2 = STAGE.w, D2 = STAGE.d, FZ = D2 / 2, YB = 1.03, LZ = -FZ + 0.4, SZ = -FZ - 0.1, TZ = 3.2;
+  const MC = {}, mt = hex => MC[hex] || (MC[hex] = lamb(hex));
+  const mkG = () => ({ p:[], u:[], i:[] });
+  const toGeo = G => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); if (G.u.length) ge.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); ge.setIndex(G.i); ge.computeVertexNormals(); return ge; };
+  const quad = (G, x0, x1, y0, y1, z, u0, v0, u1, v1) => { const b = G.p.length / 3; G.p.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z); G.u.push(u0, v0, u1, v0, u1, v1, u0, v1); G.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+  /* --- khối đặc, gộp một lưới tô màu theo đỉnh: sàn, bục tròn và bậc, khung màn, loa treo, nhạc cụ --- */
+  const S0 = new THREE.Group(), box = (w, h, d, c, x, y, z) => rdBox(S0, w, h, d, mt(c), x, y, z), cyl = (r0, r1, h, c, x, y, z, seg) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg || 40), mt(c)); o.position.set(x, y, z); S0.add(o); return o; };
+  const DK = '#23252b', DK2 = '#33363f', STP = '#3d4049', MET = '#8d9299', BLK = '#17181c';
+  box(W2, YB, D2, DK, 0, YB / 2, 0);
+  cyl(3.8, 3.8, YB, DK, 0, YB / 2, TZ); cyl(4.3, 4.3, 0.66, STP, 0, 0.33, TZ); cyl(4.8, 4.8, 0.33, STP, 0, 0.165, TZ);     /* bục tròn nhô ra và hai bậc tròn */
+  cyl(3.2, 3.2, 0.15, DK2, 0, YB + 0.075, TZ); cyl(2.6, 2.6, 0.3, DK2, 0, YB + 0.15, TZ);                                  /* bục ca sĩ */
+  [-1, 1].forEach(a => { box(8, 0.66, 0.4, STP, a * 8.6, 0.33, FZ + 0.2); box(8, 0.33, 0.4, STP, a * 8.6, 0.165, FZ + 0.6); });   /* hai dãy bậc thẳng */
+  const STRIPS = [[-12.0, 7.2, -3.2], [-10.45, 9.8, -3.5], [-8.9, 10.8, -3.8], [-7.35, 6.4, -3.1]];                        /* dải LED hoa: tâm x, cao, z */
+  STRIPS.forEach(([x, hh, z]) => box(1.42, hh + 0.1, 0.1, BLK, x, YB + hh / 2, z - 0.2));
+  [-1, 1].forEach(a => { box(4.64, 3.54, 0.12, BLK, a * 17.6, 8.45, SZ - 0.1);                                           /* khung màn phụ */
+    box(0.2, 0.2, 1.3, MET, a * 14.5, 9.85, SZ + 0.55); for (let k = 0; k < 7; k++) box(1.15, 0.52, 0.8, BLK, a * 14.5, 9.4 - k * 0.6, SZ + 0.95 - k * 0.035).rotation.x = k * 0.045;   /* dàn loa treo */
+    cyl(0.8, 0.95, 0.5, '#f4f2ec', a * 12.6, 0.25, 6.0, 14); });
+  rdTube(S0, [0, YB + 0.3, TZ + 0.75], [0, 2.86, TZ + 0.75], 0.02, mt(MET)); rdBall(S0, 0.07, mt(BLK), 0, 2.92, TZ + 0.75);        /* micro */
+  box(1.5, 0.12, 0.45, BLK, 4.6, 1.98, 1.55); box(0.08, 0.95, 0.08, MET, 4.6, 1.5, 1.55);                                    /* đàn phím */
+  box(2.6, 0.25, 2.2, DK2, 0, YB + 0.125, -1.9);                                                                             /* bục trống */
+  { const dr = '#c2473a'; cyl(0.45, 0.45, 0.4, dr, 0, 1.78, -1.0, 14).rotation.x = Math.PI / 2; cyl(0.25, 0.25, 0.22, dr, -0.7, 1.95, -0.75, 12); cyl(0.25, 0.25, 0.22, dr, 0.7, 1.95, -0.75, 12);
+    cyl(0.3, 0.3, 0.02, '#d9a322', -1.15, 2.35, -1.0, 12); rdTube(S0, [-1.15, YB + 0.25, -1.0], [-1.15, 2.34, -1.0], 0.015, mt(MET)); }
+  const solid = new THREE.Mesh(rdBake(S0), new THREE.MeshLambertMaterial({ vertexColors:true })); solid.castShadow = true; solid.receiveShadow = true; g.add(solid);
+  /* --- mặt sàn: hoạ tiết lá vàng, ban đêm tự sáng như sàn LED --- */
+  const ftex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#22333d'; c.fillRect(0, 0, w, h); let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, cols = ['rgba(255,200,70,.55)', 'rgba(255,160,50,.45)', 'rgba(255,232,150,.5)', 'rgba(80,215,230,.32)'];
+    for (let k = 0; k < 54; k++){ const x = r() * w, y = r() * h, a = r() * Math.PI, L = 9 + r() * 15; c.fillStyle = cols[k % 4]; for (let ox = -w; ox <= w; ox += w) for (let oy = -h; oy <= h; oy += h){ c.save(); c.translate(x + ox, y + oy); c.rotate(a); c.beginPath(); c.ellipse(0, 0, L, L * 0.42, 0, 0, TAU); c.fill(); c.restore(); } } }, 1, 1);
+  { const F = mkG(), fq = (x0, x1, z0, z1, y) => { const b = F.p.length / 3; F.p.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1); F.u.push(x0 / 6, z0 / 6, x1 / 6, z0 / 6, x1 / 6, z1 / 6, x0 / 6, z1 / 6); F.i.push(b, b + 2, b + 1, b, b + 3, b + 2); },
+      fd = (cz, r, y) => { const b = F.p.length / 3, n = 44; F.p.push(0, y, cz); F.u.push(0, cz / 6); for (let k = 0; k <= n; k++){ const a = k / n * TAU, x = Math.cos(a) * r, z = cz + Math.sin(a) * r; F.p.push(x, y, z); F.u.push(x / 6, z / 6); } for (let k = 0; k < n; k++) F.i.push(b, b + k + 2, b + k + 1); };
+    fq(-W2 / 2, W2 / 2, -FZ, FZ, YB + 0.005); fd(TZ, 3.8, YB + 0.012); fd(TZ, 3.2, YB + 0.155); fd(TZ, 2.6, YB + 0.305);
+    const fm = new THREE.MeshLambertMaterial({ map:ftex, emissive:0xffffff, emissiveMap:ftex, emissiveIntensity:0.1 }), o = new THREE.Mesh(toGeo(F), fm); o.receiveShadow = true; g.add(o); stageFx.fest = { floor:fm }; }
+  /* --- viền đèn xanh ở mép sàn, mép bậc và quanh bục tròn --- */
+  { const N0 = new THREE.Group(), nm = mt('#ffffff'), nb = (w, x, y, z) => rdBox(N0, w, 0.05, 0.05, nm, x, y, z), ring = (r, y) => { const o = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 56), nm); o.rotation.x = Math.PI / 2; o.position.set(0, y, TZ); N0.add(o); };
+    [-1, 1].forEach(a => { nb(8.1, a * 8.65, YB + 0.01, FZ); nb(8, a * 8.6, 0.67, FZ + 0.4); nb(8, a * 8.6, 0.34, FZ + 0.8); });
+    ring(3.8, YB + 0.03); ring(4.3, 0.67); ring(4.8, 0.34); ring(3.2, YB + 0.165); ring(2.6, YB + 0.315);
+    const nmat = new THREE.MeshBasicMaterial({ color:0x5fe9f2, toneMapped:false }); g.add(new THREE.Mesh(rdBake(N0), nmat)); stageFx.fest.neon = nmat; }
+  /* --- giàn giáo: các tấm phẳng dán hoạ tiết thanh giằng (nền trong suốt), hai lớp cách nhau 0,8 m; tháp giữa cao nhất, thấp dần ra hai bên, hai tháp ngoài cùng đỡ màn phụ --- */
+  { const tt = canvasTex(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.lineCap = 'butt'; const ln = (col, k) => { c.strokeStyle = col; c.lineWidth = 13 + k; c.strokeRect(0, 0, w, h); c.lineWidth = 7 + k; c.beginPath(); c.moveTo(0, h); c.lineTo(w, 0); c.stroke(); c.lineWidth = 4 + k; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); }; ln('#6f757e', 3); ln('#b9bfc7', 0); }, 1, 1);
+    const SG = mkG(), sq = (xa, xb, hh, z) => { const nu = Math.max(1, Math.round((xb - xa) / 2)), nv = Math.max(1, Math.round(hh / 2)); quad(SG, xa, xb, 0, hh, z, 0, 0, nu, nv); },
+      end = (x, y0, y1) => { const b = SG.p.length / 3, nv = Math.max(1, Math.round((y1 - y0) / 2)); SG.p.push(x, y0, SZ - 0.8, x, y0, SZ, x, y1, SZ, x, y1, SZ - 0.8); SG.u.push(0, 0, 0.4, 0, 0.4, nv, 0, nv); SG.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    [[-4, 4, 18], [-10, -4, 14], [4, 10, 14], [-14, -10, 10], [10, 14, 10], [-20, -15.2, 12], [15.2, 20, 12]].forEach(([xa, xb, hh]) => { sq(xa, xb, hh, SZ); sq(xa, xb, hh, SZ - 0.8); });
+    [-1, 1].forEach(a => { end(a * 4, 14, 18); end(a * 10, 10, 14); end(a * 14, 0, 10); end(a * 15.2, 0, 12); end(a * 20, 0, 12); });
+    const ge = toGeo(SG); ge.deleteAttribute('normal'); ge.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(SG.p.length).fill(0).map((v, i) => i % 3 === 2 ? 1 : 0), 3));
+    const sm = new THREE.Mesh(ge, new THREE.MeshLambertMaterial({ map:tt, color:C('#b4bac4'), transparent:true, alphaTest:0.08, depthWrite:false, side:THREE.DoubleSide })); sm.renderOrder = 2; g.add(sm);
+    /* phông vải tối giữa hai lớp giàn, sau các màn LED: che cảnh phía sau cho màn hình và đèn nổi lên */
+    { const o = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), lamb('#1b2130', { side:THREE.DoubleSide })); o.position.set(0, 7, SZ - 0.4); g.add(o); }
+    /* đèn vàng trên giàn: một lưới điểm phát sáng */
+    const bp = [], row = (xa, xb, y, skip) => { const n = Math.max(1, Math.round((xb - xa) / 0.9)); for (let k = 0; k <= n; k++){ const x = xa + (xb - xa) * k / n; if (skip && Math.abs(x) < skip) continue; bp.push(x, y, SZ + 0.1); } };
+    row(-3.6, 3.6, 17.7); row(-3.6, 3.6, 16.7, 2.0); row(-3.6, 3.6, 15.2, 2.0); row(-3.6, 3.6, 13.7); row(-3.6, 3.6, 12.7);
+    [-1, 1].forEach(a => { const r2 = (x0, x1, y) => row(Math.min(a * x0, a * x1), Math.max(a * x0, a * x1), y); r2(4.5, 9.6, 13.7); r2(4.5, 9.6, 12.7); r2(10.4, 13.6, 9.7); r2(10.4, 13.6, 8.8); r2(15.6, 19.6, 11.7); r2(15.6, 19.6, 10.9); r2(15.6, 19.6, 5.95); });
+    const bt = canvasTex(64, 64, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,240,200,.95)'); gr.addColorStop(0.6, 'rgba(255,200,110,.35)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+    const lm = new THREE.PointsMaterial({ map:bt, size:0.85, sizeAttenuation:true, color:0xffd896, transparent:true, opacity:0.6, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false }), lp = new THREE.Points(bg, lm); lp.renderOrder = 3; g.add(lp); stageFx.fest.lamps = lm; }
+  /* --- màn LED: màn vòm chính (vẽ lại mỗi khi đổi bài) và hai màn phụ dùng chung một ảnh; hai đồi LED bên phải và huy hiệu trên đỉnh tháp dùng chung một ảnh tĩnh --- */
+  const GA = mkG(), GB = mkG(), GK = mkG(), AW = 1024, AH = 512;
+  const arch = (G, xa, xb, top, H, z, uv) => { const n = 44, b = G.p.length / 3, kb = GK.p.length / 3;
+    for (let k = 0; k <= n; k++){ const x = xa + (xb - xa) * k / n, t = top(x), q0 = uv(k / n, 0), q1 = uv(k / n, t / H); G.p.push(x, YB, z, x, YB + t, z); G.u.push(q0[0], q0[1], q1[0], q1[1]); GK.p.push(x, YB, z - 0.05, x, YB + t, z - 0.05); }
+    for (let k = 0; k < n; k++){ const a = b + k * 2, c = kb + k * 2; G.i.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); GK.i.push(c, c + 2, c + 1, c + 1, c + 2, c + 3); } };
+  const reg = (rx, ry, rw, rh) => (u, v) => [(rx + u * rw) / AW, 1 - (ry + (1 - v) * rh) / AH], RA = [0, 0, 384, 361], RB = [400, 0, 210, 198], RE = [768, 256, 256, 256];
+  arch(GA, -6.2, 6.2, FEST_TOP.main, 9.3, LZ, (u, v) => [u, v]);
+  [-1, 1].forEach(a => quad(GA, a * 17.6 - 2.2, a * 17.6 + 2.2, 6.8, 10.1, SZ + 0.2, 0, 0, 1, 1));
+  arch(GB, 5.6, 12.2, FEST_TOP.hillA, 6.2, LZ + 0.2, reg(...RA)); arch(GB, 9.4, 13.0, FEST_TOP.hillB, 3.4, LZ + 0.5, reg(...RB));
+  { const uv = reg(...RE), b = GB.p.length / 3, kb = GK.p.length / 3, n = 36, cy = 15.9, r = 1.5, z = SZ + 0.12; let q = uv(0.5, 0.5); GB.p.push(0, cy, z); GB.u.push(q[0], q[1]); GK.p.push(0, cy, z - 0.04);
+    for (let k = 0; k <= n; k++){ const a = k / n * TAU; GB.p.push(Math.cos(a) * r, cy + Math.sin(a) * r, z); q = uv(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5); GB.u.push(q[0], q[1]); GK.p.push(Math.cos(a) * r * 1.06, cy + Math.sin(a) * r * 1.06, z - 0.04); }
+    for (let k = 0; k < n; k++){ GB.i.push(b, b + k + 1, b + k + 2); GK.i.push(kb, kb + k + 1, kb + k + 2); } }
+  const bgc = document.createElement('canvas'); bgc.width = 1024; bgc.height = 768;
+  { const c = bgc.getContext('2d'); festScene(c, 0, 0, 1024, 768, { hz:0.56, sun:0.5, seed:11, fl:300, tents:[[0.115, 0.69, 0.165], [0.885, 0.69, 0.165]] }); festFrame(c, festPts(FEST_TOP.main, -6.2, 6.2, 9.3, 0, 0, 1024, 768), 1, 512, 768); }
+  stageFx.bg = bgc;
+  const sc2 = document.createElement('canvas'); sc2.width = 1024; sc2.height = 768; stageFx.screen = new THREE.CanvasTexture(sc2); stageFx.screen.encoding = THREE.sRGBEncoding; stageFx.screen.anisotropy = ANISO;
+  const atlas = canvasTex(AW, AH, c => {
+    const part = (R, top, xa, xb, H, o) => { c.save(); c.beginPath(); c.rect(R[0], R[1], R[2], R[3]); c.clip(); festScene(c, R[0], R[1], R[2], R[3], o); festFrame(c, festPts(top, xa, xb, H, R[0], R[1], R[2], R[3]), 0.7, R[0] + R[2] / 2, R[1] + R[3]); c.restore(); };
+    part(RA, FEST_TOP.hillA, 5.6, 12.2, 6.2, { hz:0.42, sun:-0.25, seed:23, fl:130, ph:1.9, tents:[[0.36, 0.8, 0.25], [0.68, 0.69, 0.17]] });
+    part(RB, FEST_TOP.hillB, 9.4, 13.0, 3.4, { hz:0.3, sun:-0.6, seed:31, fl:60, ph:3.1, tents:[[0.5, 0.88, 0.44]] });
+    /* huy hiệu trên đỉnh tháp: bông dã quỳ trên nền cam, viền xanh ngọc */
+    const ex = RE[0] + 128, ey = RE[1] + 128; c.fillStyle = '#0d7a8c'; c.beginPath(); c.arc(ex, ey, 127, 0, TAU); c.fill();
+    const gr = c.createRadialGradient(ex, ey - 20, 10, ex, ey, 112); gr.addColorStop(0, '#ff9a3c'); gr.addColorStop(1, '#e8452c'); c.fillStyle = gr; c.beginPath(); c.arc(ex, ey, 110, 0, TAU); c.fill();
+    c.strokeStyle = '#fff3d6'; c.lineWidth = 6; c.beginPath(); c.arc(ex, ey, 96, 0, TAU); c.stroke();
+    c.fillStyle = '#ffe066'; for (let k = 0; k < 12; k++){ c.save(); c.translate(ex, ey); c.rotate(k / 12 * TAU); c.beginPath(); c.ellipse(0, -46, 13, 34, 0, 0, TAU); c.fill(); c.restore(); }
+    c.fillStyle = '#8a4b12'; c.beginPath(); c.arc(ex, ey, 22, 0, TAU); c.fill(); c.fillStyle = '#c47a1e'; c.beginPath(); c.arc(ex, ey, 13, 0, TAU); c.fill(); });
+  stageFx.fest.led = []; const ledM = t => { const m = new THREE.MeshBasicMaterial({ map:t, toneMapped:false }); stageFx.fest.led.push(m); return m; };
+  g.add(new THREE.Mesh(toGeo(GA), ledM(stageFx.screen))); g.add(new THREE.Mesh(toGeo(GB), ledM(atlas)));
+  /* bảng tên trên giàn, phía trên màn vòm: theo nhận diện Sense (nền đen, chữ trắng bóng lệch xanh chanh) */
+  { const hdr = canvasTex(1536, 128, (c, w, h) => { c.fillStyle = '#0d0e10'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 84px "Baloo 2", "Trebuchet MS", sans-serif'; c.fillStyle = '#c8f03c'; c.fillText('SENSE ACOUSTIC CAFE  ·  MUSIC FESTIVAL', w / 2 + 4, h / 2 + 8, w - 60); c.fillStyle = '#fff'; c.fillText('SENSE ACOUSTIC CAFE  ·  MUSIC FESTIVAL', w / 2, h / 2 + 4, w - 60); });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 1.2), new THREE.MeshBasicMaterial({ map:hdr, toneMapped:false })); o.position.set(0, 11.62, SZ + 0.2); g.add(o); const bk = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 1.2), lamb('#17181c', { side:THREE.BackSide })); bk.position.set(0, 11.62, SZ + 0.18); g.add(bk); }
+  g.add(new THREE.Mesh(toGeo(GK), lamb('#1b1e24', { side:THREE.BackSide })));   /* mặt lưng: chỉ vẽ khi nhìn từ phía sau, khỏi tranh độ sâu với mặt trước */
+  /* dải LED hoa bên trái: hoa trôi chậm từ trên xuống */
+  { const st = canvasTex(128, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0f5f7a'); gr.addColorStop(0.5, '#2fa6b8'); gr.addColorStop(1, '#0f5f7a'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      let sd = 19; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, PC = ['#ff7a2e', '#e8322d', '#ffd23f', '#fff7f0', '#ff9ac0'];
+      for (let k = 0; k < 44; k++){ const x = r() * w, y = r() * h, L = 8 + r() * 10, leaf = k % 3 === 0, col = PC[k % 5], a0 = r() * TAU;
+        for (let oy = -h; oy <= h; oy += h){ c.save(); c.translate(x, y + oy); c.rotate(a0);
+          if (leaf){ c.fillStyle = '#5fb24a'; c.beginPath(); c.ellipse(0, 0, L * 1.3, L * 0.45, 0, 0, TAU); c.fill(); }
+          else { c.fillStyle = col; for (let p = 0; p < 5; p++){ c.rotate(TAU / 5); c.beginPath(); c.ellipse(0, -L * 0.62, L * 0.42, L * 0.62, 0, 0, TAU); c.fill(); } c.fillStyle = '#ffe9a0'; c.beginPath(); c.arc(0, 0, L * 0.3, 0, TAU); c.fill(); }
+          c.restore(); } } }, 1, 1);
+    const GS = mkG(); STRIPS.forEach(([x, hh, z], i) => quad(GS, x - 0.65, x + 0.65, YB, YB + hh, z, i % 2, i * 0.37, 1 - i % 2, i * 0.37 + hh / 5.2));
+    g.add(new THREE.Mesh(toGeo(GS), ledM(st))); stageFx.fest.strips = st; }
+  /* --- đèn quét trên giàn (chiếu ra phía trước) --- */
+  const cols = [0xc8f03c, 0xffffff, 0x5ad8ff, 0xffc24a, 0xff7ac8, 0xffffff], bg2 = new THREE.SphereGeometry(0.2, 8, 6), cg = new THREE.ConeGeometry(1.7, 13.5, 14, 1, true); cg.translate(0, -6.75, 0);
+  cols.forEach((col, i) => { const x = -9 + i * 3.6, bm = new THREE.MeshBasicMaterial({ color:col, toneMapped:false }), bulb = new THREE.Mesh(bg2, bm); bulb.position.set(x, 13.6, SZ + 0.3); g.add(bulb); stageFx.bulbs.push(bulb);
+    const beam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.12, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, toneMapped:false })); beam.position.set(x, 13.6, SZ + 0.3); beam.renderOrder = 4; g.add(beam); stageFx.beams.push(beam); });
+  stageFx.bx = -1;
+  /* --- hoa: vành hoa quanh chân bục tròn, luống hoa dưới chân các màn LED, hai tháp hoa ở hai đầu bậc; mỗi màu là một InstancedMesh --- */
+  const FCOL = ['#ff5fa2', '#e0218a', '#ffd23f', '#ff8a1f', '#e8322d', '#9b5de5', '#fff7f0', '#5b8def', '#3f8a3c'], FI = FCOL.map(() => []);
+  const fl = (x, y, z, r, ci, sx, sy, sz, rz) => FI[ci].push([x, y, z, r, sx || 1, sy || 1, sz || 1, rz || 0]);
+  let fseed = 77; const fr = () => (fseed = (fseed * 16807) % 2147483647) / 2147483647, fc = () => Math.floor(fr() * 8);
+  for (let a = -1.14; a <= 1.141; a += 0.06){ const sx = Math.sin(a), cz = Math.cos(a); fl(sx * 5.1, 0.2 + fr() * 0.1, TZ + cz * 5.1, 0.18 + fr() * 0.05, fc()); fl(sx * 5.44, 0.16 + fr() * 0.08, TZ + cz * 5.44, 0.17, fc()); if ((Math.round(a / 0.06) & 1) === 0) fl(sx * 5.76, 0.12, TZ + cz * 5.76, 0.16, 8); }
+  for (let x = -12.7; x <= 12.9; x += 0.3){ const z = x < -6.4 ? -2.75 : x < 5.6 ? -3.72 : -3.2; fl(x + fr() * 0.12, YB + 0.16 + fr() * 0.1, z, 0.16 + fr() * 0.05, fc()); fl(x + 0.15, YB + 0.12, z + 0.24, 0.14, (Math.round(x / 0.3) % 3) ? fc() : 8); }
+  const daisy = (x, y, z, Rr, pc, cc) => { for (let k = 0; k < 10; k++){ const a = k / 10 * TAU; fl(x + Math.cos(a) * Rr * 0.62, y + Math.sin(a) * Rr * 0.62, z, Rr * 0.42, pc, 1, 0.42, 0.22, a); } fl(x, y, z + 0.06, Rr * 0.3, cc, 1, 1, 0.6); };
+  [-1, 1].forEach(a => { const tx = a * 12.6, tz = 6.0;
+    for (let lv = 0; lv < 16; lv++){ const y = 0.62 + lv * 0.27, Rr = 0.88 * (1 - lv / 19), n = Math.max(5, Math.round(Rr * 13)); for (let k = 0; k < n; k++){ const ang = k / n * TAU + lv * 0.5; fl(tx + Math.cos(ang) * Rr, y, tz + Math.sin(ang) * Rr, 0.2, k % 5 === 0 ? 8 : [0, 2, 5, 3, 1, 6, 7, 4][(lv + (a > 0 ? 3 : 0)) % 8]); } }
+    daisy(tx, 5.65, tz, 0.75, a < 0 ? 1 : 3, 2); });
+  { const fgeo = new THREE.IcosahedronGeometry(1, 1), dm = new THREE.Object3D(); stageFx.flowers = [];
+    FI.forEach((arr, ci) => { if (!arr.length) return; const m = lamb(FCOL[ci]); m.emissive = m.color.clone(); m.emissiveIntensity = 0.15; const im = new THREE.InstancedMesh(fgeo, m, arr.length);
+      arr.forEach((f, i) => { dm.position.set(f[0], f[1], f[2]); dm.rotation.set(0, 0, f[7]); dm.scale.set(f[3] * f[4], f[3] * f[5], f[3] * f[6]); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; g.add(im); stageFx.flowers.push(m); });
+    /* đèn đổi màu cầu vồng quanh mép bục tròn */
+    stageFx.foot = []; for (let k = 0; k < 14; k++){ const a = -1.35 + k * 2.7 / 13, fm = new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false }), o = new THREE.Mesh(bg2, fm); o.scale.setScalar(0.6); o.position.set(Math.sin(a) * 3.62, YB + 0.07, TZ + Math.cos(a) * 3.62); g.add(o); stageFx.foot.push(fm); }
+    /* cánh hoa rơi trước sân khấu */
+    const PN = 170, pp = new Float32Array(PN * 3), pcl = new Float32Array(PN * 3), tc = new THREE.Color();
+    for (let i = 0; i < PN; i++){ pp[i * 3] = (fr() - 0.5) * (W2 + 7); pp[i * 3 + 1] = 0.3 + fr() * 8.5; pp[i * 3 + 2] = FZ - 3 + fr() * 10; tc.set(FCOL[fc()]); pcl[i * 3] = tc.r; pcl[i * 3 + 1] = tc.g; pcl[i * 3 + 2] = tc.b; }
+    const pgm = new THREE.BufferGeometry(); pgm.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pgm.setAttribute('color', new THREE.BufferAttribute(pcl, 3));
+    const pts = new THREE.Points(pgm, new THREE.PointsMaterial({ size:0.17, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false })); pts.frustumCulled = false; g.add(pts); stageFx.petals = { pos:pp, attr:pgm.attributes.position, n:PN, w:W2 + 7 }; }
+  g.position.set(STAGE.x, STAGE.y, STAGE.z); scene.add(g); stageFx.group = g;
+  /* bốn nghệ sĩ: ca sĩ trên bục tròn, guitar, đàn phím, trống */
+  [[0, TZ, '#e2453b', 0.3], [-4.2, 1.2, '#2f6fc0', 0], [4.6, 0.95, '#d9a322', 0], [0, -1.9, '#7a55c0', 0.25]].forEach(([x, z, shirt, dy], i) => {
+    const w = stW(x, z), m = NV.ready ? nvPerson(STAGE_LOOKS[i], { shadow:true }) : personMesh({ shirt, pants:'#2b2f3a', hair:pick(HAIRS) }); m.position.set(w.x, STAGE.y + 1.06 + dy, w.z); scene.add(m); stageFx.performers.push({ mesh:m, x:w.x, z:w.z, i, dy }); });
+  drawStageScreen();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stageFx.slot = -1; }).catch(() => {});
+  (WORLD.audience || []).forEach(a => { const p = makePerson('audience'); placePerson(p, a); p.ang = Math.PI + rand(-0.25, 0.25); p.sp = 0; people.push(p); });
+}
+if (STAGE && STAGE.fest) festStage();
+else if (STAGE){
   const g = new THREE.Group(), W2 = STAGE.w, D2 = STAGE.d, put = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
   const dark = lamb('#23252b'), truss = lamb('#8d9299'), wood = lamb('#5a4636');
   put(new THREE.BoxGeometry(W2, 1.0, D2), dark, 0, 0.5, 0); put(new THREE.BoxGeometry(W2 - 0.3, 0.06, D2 - 0.3), wood, 0, 1.03, 0);
@@ -2634,14 +2819,17 @@ function updateExpo(dt){
   setBgmVol(0.9 * Math.pow(clamp(1 - ds / 150, 0, 1), 1.6));
   if (ds > 140) return;
   if (stageFx.slot !== showSlot()) drawStageScreen();
-  const nk = 0.1 + 0.2 * nightK;
-  stageFx.beams.forEach((b, i) => { b.rotation.z = Math.sin(T * 1.3 + i * 1.1) * 0.5; b.rotation.x = 0.35 + Math.sin(T * 0.9 + i * 0.7) * 0.3; b.material.opacity = nk; });
+  const nk = stageFx.fest ? 0.035 + 0.055 * nightK : 0.1 + 0.2 * nightK;
+  stageFx.beams.forEach((b, i) => { b.rotation.z = Math.sin(T * 1.3 + i * 1.1) * 0.5; b.rotation.x = (stageFx.bx || 1) * (0.35 + Math.sin(T * 0.9 + i * 0.7) * 0.3); b.material.opacity = nk; });
+  if (stageFx.fest){ const f = stageFx.fest; f.strips.offset.y = (T * 0.035) % 1;
+    /* về đêm: đèn giàn và viền neon sáng gắt hơn để có quầng, màn LED dịu bớt cho khỏi loá, sàn tự sáng */
+    if (!(Math.abs(f.nk - nightK) < 0.02)){ f.nk = nightK; f.floor.emissiveIntensity = 0.1 + 0.6 * nightK; f.lamps.opacity = 0.55 + 0.45 * nightK; f.lamps.color.setHex(0xffd896).multiplyScalar(1 + 1.2 * nightK); f.neon.color.setHex(0x5fe9f2).multiplyScalar(1 + 0.9 * nightK); const k = 1 - 0.24 * nightK; f.led.forEach(m => m.color.setScalar(k)); } }
   stageFx.bulbs.forEach((b, i) => { b.scale.setScalar(0.8 + 0.5 * Math.abs(Math.sin(T * 3 + i))); });
   if (stageFx.flowers){ const fe = 0.14 + 0.5 * nightK; stageFx.flowers.forEach(m => { m.emissiveIntensity = fe; }); }
   if (stageFx.foot) stageFx.foot.forEach((m, i) => m.color.setHSL((T * 0.25 + i / 14) % 1, 1, 0.6));
   if (stageFx.petals && ds < 70){ const pe = stageFx.petals, a = pe.pos, d2 = Math.min(dt, 0.1); for (let i = 0; i < pe.n; i++){ a[i * 3 + 1] -= d2 * (0.55 + (i % 5) * 0.13); a[i * 3] += Math.sin(T * 1.3 + i) * d2 * 0.45; if (a[i * 3 + 1] < 0.15) a[i * 3 + 1] = 8.6; } pe.attr.needsUpdate = true; }
   stageFx.performers.forEach(pf => {
-    const m = pf.mesh, u = m.userData; m.position.y = STAGE.y + 1.06 + Math.abs(Math.sin(T * 4 + pf.i)) * 0.05; m.rotation.y = ST_ROT + Math.sin(T * 0.8 + pf.i * 2) * 0.35;
+    const m = pf.mesh, u = m.userData; m.position.y = STAGE.y + 1.06 + (pf.dy || 0) + Math.abs(Math.sin(T * 4 + pf.i)) * 0.05; m.rotation.y = ST_ROT + Math.sin(T * 0.8 + pf.i * 2) * 0.35;
     if (u.nv){ if (ds < 80){ u.nv.setOver({ 'UpperArm.R':[-0.9 + Math.sin(T * 6 + pf.i) * 0.35, 0, 0], 'UpperArm.L':[-0.6 + Math.cos(T * 6 + pf.i) * 0.35, 0, 0] }); u.nv.tick('Idle', 0); } return; }
     if (u.armL && u.armR){ u.armL.rotation.x = -0.9 + Math.sin(T * 6 + pf.i) * 0.35; u.armR.rotation.x = -0.6 + Math.cos(T * 6 + pf.i) * 0.35; }
   });
@@ -4112,7 +4300,7 @@ function danceStart(){
   let c = Math.floor(danceBeat() / DN_BEATS) + 1; if ((c * DN_BEATS - danceBeat()) * d.spb < 1.6) c++;
   Object.assign(d, { on:true, c0:c, round:-1, score:0, combo:0, maxCombo:0, len:3, streak:0, seq:[], idx:0, hit:false, cnt:{ PERFECT:0, GREAT:0, COOL:0, BAD:0, MISS:0 }, done:false, move:null, moveT:0, spin:0, song:curSong().title,
     back:{ x:P.x, z:P.z, h:P.h, ang:P.ang, yaw, pitch, camDist } });
-  const dp = stW(-1.9 * STAGE.w / 14, Math.min(2.7, STAGE.d / 2 - 0.7)); P.x = dp.x; P.z = dp.z; P.h = STAGE.y + 1.06; P.j = 0; P.vy = 0; P.goto = null; P.ang = ST_ROT; yaw = ST_ROT; pitch = 0.3; camDist = innerHeight > innerWidth ? 14 : 10;
+  const dp = STAGE.fest ? stW(-6.4, 3) : stW(-1.9 * STAGE.w / 14, Math.min(2.7, STAGE.d / 2 - 0.7)); P.x = dp.x; P.z = dp.z; P.h = STAGE.y + 1.06; P.j = 0; P.vy = 0; P.goto = null; P.ang = ST_ROT; yaw = ST_ROT; pitch = 0.3; camDist = innerHeight > innerWidth ? 14 : 10;
   if (typeof runOn !== 'undefined' && runOn){ runOn = false; setRunBtn(); }
   const el = document.createElement('div'); el.id = 'dn';
   el.innerHTML = `<div class="dntop"><div><b id="dnScore">0</b><small id="dnInfo"></small></div><button class="dnx" data-dn="quit" aria-label="Thoát nhảy">×</button></div>
@@ -5092,7 +5280,8 @@ function bloomLoad(){
 }
 function bloomSize(){ if (!BLOOM.comp) return; BLOOM.comp.setPixelRatio(Math.min(renderer.getPixelRatio(), isTouch ? 1.3 : 2)); BLOOM.comp.setSize(W, H); }
 function bloomBuild(){
-  const opt = { type:THREE.HalfFloatType, format:THREE.RGBAFormat }, ms = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget;
+  const opt = { type:THREE.HalfFloatType, format:THREE.RGBAFormat, stencilBuffer:true },   /* có stencil thì bộ đệm độ sâu là 24 bit (mặc định 16 bit làm các mặt sát nhau bị sọc khi nhìn xa) */
+    ms = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget;
   const rt = ms ? new THREE.WebGLMultisampleRenderTarget(1, 1, opt) : new THREE.WebGLRenderTarget(1, 1, opt); if (ms) rt.samples = 4;
   const comp = new THREE.EffectComposer(renderer, rt);
   comp.addPass(new THREE.RenderPass(scene, camera));
