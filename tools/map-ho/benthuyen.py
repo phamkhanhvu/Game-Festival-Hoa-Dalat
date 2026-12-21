@@ -19,6 +19,13 @@ DOCKS = [('b_thuyta', 'Bến thuyền Thủy Tạ', -396, 590, lambda x, z: z >=
          ('b_doicu', 'Bến thuyền Đồi Cù', 100, 255), ('b_vuonhoa', 'Bến thuyền Vườn hoa', 500, -490)]
 RENTS = [('x_thuyta', 'Thuê xe Thủy Tạ', -330, 676), ('x_quangtruong', 'Thuê xe Quảng trường', -45, 618), ('x_thanhthuy', 'Thuê xe Thanh Thủy', -650, 345),
          ('x_doicu', 'Thuê xe Đồi Cù', -55, 332), ('x_vuonhoa', 'Thuê xe Vườn hoa', 520, -518)]
+# Thêm 21.12.2026 (anh Vũ: đi bộ giữa các điểm thuê xe quá xa): chia đều các quãng trống trên đường vòng hồ để hai điểm liền nhau cách không quá chừng 340 m.
+# Tên theo mốc gần nhất hoặc theo phía bờ hồ. Điểm mới còn phải cách băng ghế 8 m và cách điểm thuê xe khác 120 m; năm điểm đầu giữ nguyên chỗ cũ.
+# Mục thứ năm (nếu có): điều kiện thêm cho vị trí (điểm Cầu Ông Đạo không đặt trên đảo cỏ giữa vòng xoay).
+RENTS += [('x_ongdao', 'Thuê xe Cầu Ông Đạo', -824, 530, lambda x, z: math.hypot(x + 838, z - 527) > 22), ('x_bonam', 'Thuê xe Bờ Nam', -602, 591), ('x_yersin', 'Thuê xe Công viên Yersin', 240, 518),
+          ('x_dongnam', 'Thuê xe Bờ Đông Nam', 371, 224), ('x_bodong', 'Thuê xe Bờ Đông', 509, -81), ('x_dongbac', 'Thuê xe Bờ Đông Bắc', 674, -372),
+          ('x_cuoiho', 'Thuê xe Cuối hồ', 795, -642), ('x_daonho', 'Thuê xe Đảo nhỏ', 296, -378), ('x_bobac', 'Thuê xe Bờ Bắc', 310, -122),
+          ('x_sangolf', 'Thuê xe Sân golf', 180, 150), ('x_taybac', 'Thuê xe Bờ Tây Bắc', -384, 379)]
 WATER_Y = 0.0
 WATER_BLOCK = [[-394.0, 549.0, -379.6, 553.0]]          # bè thiên nga có sẵn cạnh Thủy Tạ: thuyền không chạy xuyên qua
 
@@ -58,6 +65,7 @@ def main(win, wout):
     print('ô đi tới được:', int(reach.sum()), '| mặt hồ:', int(lake.sum()), 'ô')
     objs = [(t['x'], t['z']) for t in j['trees']] + [(l['x'], l['z']) for l in j['lamps']]; objs = np.array(objs)
     keep = [(s['x'], s['z']) for s in j['stalls'].values()] + [(c['x'], c['z']) for c in j['checkins']] + [(j['spawn']['x'], j['spawn']['z']), (j['portal']['x'], j['portal']['z'])]; keep = np.array(keep)
+    seats = np.array([(b_[0], b_[1]) for b_ in j.get('benches', [])] + [(1e9, 1e9)])          # băng ghế ven hồ (gen_ho.py): điểm thuê xe không đè lên ghế
     def cell(x, z): return int(round(z - z0)), int(round(x - x0))
     def inb(a, b): return 0 <= a < nz and 0 <= b < nx
     # ---- bến thuyền
@@ -96,9 +104,15 @@ def main(win, wout):
     print('màu lòng đường trên bản đồ nhỏ:', rc.tolist(), '| ô đường:', int(road.sum()))
     droad, (ir, jr) = ndimage.distance_transform_edt(~road, return_indices=True)
     dblk = ndimage.distance_transform_edt(~blk)
+    soft = None                                          # lưới nhãn của gen_ho.py (stage.npz, labs.json cạnh tệp này): ô cỏ, công viên, bờ hồ
+    try:
+        import os; here = os.path.dirname(os.path.abspath(__file__)); LB = json.load(open(os.path.join(here, 'labs.json'))); LR = np.load(os.path.join(here, 'stage.npz'))['LR']
+        if LR.shape == (nz, nx): soft = np.isin(LR, [LB.index(l_) + 1 for l_ in ('bank', 'park', 'garden', 'grass', 'land', 'golf')])
+    except Exception as e: print('không đọc được lưới nhãn:', e)
+    if soft is None: print('!! thiếu stage.npz/labs.json của gen_ho.py: điểm thuê xe mới không được kiểm tra nền cỏ, vị trí có thể khác bản đã ghi')
     rents = []
-    for rid, name, tx, tz in RENTS:
-        ta, tb = cell(tx, tz); best = None
+    for ri, (rid, name, tx, tz, *more) in enumerate(RENTS):
+        ta, tb = cell(tx, tz); best = None; okp = more[0] if more else None; strict = ri >= 5          # điểm thêm sau: cả quầy và chỗ để xe nằm trên cỏ, không vướng cây, đèn, ghế
         for a in range(max(4, ta - 70), min(nz - 4, ta + 71)):
             for b in range(max(4, tb - 70), min(nx - 4, tb + 71)):
                 if not reach[a, b] or road[a, b] or dblk[a, b] < 4.0 or not (3.5 <= droad[a, b] <= 16): continue
@@ -107,6 +121,13 @@ def main(win, wout):
                 x, z = b + x0, a + z0
                 if np.hypot(objs[:, 0] - x, objs[:, 1] - z).min() < 3.6 or np.hypot(keep[:, 0] - x, keep[:, 1] - z).min() < 9.0: continue
                 if any(math.hypot(x - d_['x'], z - d_['z']) < 9 for d_ in docks): continue
+                if okp and not okp(x, z): continue
+                if strict:
+                    if np.hypot(seats[:, 0] - x, seats[:, 1] - z).min() < 8.0 or any(math.hypot(x - r_['x'], z - r_['z']) < 120 for r_ in rents): continue
+                    ang_ = math.atan2(jr[a, b] - b, ir[a, b] - a); c_, s_ = math.cos(ang_), math.sin(ang_)      # quầy quay mặt ra đường: (u, v) -> (x + c*u + s*v, z - s*u + c*v)
+                    du = (objs[:, 0] - x) * c_ - (objs[:, 1] - z) * s_; dv = (objs[:, 0] - x) * s_ + (objs[:, 1] - z) * c_
+                    if ((np.abs(du) < 4.1) & (dv > -2.6) & (dv < 2.1)).any(): continue                  # cây, đèn nằm trong chỗ đặt quầy và xe
+                    if soft is not None and not all(soft[cell(x + c_ * u_ + s_ * v_, z - s_ * u_ + c_ * v_)] for u_ in np.arange(-3.4, 3.41, 0.85) for v_ in np.arange(-1.9, 1.41, 0.55)): continue
                 # từ quầy ra tới mép đường gần nhất phải đi thẳng được, không vướng tường thấp hay bậc
                 ra, rb = ir[a, b], jr[a, b]; n_ = int(max(abs(ra - a), abs(rb - b))); okl = True; hp = H[a, b]
                 for q in range(1, n_):

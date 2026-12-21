@@ -498,7 +498,8 @@ def _lake_edge(p,n):
     while k_>0 and seg[k_-1][0] in _PAVED and a_-seg[k_-1][2]<0.3: k_-=1; a_=seg[k_][1]
     return dict(a=a_,b=b_,verge=dw-b_)
 # chỗ ghế phải tránh: cây, thông, đèn, bụi; điểm check-in, quầy, chỗ xuất hiện, cổng; công trình; bến thuyền và điểm thuê xe (benthuyen.py chọn sau bước này, đây là kết quả hiện tại)
-_BT=[(-396,597),(-624,341),(23,527),(89,233),(520,-482),(-330,676),(-45,613),(-654,341),(-92,269),(518,-523)]
+_BT=[(-396,597),(-624,341),(23,527),(89,233),(520,-482),(-330,676),(-45,613),(-654,341),(-92,269),(518,-523),
+     (-813,528),(-598,594),(240,499),(372,229),(512,-79),(670,-375),(798,-645),(292,-376),(308,-124),(174,144),(-384,373)]      # 5 bến, 5 điểm thuê xe đầu, 11 điểm thuê xe thêm 21.12.2026
 _KEEP=[(x_,z_,10.0) for x_,z_ in _BT]+[(c_['x'],c_['z'],6.0) for c_ in CHK]+[(v_['x'],v_['z'],7.0) for v_ in W['stalls'].values()]+[(W['spawn']['x'],W['spawn']['z'],8.0),(W['portal']['x'],W['portal']['z'],8.0),(W['balloon']['x'],W['balloon']['z'],3.0),(W['man']['x'],W['man']['z'],3.0)]
 _TR=np.array([[t_['x'],t_['z']] for t_ in trees]); _PN=np.array([[p_[0],p_[1]] for p_ in pines]); _LM=np.array([[l_['x'],l_['z']] for l_ in lamps]); _SM=np.array([[f_[0],f_[2]] for k_ in ('bush','plant') for f_ in W['flowers'].get(k_,[])]+[[1e9,1e9]])
 _SOLID=unary_union(list(SOL)+[LV.fp])

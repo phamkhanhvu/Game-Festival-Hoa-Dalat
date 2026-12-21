@@ -479,10 +479,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=1ea4fdee"></script>
+<script src="nv.js?v=bbe9ebd9"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '1ea4fdee'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'bbe9ebd9'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -531,7 +531,10 @@ const GR = (() => {
         if (s < 0.6 && k[o] !== 2) continue;   /* ô bờ sẵn có: giữ nguyên */
         k[o] = 0; h[o] = s <= fl ? ys : s >= fl + rm ? yp : Math.round(ys + (yp - ys) * (s - fl) / rm); top[o] = h[o]; } });
     (WORLD.rents || []).forEach(r => { const c = Math.cos(r.a), sn = Math.sin(r.a); for (let u = -1.5; u <= 1.5; u += 0.5) for (let v = -1.4; v <= -0.6; v += 0.4){ const i = Math.round(r.x + c * u + sn * v - X0), j = Math.round(r.z - sn * u + c * v - Z0); if (i >= 0 && j >= 0 && i < nx && j < nz) k[j * nx + i] = 2; } });
-  } else { h = new Int16Array(b64u8(WORLD.h).buffer); top = new Int16Array(b64u8(WORLD.top).buffer); k = b64u8(WORLD.k); }
+  } else { h = new Int16Array(b64u8(WORLD.h).buffer); top = new Int16Array(b64u8(WORLD.top).buffer); k = b64u8(WORLD.k);
+    /* quầy thuê xe (map Chợ): chặn các ô quầy như ở map hồ */
+    const X0 = WORLD.x0, Z0 = WORLD.z0, cs = WORLD.step;
+    (WORLD.rents || []).forEach(r => { const c = Math.cos(r.a), sn = Math.sin(r.a); for (let u = -1.5; u <= 1.5; u += cs / 2) for (let v = -1.4; v <= -0.6; v += cs / 2){ const i = Math.round((r.x + c * u + sn * v - X0) / cs), j = Math.round((r.z - sn * u + c * v - Z0) / cs); if (i >= 0 && j >= 0 && i < nx && j < nz) k[j * nx + i] = 3; } }); }
   const n = h.length;
   const ok = new Uint8Array(n);
   for (let i = 0; i < n; i++) ok[i] = (h[i] !== -32768 && k[i] !== 2 && k[i] !== 3) ? 1 : 0;
@@ -3392,7 +3395,8 @@ function portalAsk(){
   o.appendChild(box); document.body.appendChild(o);
 }
 /* ================= Thuyền trên hồ, bến thuyền và điểm thuê xe (map Hồ Xuân Hương) =================
-   Dữ liệu vị trí: WORLD.docks (5 bến), WORLD.rents (5 điểm thuê xe) do tools/map-ho/benthuyen.py chọn. Mọi thứ dựng lúc chạy, không nằm trong ho.glb.
+   Dữ liệu vị trí: WORLD.docks (5 bến), WORLD.rents (16 điểm thuê xe) do tools/map-ho/benthuyen.py chọn; map Chợ có WORLD.rents (4 điểm) do tools/map-cho/thuexe.py chọn. Mọi thứ dựng lúc chạy, không nằm trong tệp .glb.
+   Xe đang thuê lưu trong S.ride: thoát game hay sang map khác rồi quay lại vẫn còn xe (map không có điểm thuê xe thì đi bộ, xe chờ sẵn), tới khi bấm Trả xe.
    Thuyền thiên nga: lên ở bè nổi của bến, chạy trong vùng mặt hồ cách bờ từ 2 m, chỉ lên bờ được ở bến. Xe đạp, xe máy: thuê ở quầy, đi trên mọi chỗ đi bộ được, trả ở đâu cũng được. */
 const RIDE_ON = !!(WORLD.docks || WORLD.rents);
 const RIDE_PRICE = { boat:500, bike:300, moto:800 };
@@ -3507,7 +3511,7 @@ function rdBuildDocks(){
     list.forEach((s, i) => { o.position.set(s.x, WATER_Y, s.z); o.rotation.set(0, s.a, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; scene.add(im); });
   RIDE.swans = swans;
 }
-/* ---- dựng 5 điểm thuê xe ---- */
+/* ---- dựng các điểm thuê xe ---- */
 function rdBuildRents(){
   const bikeG = rdBikeGeo(), wheelG = rdWheelGeo(), scG = rdScooterGeo(), scW = rdWheelGeo(0.2, 0.06, '#1c1d20', '#3a3d44', 0.03), bikes = [], scoots = [];
   RIDE.geo = { bike:bikeG, wheel:wheelG, scooter:scG, swheel:scW };
@@ -3611,7 +3615,7 @@ function rideMesh(kind){
   for (const k in P0) P0[k].visible = k === kind;
   RIDE.g.visible = true; return P0[kind];
 }
-function rideStart(kind, site, free){
+function rideStart(kind, site, free, quiet){
   if (RIDE.kind || !RIDE_ON) return false;
   if (typeof DANCE !== 'undefined' && DANCE.on) return false;
   if (S.cartPush){ toast('Bạn đang đẩy xe hàng. Đỗ xe hàng lại rồi hãy thuê xe hoặc lên thuyền.'); return false; }
@@ -3622,13 +3626,14 @@ function rideStart(kind, site, free){
   RIDE.kind = kind; RIDE.v = 0; RIDE.ph = 0; RIDE.spin = 0; RIDE.lean = 0; P.goto = null; P.j = 0; P.vy = 0;
   if (typeof runOn !== 'undefined' && runOn){ runOn = false; setRunBtn(); }
   if (kind === 'boat'){ RIDE.from = site; P.x = site.board.x; P.z = site.board.z; P.h = WATER_Y; P.y = WATER_Y; P.ang = Math.atan2(site.nx, site.nz); toast('Lên thuyền rồi! Dạo hồ thoải mái, ghé bến nào cũng lên bờ được.', 'gold'); }
-  else toast(kind === 'bike' ? 'Đã thuê xe đạp. Trả xe ở đâu cũng được.' : 'Đã thuê xe máy. Trả xe ở đâu cũng được.', 'gold');
+  else { S.ride = { k:kind };   /* nhớ xe đang thuê: thoát game hay sang map khác rồi quay lại vẫn còn xe, cho tới khi bấm Trả xe */
+    if (!quiet) toast(kind === 'bike' ? 'Đã thuê xe đạp. Trả xe ở đâu cũng được.' : 'Đã thuê xe máy. Trả xe ở đâu cũng được.', 'gold'); }
   ctxKey = ''; return true;
 }
 function rideStop(silent){
   const k = RIDE.kind; if (!k) return false;
   if (k === 'boat'){ const d = RIDE.near || (silent ? RIDE.from : null); if (!d){ toast('Chỉ lên bờ được ở bến thuyền.'); return false; } P.x = d.mid.x; P.z = d.mid.z; const g = hAt(P.x, P.z); P.h = g > -50 ? g : d.y; P.y = P.h; P.ang = Math.atan2(-d.nx, -d.nz); if (!silent) toast('Đã lên bờ ở ' + d.name + '.'); }
-  else if (!silent) toast(k === 'bike' ? 'Đã trả xe đạp.' : 'Đã trả xe máy.');
+  else if (!silent){ delete S.ride; toast(k === 'bike' ? 'Đã trả xe đạp.' : 'Đã trả xe máy.'); }   /* silent (lên sân khấu nhảy, vào đua): chỉ tạm cất xe, S.ride còn nguyên */
   RIDE.kind = null; RIDE.v = 0; P.goto = null; if (RIDE.g) RIDE.g.visible = false;
   const u = playerMesh.userData; if (u.nv) u.nv.setOver(null);
   ctxKey = ''; return true;
@@ -3667,6 +3672,9 @@ function rideTick(dt){
     bd = 5; (WORLD.rents || []).forEach(r => { const dd = Math.hypot(P.x - r.front.x, P.z - r.front.z); if (dd < bd){ bd = dd; R.rent = r; } });
   }
   if (R.kind && R.kind !== 'boat' && ((typeof DANCE !== 'undefined' && DANCE.on) || (window.MG && MG.raceOn()))) rideStop(true);
+  /* xe đang thuê tự có lại: vừa vào game, vừa sang map có điểm thuê xe, hoặc vừa nhảy, đua xong. Không tính tiền lần nữa. */
+  if (!R.kind && S.ride && (S.ride.k === 'bike' || S.ride.k === 'moto') && R.geo && !S.cartPush && !(typeof DANCE !== 'undefined' && DANCE.on) && !(window.MG && MG.busy()) && P.vy === 0 && P.j <= 0){
+    const k = S.ride.k; if (rideStart(k, null, true, true) && !R.back){ R.back = 1; toast('Bạn vẫn đang thuê ' + (k === 'bike' ? 'xe đạp' : 'xe máy') + '. Trả xe ở đâu cũng được.', 'gold'); } }
   rdCullT -= dt; if (rdCullT <= 0){ rdCullT = 0.5; for (const s of R.sites) s.g.visible = Math.hypot(P.x - s.x, P.z - s.z) < 260; }
 }
 function rideCtx(el){
@@ -3677,7 +3685,7 @@ function rideCtx(el){
   else if (R.kind){ key = 'rd:' + R.kind; name = RIDE_K[R.kind].name; lv = 'Đang thuê'; stats = 'Đi được ở mọi nơi đi bộ được. Trả xe ở đâu cũng được.'; btns = '<button class="gbtn blue" data-act="rdoff">Trả xe<small>xuống đi bộ</small></button>'; }
   else if (R.dock){ const ok = S.coins >= RIDE_PRICE.boat; key = 'rd:dock:' + R.dock.id + ':' + ok; name = R.dock.name; lv = 'Thuyền thiên nga đạp nước'; stats = 'Thuê một chiếc dạo quanh hồ, lên bờ ở bất kỳ bến nào trong ' + WORLD.docks.length + ' bến.';
     btns = '<button class="gbtn ' + (ok ? 'green' : 'poor') + '" data-act="rdboat">Lên thuyền<small>' + fmt(RIDE_PRICE.boat) + ' xu / lượt</small></button>'; }
-  else if (R.rent){ const o1 = S.coins >= RIDE_PRICE.bike, o2 = S.coins >= RIDE_PRICE.moto; key = 'rd:rent:' + R.rent.id + ':' + o1 + o2; name = R.rent.name; lv = 'Xe đạp · Xe máy'; stats = 'Thuê xe đi vòng quanh hồ cho nhanh. Trả xe ở đâu cũng được.';
+  else if (R.rent){ const o1 = S.coins >= RIDE_PRICE.bike, o2 = S.coins >= RIDE_PRICE.moto; key = 'rd:rent:' + R.rent.id + ':' + o1 + o2; name = R.rent.name; lv = 'Xe đạp · Xe máy'; stats = (BIGMAP ? 'Thuê xe đi vòng quanh hồ cho nhanh.' : 'Thuê xe đi quanh khu chợ cho nhanh.') + ' Trả xe ở đâu cũng được.';
     btns = '<button class="gbtn ' + (o1 ? 'green' : 'poor') + '" data-act="rdbike">Thuê xe đạp<small>' + fmt(RIDE_PRICE.bike) + ' xu · nhanh gấp đôi đi bộ</small></button><button class="gbtn ' + (o2 ? 'blue' : 'poor') + '" data-act="rdmoto">Thuê xe máy<small>' + fmt(RIDE_PRICE.moto) + ' xu · nhanh gấp ba</small></button>'; }
   else return false;
   el.hidden = false; if (ctxKey !== key){ ctxKey = key; $('cName').textContent = name; $('cLv').textContent = lv; $('cStats').innerHTML = stats; $('cBtns').innerHTML = btns; } return true;
@@ -3686,7 +3694,8 @@ function rideAct(a){ const R = RIDE; if (a === 'rdoff') rideStop(); else if (a =
 function placeRide(){ if (!RIDE_ON) return; (WORLD.docks || []).forEach(d => place(d.lbl, d.x, d.lblY, d.z, 70)); (WORLD.rents || []).forEach(r => place(r.lbl, r.x, r.lblY, r.z, 60)); }
 function rideMini(g){ if (!RIDE_ON) return; g.lineWidth = 1.2; g.strokeStyle = '#ffffff';
   (WORLD.docks || []).forEach(d => { g.fillStyle = '#1f6fd0'; g.beginPath(); g.arc(d.x, d.z, 6, 0, TAU); g.fill(); g.stroke(); });
-  (WORLD.rents || []).forEach(r => { g.fillStyle = '#f0802c'; g.fillRect(r.x - 5, r.z - 5, 10, 10); g.strokeRect(r.x - 5, r.z - 5, 10, 10); }); }
+  const u = BIGMAP ? 5 : 2.8; if (!BIGMAP) g.lineWidth = 0.7;   /* map nhỏ (Chợ): ô vuông cam nhỏ hơn cho vừa tỉ lệ bản đồ */
+  (WORLD.rents || []).forEach(r => { g.fillStyle = '#f0802c'; g.fillRect(r.x - u, r.z - u, u * 2, u * 2); g.strokeRect(r.x - u, r.z - u, u * 2, u * 2); }); }
 if (RIDE_ON){ try { rdBuildDocks(); rdBuildRents(); rdLake(); } catch(e){ console.error('ride', e); } }
 function updatePortal(dt){
   if (!portalFx.g) return;

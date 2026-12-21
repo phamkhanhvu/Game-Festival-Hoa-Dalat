@@ -147,3 +147,14 @@ và hai tấm hẻm phía công viên không được cắt theo mép dải đư
   (loang từ điểm xuất phát, bậc tối đa 52 cm): số ô đứng được trước và sau bằng nhau (352 198), không mất ô nào; cả 13 444 ô trong lòng đường đều đứng được.
 - Không đụng: công trình, cây, đèn, tường kè công viên, 12 gian thương hiệu (cao độ gian giữ nguyên), nửa đông của đường.
 - Chạy lại lần hai trên kết quả: không cắt, không hạ thêm gì.
+
+## Điểm thuê xe đạp, xe máy (21.12.2026)
+`thuexe.py` chọn 4 điểm thuê xe rồi ghi mục `rents` vào `world_cho.js` (không đụng tới `market.glb`): `python3 tools/map-cho/thuexe.py world_cho.js world_cho.js`.
+Quầy, xe đậu, bảng thuê xe và cách chạy xe dùng chung mã với map hồ trong `index.html`; map Chợ chỉ cần có `WORLD.rents` là bật (`RIDE_ON`). Ô quầy được chặn lúc nạp lưới đi lại.
+- Thuê xe Nguyễn Thị Minh Khai (76; 176): đặt tay vào khoảng trống giữa hai nhóm gian thương hiệu, cùng hàng với các gian, lưng dựa tường công viên. Cách chỗ xuất hiện chừng 70 m.
+  Quanh chỗ xuất hiện không có chỗ nào ngoài lòng đường: mép tây là dãy gian tài trợ, mép đông là dãy sạp có mái, còn trong công viên thì quầy khuất sau gian hàng và dưới tán cây.
+- Thuê xe Chợ đêm (77; 54), Thuê xe Chợ Đà Lạt (3; 24, chân cầu thang chợ), Thuê xe Khu Hòa Bình (−50; −34, trên ô đậu xe cạnh quảng trường): máy tự tìm quanh điểm mong muốn.
+  Điều kiện: cả chỗ đặt quầy đi tới được, không nằm trên lòng đường (theo màu bản đồ nhỏ), nền chênh không quá 22 cm, cách làn xe chạy từ 2,5 m, không vướng cây, chậu, cờ trong dữ liệu,
+  cách quầy hàng, gian hàng, ki-ốt, điểm check-in, sân khấu, khán giả, con tem, cổng, chỗ xuất hiện từ 8 m, cách điểm thuê xe khác từ 60 m.
+- Lưu ý: cây trong công viên nằm sẵn trong `market.glb`, không có trong `world_cho.js`, nên máy không biết tán cây; chỗ nào đặt mới phải chụp xem lại trong game.
+Đã thử trong máy: cả 4 quầy hiện đúng chỗ, có đường từ chỗ xuất hiện tới từng quầy, đi bộ thẳng vào quầy thì bị chặn, thuê xe đạp ở Khu Hòa Bình rồi lên sân khấu nhảy thì xe tạm cất và nhảy xong có lại.

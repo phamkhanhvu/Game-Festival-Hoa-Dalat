@@ -85,9 +85,24 @@ Cách đặt mới (khối "băng ghế ven hồ" gần cuối `gen_ho.py`, ch�
 - Kết quả: 94 ghế (trước 74). Mỗi ghế cách lòng đường từ 4 m, mép trước ghế cách mặt nước 0,55…31 m, hướng nhìn lệch hướng ra mép nước gần nhất nhiều nhất 43°; hai ghế liền nhau cách 28…234 m
   (đoạn dài không ghế là nơi lối lát chạy sát kè, không có dải cỏ).
 - `world_ho.js` có thêm `benches`: mỗi ghế `[x, z, trục x, trục z]`. Game thêm hai vòng chặn bán kính 0,45 m dọc thân ghế (`PROPS` trong `index.html`), nên không còn đi hay chạy xe xuyên qua ghế.
-  Lưới đi lại (`blk`) không đổi, vì vậy `benthuyen.py` vẫn chọn đúng 5 bến và 5 điểm thuê xe như cũ.
+  Lưới đi lại (`blk`) không đổi, vì vậy `benthuyen.py` vẫn chọn đúng 5 bến và 5 điểm thuê xe như cũ (nay có 16 điểm thuê xe, xem mục cuối).
 
 Sinh lại lần này còn kéo theo hai thay đổi nhỏ không liên quan tới ghế: hai cột đèn của Quảng trường trên map hồ theo vị trí mới trong `world.js` (đã dời khi dựng sân khấu Festival),
 và ảnh atlas nén lại lệch vài điểm ảnh do phiên bản Pillow khác. Lưới mặt đất, mặt nước và mọi vật thể khác giống hệt bản trước.
 
 Đã thử trong máy: đi từ lối đi vào ghế thì dừng cách tâm ghế 0,7 m; đi dọc lối đi sau lưng ghế không vướng; có đường từ chỗ xuất hiện tới ghế gần nhất; cây thông Noel, bến thuyền, điểm thuê xe giữ nguyên chỗ.
+
+## Thêm điểm thuê xe và nhớ xe đang thuê (21.12.2026)
+Anh Vũ báo: đang thuê xe, thoát ra vào lại thì mất xe, đi bộ giữa các điểm thuê xe quá xa.
+- **Nhớ xe đang thuê** (`index.html`): khi thuê xe đạp hoặc xe máy, game ghi `S.ride = { k }` vào tiến trình. Tải lại trang, hoặc sang map khác rồi quay lại, `rideTick` tự cho lên lại xe, không tính tiền lần nữa.
+  Chỉ bấm "Trả xe" mới xoá `S.ride`. Lên sân khấu nhảy hay vào trò chơi nhỏ thì xe tạm cất (`rideStop(true)`), xong lại có xe. Map không có điểm thuê xe (Quảng trường, Nông trại) thì đi bộ, xe vẫn được nhớ.
+  Thuyền thiên nga giữ như cũ: thoát game lúc đang ngồi thuyền thì lần sau đứng ở bè của bến đã lên.
+- **16 điểm thuê xe quanh hồ** (trước 5): `benthuyen.py` thêm 11 điểm, chia đều các quãng trống trên đường vòng hồ để hai điểm liền nhau cách không quá chừng 340 m (trước đó quãng dài nhất hơn 2 km).
+  Điểm mới: Cầu Ông Đạo, Bờ Nam, Công viên Yersin, Bờ Đông Nam, Bờ Đông, Bờ Đông Bắc, Cuối hồ, Đảo nhỏ, Bờ Bắc, Sân golf, Bờ Tây Bắc. Năm điểm cũ và năm bến thuyền giữ nguyên chỗ.
+  Điểm mới chọn kỹ hơn điểm cũ: cả quầy lẫn chỗ để xe nằm trên cỏ ngay sau vỉa hè (đọc lưới nhãn `stage.npz`, `labs.json` do `gen_ho.py` ghi cạnh tệp; thiếu thì bỏ qua bước này và in cảnh báo),
+  cây và đèn nằm ngoài chỗ đặt quầy, cách băng ghế từ 8 m, cách điểm thuê xe khác từ 120 m. Điểm Cầu Ông Đạo có thêm điều kiện không đặt trên đảo cỏ giữa vòng xoay.
+- Thứ tự sinh lại: `gen_ho.py` (ghi `ho.glb`, `world_ho.js`, `stage.npz`) rồi `benthuyen.py world_ho.js world_ho.js`. Chạy đúng thứ tự này ra lại đúng `world_ho.js` trong kho.
+  Toạ độ 5 bến và 16 điểm thuê xe được ghi lại trong `_BT` của `gen_ho.py` để băng ghế tránh; điểm mới cách ghế gần nhất từ 18 m nên 94 băng ghế không đổi chỗ.
+
+Đã thử trong máy: thuê xe máy ở điểm Công viên Yersin bằng nút trên bảng (trừ 800 xu), tải lại trang vẫn ngồi xe đúng chỗ cũ và không bị trừ tiền lần nữa; sang map Chợ vẫn có xe; sang Quảng trường thì đi bộ,
+quay lại Chợ có xe; bấm Trả xe rồi tải lại thì đi bộ. Có đường từ chỗ xuất hiện tới cả 16 điểm.
