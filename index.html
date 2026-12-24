@@ -3419,8 +3419,8 @@ const CART = byId.xeday || null;   /* chỉ map Quảng trường có xe đẩy 
 let cartQ = 0;
 /* khu trung tâm sân dưới (sân khấu, gian thương hiệu, lối vào) không cho đỗ xe hàng rong */
 const cartHot = (x, z) => x > 54 && x < 180 && z > -76 && z < -21 && hAt(x, z) < 1.5;
-/* xe đỗ sai chỗ (ví dụ lưu từ bản cũ ở giữa sân) thì về chỗ mặc định ở rìa phía tây */
-if (CART && cartHot(CART.x, CART.z)){ CART.x = CART_HOME.x; CART.z = CART_HOME.z; CART.y = Math.max(0, hAt(CART.x, CART.z)); if (S.cart) S.cart = { x:CART.x, z:CART.z }; }
+/* xe đỗ sai chỗ (lưu từ bản cũ ở giữa sân, hoặc nay trùng chỗ một quầy mới thêm) thì về chỗ mặc định ở rìa phía tây */
+if (CART && (cartHot(CART.x, CART.z) || (!S.cartPush && STALLS.some(s => s !== CART && Math.hypot(s.x - CART.x, s.z - CART.z) < 7)))){ CART.x = CART_HOME.x; CART.z = CART_HOME.z; CART.y = Math.max(0, hAt(CART.x, CART.z)); if (S.cart) S.cart = { x:CART.x, z:CART.z }; }
 function cartSet(x, z, ang){
   if (!CART){ return; }
   const d = CART, gy = hAt(x, z); d.x = x; d.z = z; d.y = gy > -50 ? gy : 0;
