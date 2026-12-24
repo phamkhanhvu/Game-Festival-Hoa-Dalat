@@ -1,0 +1,7 @@
+{
+  "name": "mau3d-build",
+  "private": true,
+  "type": "module",
+  "description": "Nén các bộ mẫu 3D (cây, khóm hoa, sân khấu, nhân vật) của game DalatEvent thành tệp nhẹ cho điện thoại",
+  "dependencies": { "meshoptimizer": "^0.22.0" }
+}

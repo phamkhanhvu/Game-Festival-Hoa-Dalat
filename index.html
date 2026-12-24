@@ -522,10 +522,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=03fed9cc"></script>
+<script src="nv.js?v=c0ed8771"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '03fed9cc'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'c0ed8771'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -547,7 +547,8 @@ const LOAD = (() => {
     { k:'map', now:'Đang tải bản đồ ' + mapT + '…', w:{ cho:10.2, ho:12.8, farm:2.7 }[MAP] || 4.6 },
     { k:'nv', now:'Đang tải nhân vật…', w:1.3 },
     { k:'kiot', now:'Đang tải kiot và quầy hàng…', w:1.95 },
-    { k:'decor', now:'Đang tải cây cối, hoa, đèn đường, xe cộ…', w:3.2 },
+    { k:'cayhoa', now:'Đang tải cây và hoa Đà Lạt…', w:1.67 },
+    { k:'decor', now:'Đang tải đèn đường, xe cộ…', w:3.2 },
     { k:'scene', now:'Đang dựng cảnh…', w:0.5 } ];
   const el = $('kiot-load'), after = []; let dirty = true, lastT = performance.now(), failed = false;
   steps.forEach(st => { st.f = 0; st.s = 0; });
@@ -1640,7 +1641,7 @@ function loadModel(){
   }).then(() => {
     scene.add(model); buildFlags(); if (FARM) farmModelReady(); LOAD.done('map'); document.body.dataset.ready = '1';
     const settle = pr => Promise.resolve(pr).catch(() => {});
-    NV_P.catch(() => {})
+    NV_P.catch(() => {}).then(() => settle(CAYHOA_P))
       .then(() => loadDecor(packP)).then(() => LOAD.done('decor'), e => { console.warn('decor', e); LOAD.done('decor', false); LOAD.then(() => toast('Không tải được cây cối, xe cộ: ' + (e && e.message || e))); })
       /* chờ nốt kiot và phông chữ (bảng tên quầy vẽ bằng phông này), tối đa 5 giây cho phông */
       .then(() => Promise.all([settle(KIOT_P), settle(Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 5000))]))]))
@@ -5110,6 +5111,48 @@ function takePhoto(){
 const DECOR = { protos:{}, meshes:[], traffic:[] };
 /* biến thể đổi màu: mai anh đào, phượng tím, các luống hoa, cẩm tú cầu */
 const DECOR_TINT = { sakura:['tree_a', { Green:'#f3a3c6' }], jacaranda:['tree_c', { Green:'#a184d8' }], flowers_pink:['flowers', { Cyan:'#ff7fb0', Yellow:'#ffe680' }], flowers_red:['flowers', { Cyan:'#e9503f', Yellow:'#ffd24a' }], flowers_violet:['flowers', { Cyan:'#b57be6', Yellow:'#ffffff' }], hydrangea:['bush_berry', { Berry:'#86aef5' }] };
+/* ===== Bộ cây và khóm hoa Đà Lạt (cayhoa.glb, dựng bằng tools/mau3d/build_cayhoa.mjs từ 10 cây + 10 khóm hoa của chủ dự án) =====
+   c01 Thông ba lá · c02 Thông cô đơn · c03 Tùng tháp · c04 Mai anh đào · c05 Phượng tím · c06 Mimosa · c07 Hồng Đà Lạt · c08 Cẩm tú cầu · c09 Dã quỳ · c10 Atisô (bụi)
+   h01 Cẩm tú cầu · h02 Dã quỳ · h03 Hồng · h04 Lavender · h05 Cúc trắng · h06 Tulip · h07 Sao nhái · h08 Vạn thọ · h09 Dạ yến thảo · h10 Hoa Festival (khóm hoa)
+   CAY_OF: loại cây, bụi cũ trong dữ liệu bản đồ → [mẫu mới, tỉ trọng]; nhiều mẫu thì chia theo thứ tự cho đa dạng.
+   HOA_OF: màu chấm hoa cũ → các khóm hoa mới. Chấm hoa rất dày (cả nghìn chấm) còn khóm mới nhiều mặt hơn, nên cứ 4 chấm thì 1 chấm thành khóm mới,
+   và khóm, bụi mới chỉ vẽ khi người chơi ở gần (near, mét); các chấm còn lại vẫn là thảm hoa nhỏ như cũ. Không tải được cayhoa.glb thì dùng cây cũ trong decor.json. */
+const CAYHOA = { ok:false };
+const CAY_OF = { pine_a:[['c01', 1]], pine_b:[['c02', 1]], birch:[['c03', 1]], sakura:[['c04', 4], ['c06', 1], ['c07', 1]], jacaranda:[['c05', 1]], tree_b:[['c06', 2], ['c07', 1]],
+  hydrangea:[['c08', 1]], bush:[['c09', 1], ['c08', 1]], plant:[['c10', 1]], flowers_pink:[['h03', 1], ['h07', 1]], flowers_red:[['h06', 1]], flowers_violet:[['h04', 1], ['h09', 1]] };
+const HOA_OF = { dot_pink:['h03', 'h07'], dot_yellow:['h02'], dot_violet:['h04', 'h01', 'h09'], dot_red:['h06'], dot_white:['h05'], dot_orange:['h08'] };
+const CAYHOA_NEAR = id => id[0] === 'h' ? 30 : id >= 'c08' ? 45 : 0;   /* khóm hoa, bụi: chỉ vẽ trong tầm này (0 = cây lớn, luôn vẽ như cũ) */
+const CAYHOA_P = loadBin('cayhoa.glb', f => LOAD.part('cayhoa', f), 1.67e6).then(parseGlb).then(g => {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide });
+  g.scene.children.forEach(n => { const m = n.isMesh ? n : n.children.find(c => c.isMesh); if (!m) return;
+    /* toạ độ trong tệp là số nguyên 16 bit đã chuẩn hoá; nút mang phép co giãn và dời. Đổi ra mét (gốc ở mặt đất) để rải bằng InstancedMesh */
+    const src = m.geometry, P = src.attributes.position, N = src.attributes.normal, n3 = P.count, pos = new Float32Array(n3 * 3), nor = new Float32Array(n3 * 3), sc = n.scale, tr = n.position;
+    let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9, mxy = 0;
+    for (let i = 0; i < n3; i++){ const x = P.getX(i) / 32767 * sc.x + tr.x, y = P.getY(i) / 32767 * sc.y + tr.y, z = P.getZ(i) / 32767 * sc.z + tr.z; pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (z < mnz) mnz = z; if (z > mxz) mxz = z; if (y > mxy) mxy = y;
+      let a = N.getX(i) / sc.x, b = N.getY(i) / sc.y, c = N.getZ(i) / sc.z; const l = Math.hypot(a, b, c) || 1; nor[i * 3] = a / l; nor[i * 3 + 1] = b / l; nor[i * 3 + 2] = c / l; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', src.attributes.color); geo.setIndex(src.index); geo.computeBoundingSphere();
+    DECOR.protos['n_' + n.name] = { parts:[{ g:geo, m:mat }], h:mxy, len:Math.max(mxx - mnx, mxz - mnz) }; });
+  CAYHOA.ok = ['c01', 'c04', 'h01', 'h10'].every(k => DECOR.protos['n_' + k]); if (!CAYHOA.ok) throw new Error('cayhoa.glb thiếu mẫu');
+});
+CAYHOA_P.then(() => LOAD.done('cayhoa'), e => { console.warn('cayhoa', e); LOAD.done('cayhoa', false); });
+/* rải một loại cây/bụi cũ bằng mẫu mới; trả về false nếu loại này không có mẫu mới (hoặc chưa tải được) */
+function cayPlace(key, list, opt){
+  const map = CAYHOA.ok && CAY_OF[key]; if (!map || !list.length) return false;
+  const tot = map.reduce((q, m) => q + m[1], 0), by = map.map(() => []);
+  list.forEach((a, i) => { let r = (i * 7 + 3) % tot, j = 0; while (r >= map[j][1]){ r -= map[j][1]; j++; } by[j].push(a); });
+  map.forEach((m, j) => { if (by[j].length) decorPlace('n_' + m[0], by[j], Object.assign({}, opt, CAYHOA_NEAR(m[0]) ? { near:CAYHOA_NEAR(m[0]) } : null)); });
+  return true;
+}
+/* chấm hoa: cứ 4 chấm thì 1 chấm thành khóm hoa mới (quanh sân khấu là khóm Hoa Festival); trả về các chấm còn lại để rải như cũ */
+function hoaPlace(key, list){
+  const ids = CAYHOA.ok && S.gfx !== 'low' && HOA_OF[key]; if (!ids) return list;
+  const rest = [], by = {}, st = WORLD.stage;
+  list.forEach((a, i) => { if ((i * 5 + 1) % 4){ rest.push(a); return; }
+    const id = st && Math.hypot(a[0] - st.x, a[2] - st.z) < 42 ? 'h10' : ids[(i >> 2) % ids.length]; (by[id] || (by[id] = [])).push([a[0], a[1], a[2], a[3], Math.max(0.6, a[4] * 1.5)]); });
+  for (const id in by) decorPlace('n_' + id, by[id], { near:CAYHOA_NEAR(id) });
+  return rest;
+}
 /* khóm hoa nhỏ tự dựng (3 khối đa diện, 60 tam giác) để trải thảm hoa dày mà vẫn nhẹ máy */
 const DOT_COL = { dot_pink:'#f08fb8', dot_yellow:'#f4cf45', dot_violet:'#a98be0', dot_red:'#e2594b', dot_white:'#f5f1e8', dot_orange:'#f39a3d' };
 function dotProto(hex){
@@ -5173,8 +5216,9 @@ const DECOR_FAR = key => key === 'grass' || key === 'plant' ? 45 : key === 'bush
 function decorPlace(key, list, opt){
   if (!list || !list.length) return;
   /* bản đồ lớn: chia theo ô 240 đơn vị, mỗi ô một cụm, để máy bỏ vẽ từng cụm khi khuất khung hình hoặc ở quá xa (xem decorCull) */
-  if (BIGMAP && list.length > 12 && !(opt && opt.one)){
-    const cs = DECOR_CELL(key), cells = new Map(); list.forEach(a => { const k = Math.floor(a[0] / cs) * 4099 + Math.floor(a[2] / cs); (cells.get(k) || (cells.set(k, []), cells.get(k))).push(a); });
+  const near = opt && opt.near;
+  if ((BIGMAP || near) && list.length > 12 && !(opt && opt.one)){
+    const cs = near ? 26 : DECOR_CELL(key), cells = new Map(); list.forEach(a => { const k = Math.floor(a[0] / cs) * 4099 + Math.floor(a[2] / cs); (cells.get(k) || (cells.set(k, []), cells.get(k))).push(a); });
     if (cells.size > 1){ cells.forEach(l => decorPlace(key, l, Object.assign({}, opt, { one:true }))); return; }
   }
   const p = DECOR.protos[key], d = new THREE.Object3D(), byLen = opt && opt.len;
@@ -5185,14 +5229,14 @@ function decorPlace(key, list, opt){
     list.forEach((a, i) => { d.position.set(a[0], a[1], a[2]); d.rotation.set(0, a[3], 0); d.scale.setScalar(a[4] / (byLen ? p.len : p.h)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, list[0][1], cz), r + 14); /* để máy bỏ vẽ cả cụm khi ra ngoài khung hình */
     im.instanceMatrix.needsUpdate = true; im.castShadow = !!(opt && opt.shadow); im.receiveShadow = false; im.userData.decorShadow = im.castShadow;
-    if (BIGMAP){ im.userData.far = { x:cx, z:cz, r:r + DECOR_FAR(key) };
+    if (BIGMAP || near){ im.userData.far = { x:cx, z:cz, r:r + (near || DECOR_FAR(key)) };
       let y0 = 1e9, y1 = -1e9; list.forEach(a => { y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1] + a[4]); }); g.boundingSphere.center.y = (y0 + y1) / 2; g.boundingSphere.radius = Math.hypot(r + 14, (y1 - y0) / 2 + 2); im.frustumCulled = true; }
     scene.add(im); DECOR.meshes.push(im);
   });
 }
 /* bản đồ lớn: ẩn cụm vật trang trí ở xa người chơi (chấm hoa 140, cột đèn 230, cây 340 đơn vị tính từ mép cụm); gọi thưa, nửa giây một lần */
 let decorCullT = 0;
-function decorCull(dt){ if (!BIGMAP) return; decorCullT -= dt; if (decorCullT > 0) return; decorCullT = 0.5;
+function decorCull(dt){ decorCullT -= dt; if (decorCullT > 0) return; decorCullT = BIGMAP ? 0.5 : 0.3;
   for (const m of DECOR.meshes){ const f = m.userData.far; if (f) m.visible = Math.hypot(P.x - f.x, P.z - f.z) < f.r; }
   if (PLZ){ const dq = Math.hypot(P.x - PLZ.userData.c.x, P.z - PLZ.userData.c.z), sh = dq < 300; PLZ.visible = dq < 1250;
     /* bóng đổ của quảng trường chỉ bật khi đứng gần: các lưới của mô hình trùm cả quảng trường nên ở xa vẫn lọt vào vùng dựng bóng quanh người chơi */
@@ -5260,10 +5304,10 @@ function loadDecor(packP){
   if (!THREE.GLTFLoader) return Promise.reject(new Error('thiếu GLTFLoader'));
   const low = S.gfx === 'low', treeKeys = [...new Set(WORLD.trees.map(t => t.k))].filter(k => k !== 'thu'), dotKeys = Object.keys(WORLD.flowers), tk = [...new Set(TRAFFIC.map(t => t[0]).concat(ROUTE_VEH.map(v => v.key)))];
   return (packP || loadJson('decor.json')).then(pack =>
-    [...treeKeys, ...dotKeys, 'lamp', ...tk].reduce((q, k) => q.then(() => decorParse(pack, k)), Promise.resolve())
+    [...treeKeys, ...dotKeys, 'lamp', ...tk].filter(k => !(CAYHOA.ok && CAY_OF[k])).reduce((q, k) => q.then(() => decorParse(pack, k)), Promise.resolve())
   ).then(() => {
-    treeKeys.forEach(k => decorPlace(k, WORLD.trees.filter(t => t.k === k).map(t => [t.x, t.y - 0.05, t.z, t.a, t.s]), { shadow:true }));
-    dotKeys.forEach(k => { let list = WORLD.flowers[k]; if (low) list = list.filter((_, i) => i % 2 === 0); if (list.length) decorPlace(k, list, {}); });
+    treeKeys.forEach(k => { const list = WORLD.trees.filter(t => t.k === k).map(t => [t.x, t.y - 0.05, t.z, t.a, t.s]); if (!cayPlace(k, list, { shadow:true })) decorPlace(k, list, { shadow:true }); });
+    dotKeys.forEach(k => { let list = WORLD.flowers[k]; if (low) list = list.filter((_, i) => i % 2 === 0); if (cayPlace(k, list, {})) return; list = hoaPlace(k, list); if (list.length) decorPlace(k, list, {}); });
     decorPlace('lamp', WORLD.lamps.map(l => [l.x, l.y, l.z, 0, 5.6]), { shadow:true });
     TRAFFIC.forEach((t, i) => { if (!low || i % 2 === 0) decorVehicle(...t); });
     ROUTE_VEH.forEach((v, i) => { if (low && i % 2) return; const p = DECOR.protos[v.key]; if (!p) return; const g = new THREE.Group(); p.parts.forEach(pt => g.add(new THREE.Mesh(pt.g, pt.m))); if (v.key === 'moto') addRider(g, p, v.len); g.scale.setScalar(v.len / p.len); scene.add(g); v.g = g; updateRouteVeh(v, 0); });
@@ -5718,7 +5762,7 @@ window.FB_READY.then(cloudInit);
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
 window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
-Object.assign(window.__game, { LOAD, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
+Object.assign(window.__game, { LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){
