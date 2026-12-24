@@ -3,7 +3,8 @@
 <title>DalatEvent · Từ xe đẩy thành thương hiệu</title>
 <meta name="apple-mobile-web-app-title" content="DalatEvent">
 <meta name="application-name" content="DalatEvent">
-<link rel="preload" href="cover.webp" as="image">
+<link rel="preload" href="cover.webp" as="image" media="(orientation: landscape)">
+<link rel="preload" href="portrait.webp" as="image" media="(orientation: portrait)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
@@ -192,9 +193,21 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 #kiot-load.out{opacity:0;pointer-events:none}
 @keyframes shine{to{background-position:0%}}
 @media(max-aspect-ratio: 16/9) and (min-aspect-ratio: 7/5){#kiot-load img{object-fit:cover}}
-@media(orientation:portrait){#kiot-load .kl-panel{bottom:18%;width:88vw}}
 @media(prefers-reduced-motion:reduce){#kiot-load .kl-fill:before{animation:none}#kiot-load,#kiot-load .kl-fill{transition:none}}
 @media(min-aspect-ratio:16/9) and (max-aspect-ratio: 23/10){#kiot-load img{object-fit:cover;object-position:center top}}
+/* màn hình dọc: ảnh bìa dọc riêng (portrait.webp), phủ kín màn hình */
+@media (orientation: portrait){
+ #kiot-load{font-size:clamp(12px,3.65vw,23px)}
+ #kiot-load:before{background-image:url(portrait.webp)}
+ #kiot-load:after{background:linear-gradient(transparent 73%,#24111aad 88%,#190c1cef)}
+ #kiot-load img{object-fit:cover;object-position:50% 40%}
+ #kiot-load .kl-panel{bottom:max(7.5%,calc(env(safe-area-inset-bottom) + 14px));width:min(85vw,600px)}
+ #kiot-load .kl-row{margin-bottom:1.25vh}
+ #kiot-load .kl-track{height:clamp(6px,1.9vw,13px)}
+}
+@media (orientation:portrait) and (min-aspect-ratio: 2/3){
+ #kiot-load img{object-fit:contain}
+}
 
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(5,12,24,.6);display:grid;place-items:center;z-index:5;padding:1rem;font-size:max(13px,1rem)}
@@ -350,7 +363,7 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 <div id="labels"></div>
 
 <section id="kiot-load" aria-label="Kiot DalatEvent">
-  <img src="cover.webp" alt="Kiot DalatEvent tại Quảng trường Lâm Viên">
+  <picture><source media="(orientation: portrait)" srcset="portrait.webp"><img src="cover.webp" alt="Kiot DalatEvent tại Quảng trường Lâm Viên"></picture>
   <div class="kl-panel">
     <div class="kl-row"><span id="loadName">Đang tải…</span><b id="loadPct">0%</b></div>
     <div class="kl-track" id="loadTrack" role="progressbar" aria-label="Tiến độ tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="kl-fill" id="loadBar"></div></div>
