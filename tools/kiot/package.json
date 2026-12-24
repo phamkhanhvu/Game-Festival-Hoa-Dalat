@@ -1,0 +1,8 @@
+{
+  "name": "kiot-build",
+  "private": true,
+  "type": "module",
+  "description": "Gộp 10 mẫu kiot (GLB) thành kiot.glb cho game DalatEvent",
+  "scripts": { "build": "node build_kiot.mjs" },
+  "dependencies": { "meshoptimizer": "^0.22.0" }
+}

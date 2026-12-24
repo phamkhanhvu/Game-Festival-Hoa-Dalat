@@ -479,10 +479,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=bbe9ebd9"></script>
+<script src="nv.js?v=03fed9cc"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'bbe9ebd9'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '03fed9cc'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -595,39 +595,90 @@ const THREE = window.THREE;
 
 /* ================= Dữ liệu ================= */
 const STALLS_ALL = [
-  { id:'c_kembo', map:'cho', name:'Kem Bơ Đà Lạt', short:'KEM BƠ', nv:'07', cost:1000, lv:1, price:100, ing:30, serve:2.4, xp:4, umb:['#7dbb3c','#fff4e6'], sign:'#4f7a1f', vendor:'#5f8f3e' },
-  { id:'c_hoa', map:'cho', name:'Sạp Hoa Tươi', short:'HOA TƯƠI', nv:'06', cost:6000, lv:3, price:110, ing:30, serve:2.4, xp:4, umb:['#e86aa6','#fff4e6'], sign:'#a23a6e', vendor:'#d977a0' },
-  { id:'c_nuong', map:'cho', name:'Xiên Nướng Chợ Đêm', short:'XIÊN NƯỚNG', nv:'10', cost:10000, lv:4, price:130, ing:40, serve:2.8, xp:5, umb:['#e2382f','#3a2a1e'], sign:'#8a2a14', vendor:'#c97a2a', night:true },
-  { id:'c_atiso', map:'cho', name:'Trà Atisô', short:'TRÀ ATISÔ', nv:'08', cost:18000, lv:5, price:220, ing:70, serve:3.0, xp:6, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
-  { id:'c_len', map:'cho', name:'Áo Len Đà Lạt', short:'ÁO LEN', nv:'09', cost:25000, lv:6, price:300, ing:110, serve:3.2, xp:7, umb:['#7a55c0','#fff4e6'], sign:'#4a2f80', vendor:'#7a55c0' },
-  { id:'c_mut', map:'cho', name:'Mứt Chợ Đà Lạt', short:'MỨT ĐÀ LẠT', nv:'03', cost:50000, lv:8, price:450, ing:180, serve:2.8, xp:9, umb:['#d9a322','#fff4e6'], sign:'#8a5a0e', vendor:'#c97a2a' },
-  { id:'h_bap', map:'ho', name:'Bắp Nướng Bờ Hồ', short:'BẮP NƯỚNG', nv:'10', cost:1000, lv:1, price:100, ing:30, serve:2.4, xp:4, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a' },
-  { id:'h_vit', map:'ho', name:'Vé Đạp Vịt', short:'ĐẠP VỊT', nv:'07', cost:6000, lv:3, price:110, ing:30, serve:2.4, xp:4, umb:['#3f9ad6','#fff4e6'], sign:'#1f5f8a', vendor:'#3f7fc0' },
-  { id:'h_sua', map:'ho', name:'Sữa Bắp Nóng', short:'SỮA BẮP', nv:'08', cost:10000, lv:4, price:130, ing:40, serve:2.8, xp:5, umb:['#f2c94c','#3a2a1e'], sign:'#8a6a12', vendor:'#8a5bd6', night:true },
-  { id:'h_cafe', map:'ho', name:'Cà Phê Ven Hồ', short:'CÀ PHÊ', nv:'06', cost:18000, lv:5, price:220, ing:70, serve:3.0, xp:6, umb:['#7b4fa3','#fff4e6'], sign:'#4a2f6b', vendor:'#6d4c41' },
-  { id:'h_xedap', map:'ho', name:'Xe Đạp Đôi', short:'XE ĐẠP ĐÔI', nv:'09', cost:25000, lv:6, price:300, ing:110, serve:3.2, xp:7, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
-  { id:'h_hong', map:'ho', name:'Hoa Hồng Đà Lạt', short:'HOA HỒNG', nv:'03', cost:50000, lv:8, price:450, ing:180, serve:2.8, xp:9, umb:['#d93a5a','#fff4e6'], sign:'#9a1f3a', vendor:'#d977a0' },
+  { id:'c_kembo', k:1, map:'cho', name:'Kem Bơ Đà Lạt', short:'KEM BƠ', nv:'07', cost:1000, lv:1, price:100, ing:30, serve:2.4, xp:4, umb:['#7dbb3c','#fff4e6'], sign:'#4f7a1f', vendor:'#5f8f3e' },
+  { id:'c_hoa', k:4, map:'cho', name:'Sạp Hoa Tươi', short:'HOA TƯƠI', nv:'06', cost:6000, lv:3, price:110, ing:30, serve:2.4, xp:4, umb:['#e86aa6','#fff4e6'], sign:'#a23a6e', vendor:'#d977a0' },
+  { id:'c_nuong', k:4, map:'cho', name:'Xiên Nướng Chợ Đêm', short:'XIÊN NƯỚNG', nv:'10', cost:10000, lv:4, price:130, ing:40, serve:2.8, xp:5, umb:['#e2382f','#3a2a1e'], sign:'#8a2a14', vendor:'#c97a2a', night:true },
+  { id:'c_atiso', k:5, map:'cho', name:'Trà Atisô', short:'TRÀ ATISÔ', nv:'08', cost:18000, lv:5, price:220, ing:70, serve:3.0, xp:6, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
+  { id:'c_len', k:6, map:'cho', name:'Áo Len Đà Lạt', short:'ÁO LEN', nv:'09', cost:25000, lv:6, price:300, ing:110, serve:3.2, xp:7, umb:['#7a55c0','#fff4e6'], sign:'#4a2f80', vendor:'#7a55c0' },
+  { id:'c_mut', k:7, map:'cho', name:'Mứt Chợ Đà Lạt', short:'MỨT ĐÀ LẠT', nv:'03', cost:50000, lv:8, price:450, ing:180, serve:2.8, xp:9, umb:['#d9a322','#fff4e6'], sign:'#8a5a0e', vendor:'#c97a2a' },
+  /* Kiot rẻ thêm ở Chợ Đà Lạt (bậc 1–3): gần điểm xuất hiện, hẻm ăn vặt sau dãy nhà đường Nguyễn Thị Minh Khai, phố đi bộ chợ đêm, sân trong xóm */
+  { id:'c_khoailang', k:1, map:'cho', name:'Khoai Lang Mật', short:'KHOAI MẬT', at:[101.5, 224.5, 3], cost:300,  lv:1, price:45, ing:12, serve:2.0, xp:2, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a' },
+  { id:'c_daulac',    k:1, map:'cho', name:'Dâu Lắc',        short:'DÂU LẮC',   at:[100, 128, 1],      cost:500,  lv:1, price:50, ing:14, serve:2.1, xp:2, umb:['#d93a5a','#fff4e6'], sign:'#9a1f3a', vendor:'#d977a0' },
+  { id:'c_hatde',     k:1, map:'cho', name:'Hạt Dẻ Nướng',   short:'HẠT DẺ',    at:[97, 112, 3],       cost:800,  lv:2, price:60, ing:17, serve:2.2, xp:3, umb:['#b98a5e','#fff4e6'], sign:'#6e4a2a', vendor:'#c97a2a' },
+  { id:'c_tauhu',     k:2, map:'cho', name:'Tàu Hũ Nóng',    short:'TÀU HŨ',    at:[93, 90, 3],        cost:1500, lv:2, price:70, ing:20, serve:2.2, xp:3, umb:['#f2c94c','#fff4e6'], sign:'#8a6a12', vendor:'#8a5bd6' },
+  { id:'c_che',       k:2, map:'cho', name:'Chè Nóng',       short:'CHÈ NÓNG',  at:[94, 68, 3],        cost:2000, lv:2, price:75, ing:22, serve:2.3, xp:3, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
+  { id:'c_cacao',     k:2, map:'cho', name:'Ca Cao Nóng',    short:'CA CAO',    at:[-33, 162, 0],      cost:2500, lv:3, price:80, ing:24, serve:2.4, xp:3, umb:['#7a4a2a','#fff4e6'], sign:'#5a3420', vendor:'#6d4c41' },
+  { id:'c_bonglan',   k:3, map:'cho', name:'Bánh Bông Lan',  short:'BÔNG LAN',  at:[88, 45, 3],        cost:3500, lv:3, price:88, ing:26, serve:2.5, xp:3, umb:['#f2b631','#fff4e6'], sign:'#8a5a0e', vendor:'#c97a2a' },
+  { id:'c_banhmi',    k:3, map:'cho', name:'Bánh Mì Nóng',   short:'BÁNH MÌ',   at:[96, 25, 3],        cost:4500, lv:3, price:95, ing:28, serve:2.5, xp:4, umb:['#3f9ad6','#fff4e6'], sign:'#1f5f8a', vendor:'#3f7fc0' },
+  { id:'h_bap', k:1, map:'ho', name:'Bắp Nướng Bờ Hồ', short:'BẮP NƯỚNG', nv:'10', cost:1000, lv:1, price:100, ing:30, serve:2.4, xp:4, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a' },
+  { id:'h_vit', k:4, map:'ho', name:'Vé Đạp Vịt', short:'ĐẠP VỊT', nv:'07', cost:6000, lv:3, price:110, ing:30, serve:2.4, xp:4, umb:['#3f9ad6','#fff4e6'], sign:'#1f5f8a', vendor:'#3f7fc0' },
+  { id:'h_sua', k:4, map:'ho', name:'Sữa Bắp Nóng', short:'SỮA BẮP', nv:'08', cost:10000, lv:4, price:130, ing:40, serve:2.8, xp:5, umb:['#f2c94c','#3a2a1e'], sign:'#8a6a12', vendor:'#8a5bd6', night:true },
+  { id:'h_cafe', k:5, map:'ho', name:'Cà Phê Ven Hồ', short:'CÀ PHÊ', nv:'06', cost:18000, lv:5, price:220, ing:70, serve:3.0, xp:6, umb:['#7b4fa3','#fff4e6'], sign:'#4a2f6b', vendor:'#6d4c41' },
+  { id:'h_xedap', k:6, map:'ho', name:'Xe Đạp Đôi', short:'XE ĐẠP ĐÔI', nv:'09', cost:25000, lv:6, price:300, ing:110, serve:3.2, xp:7, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
+  { id:'h_hong', k:7, map:'ho', name:'Hoa Hồng Đà Lạt', short:'HOA HỒNG', nv:'03', cost:50000, lv:8, price:450, ing:180, serve:2.8, xp:9, umb:['#d93a5a','#fff4e6'], sign:'#9a1f3a', vendor:'#d977a0' },
   /* Quầy Nông Sản ở map nông trại: có sẵn, hàng lấy từ nông sản tự trồng (không nhập bằng xu); mỗi món bán theo giá của loại nông sản */
-  { id:'f_nongsan', map:'farm', farm:true, name:'Quầy Nông Sản', short:'NÔNG SẢN', nv:'07', cost:0, lv:1, price:100, ing:0, serve:2.2, xp:3, umb:['#6fae3c','#fff4e6'], sign:'#3f7a2a', vendor:'#5f8f3e' },
-  { id:'xeday', name:'Xe Đẩy Khoai Nướng', short:'KHOAI NƯỚNG', nv:'10', cost:0, lv:1, price:55, ing:15, serve:2.2, xp:3, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a', cart:true },
-  { id:'khoai',     name:'Hoa Đà Lạt',       short:'HOA ĐÀ LẠT', nv:'07', x:-24, z:49, cost:5000,  lv:3, price:90,  ing:25,  serve:2.3, xp:3, umb:['#e86aa6','#fff4e6'], sign:'#a23a6e', vendor:'#5f8f3e' },
-  { id:'banhtrang', name:'Bánh Tráng Nướng', short:'BÁNH TRÁNG', nv:'10', x:-8,  z:49, cost:1000,  lv:1, price:120, ing:40,  serve:3.0, xp:4, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
-  { id:'veso',      name:'Dâu Tây',          short:'DÂU TÂY',    nv:'09', x:8,   z:49, cost:40000, lv:7, price:350, ing:150, serve:2.6, xp:8, umb:['#d93a3a','#eaf6e2'], sign:'#b02a2a', vendor:'#2f7fe0' },
-  { id:'cafe',      name:'Cà Phê',           short:'CÀ PHÊ',     nv:'08', x:24,  z:49, cost:15000, lv:5, price:200, ing:60,  serve:3.6, xp:6, umb:['#f2b631','#fff4e6'], sign:'#5a3420', vendor:'#6d4c41' },
-  { id:'suadau', name:'Sữa Đậu Nành', short:'SỮA ĐẬU', nv:'08', x:-40, z:49, cost:8000, lv:4, price:70, ing:20, serve:2.0, xp:3, umb:['#3f9a62','#fff4e6'], sign:'#2e7a4c', vendor:'#8a5bd6', night:true },
-  { id:'banhcan', name:'Bánh Căn', short:'BÁNH CĂN', nv:'10', x:40, z:49, cost:12000, lv:6, price:110, ing:35, serve:2.8, xp:5, umb:['#f2b631','#3a2a1e'], sign:'#8a5a0e', vendor:'#c97a2a', night:true },
+  /* Kiot rẻ thêm quanh Hồ Xuân Hương (bậc 1–3), đặt cạnh lối đi bộ gần các điểm thuê xe: Thủy Tạ, Quảng trường, bờ nam, Yersin, Đồi Cù, tây bắc, đông nam, bờ đông */
+  { id:'h_xoai',     k:1, map:'ho', name:'Xoài Lắc',        short:'XOÀI LẮC',  at:[-314.5, 672, 0],  cost:300,  lv:1, price:45, ing:12, serve:2.0, xp:2, umb:['#f2c94c','#fff4e6'], sign:'#8a6a12', vendor:'#c97a2a' },
+  { id:'h_cavien',   k:1, map:'ho', name:'Cá Viên Chiên',   short:'CÁ VIÊN',   at:[-58.5, 592, 0],   cost:500,  lv:1, price:50, ing:14, serve:2.1, xp:2, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
+  { id:'h_kem',      k:1, map:'ho', name:'Kem Ốc Quế',      short:'KEM ỐC QUẾ', at:[-613.5, 595, 3],  cost:800,  lv:2, price:60, ing:17, serve:2.2, xp:3, umb:['#f08fc0','#fff4e6'], sign:'#b0437f', vendor:'#d977a0' },
+  { id:'h_trachanh', k:2, map:'ho', name:'Trà Chanh',       short:'TRÀ CHANH', at:[252.5, 495, 0],   cost:1500, lv:2, price:70, ing:20, serve:2.2, xp:3, umb:['#7dbb3c','#fff4e6'], sign:'#4f7a1f', vendor:'#5f8f3e' },
+  { id:'h_mia',      k:2, map:'ho', name:'Nước Mía',        short:'NƯỚC MÍA',  at:[-76.5, 260, 0],   cost:2000, lv:2, price:75, ing:22, serve:2.3, xp:3, umb:['#3f9a62','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
+  { id:'h_suatuoi',  k:2, map:'ho', name:'Sữa Tươi Đà Lạt', short:'SỮA TƯƠI',  at:[-366, 374, 0],    cost:2500, lv:3, price:80, ing:24, serve:2.4, xp:3, umb:['#4fa3d9','#fff4e6'], sign:'#1f5f8a', vendor:'#3f7fc0' },
+  { id:'h_banhkep',  k:3, map:'ho', name:'Bánh Kếp',        short:'BÁNH KẾP',  at:[368, 240.5, 3],   cost:3500, lv:3, price:88, ing:26, serve:2.5, xp:3, umb:['#d9a322','#fff4e6'], sign:'#8a5a0e', vendor:'#c97a2a' },
+  { id:'h_xucxich',  k:3, map:'ho', name:'Xúc Xích Nướng',  short:'XÚC XÍCH',  at:[514.5, -95, 0],   cost:4500, lv:3, price:95, ing:28, serve:2.5, xp:4, umb:['#e8702f','#fff4e6'], sign:'#9a4312', vendor:'#c97a2a' },
+  { id:'f_nongsan', k:1, map:'farm', farm:true, name:'Quầy Nông Sản', short:'NÔNG SẢN', nv:'07', cost:0, lv:1, price:100, ing:0, serve:2.2, xp:3, umb:['#6fae3c','#fff4e6'], sign:'#3f7a2a', vendor:'#5f8f3e' },
+  { id:'xeday', k:1, name:'Xe Đẩy Khoai Nướng', short:'KHOAI NƯỚNG', nv:'10', cost:0, lv:1, price:55, ing:15, serve:2.2, xp:3, umb:['#e8902f','#fff4e6'], sign:'#8a4a12', vendor:'#c97a2a', cart:true },
+  { id:'khoai', k:3,     name:'Hoa Đà Lạt',       short:'HOA ĐÀ LẠT', nv:'07', x:-24, z:49, cost:5000,  lv:3, price:90,  ing:25,  serve:2.3, xp:3, umb:['#e86aa6','#fff4e6'], sign:'#a23a6e', vendor:'#5f8f3e' },
+  { id:'banhtrang', k:1, name:'Bánh Tráng Nướng', short:'BÁNH TRÁNG', nv:'10', x:-8,  z:49, cost:1000,  lv:1, price:120, ing:40,  serve:3.0, xp:4, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
+  { id:'veso', k:5,      name:'Dâu Tây',          short:'DÂU TÂY',    nv:'09', x:8,   z:49, cost:40000, lv:7, price:350, ing:150, serve:2.6, xp:8, umb:['#d93a3a','#eaf6e2'], sign:'#b02a2a', vendor:'#2f7fe0' },
+  { id:'cafe', k:4,      name:'Cà Phê',           short:'CÀ PHÊ',     nv:'08', x:24,  z:49, cost:15000, lv:5, price:200, ing:60,  serve:3.6, xp:6, umb:['#f2b631','#fff4e6'], sign:'#5a3420', vendor:'#6d4c41' },
+  { id:'suadau', k:3, name:'Sữa Đậu Nành', short:'SỮA ĐẬU', nv:'08', x:-40, z:49, cost:8000, lv:4, price:70, ing:20, serve:2.0, xp:3, umb:['#3f9a62','#fff4e6'], sign:'#2e7a4c', vendor:'#8a5bd6', night:true },
+  { id:'banhcan', k:4, name:'Bánh Căn', short:'BÁNH CĂN', nv:'10', x:40, z:49, cost:12000, lv:6, price:110, ing:35, serve:2.8, xp:5, umb:['#f2b631','#3a2a1e'], sign:'#8a5a0e', vendor:'#c97a2a', night:true },
+  /* Kiot rẻ thêm ở rìa Quảng trường (bậc 1–3: xe đẩy, xe cà phê, quầy bánh mì): rẻ thì nhiều, càng đắt càng ít. at:[x, z, hướng mặt tiền] */
+  { id:'l_trung',   k:1, name:'Trứng Nướng',      short:'TRỨNG NƯỚNG', at:[22, -29, 1],  cost:300,  lv:1, price:45, ing:12, serve:2.0, xp:2, umb:['#f2c94c','#fff4e6'], sign:'#8a6a12', vendor:'#c97a2a' },
+  { id:'l_keo',     k:1, name:'Kẹo Bông Gòn',     short:'KẸO BÔNG',    at:[209, -31, 3], cost:500,  lv:1, price:50, ing:14, serve:2.1, xp:2, umb:['#f08fc0','#fff4e6'], sign:'#b0437f', vendor:'#d977a0' },
+  { id:'l_hong',    k:1, name:'Hồng Treo Gió',    short:'HỒNG TREO',   at:[31, -93.5, 1],   cost:800,  lv:2, price:60, ing:17, serve:2.2, xp:3, umb:['#e8702f','#fff4e6'], sign:'#9a4312', vendor:'#c97a2a' },
+  { id:'l_trasua',  k:2, name:'Trà Sữa Nóng',     short:'TRÀ SỮA',     at:[30.5, -34.5, 0],   cost:1500, lv:2, price:70, ing:20, serve:2.2, xp:3, umb:['#b98a5e','#fff4e6'], sign:'#6e4a2a', vendor:'#8a5bd6' },
+  { id:'l_suachua', k:2, name:'Sữa Chua Phô Mai', short:'SỮA CHUA',    at:[185, -43, 0],    cost:2000, lv:2, price:75, ing:22, serve:2.3, xp:3, umb:['#4fa3d9','#fff4e6'], sign:'#1f5f8a', vendor:'#3f7fc0' },
+  { id:'l_tragung', k:2, name:'Trà Gừng Mật Ong', short:'TRÀ GỪNG',    at:[32, -135, 0],    cost:2500, lv:3, price:80, ing:24, serve:2.4, xp:3, umb:['#d9a322','#fff4e6'], sign:'#8a5a0e', vendor:'#c97a2a' },
+  { id:'l_sinhto',  k:2, name:'Sinh Tố Bơ',       short:'SINH TỐ BƠ',  at:[214.5, -70.5, 3], cost:3000, lv:3, price:85, ing:25, serve:2.4, xp:3, umb:['#7dbb3c','#fff4e6'], sign:'#4f7a1f', vendor:'#5f8f3e' },
+  { id:'l_xiumai',  k:3, name:'Bánh Mì Xíu Mại',  short:'XÍU MẠI',     at:[118, -168, 0],   cost:4000, lv:3, price:90, ing:27, serve:2.5, xp:4, umb:['#e2382f','#fff4e6'], sign:'#a8261f', vendor:'#e2453b' },
   /* hàng quầy cao cấp đặc sản kiểu hội chợ, phía bắc quảng trường */
-  { id:'mut',   name:'Mứt Đặc Sản',      short:'MỨT ĐẶC SẢN', nv:'06', x:-36, z:-42, cost:60000, lv:9,  price:500, ing:200, serve:2.8, xp:10, umb:['#8e44ad','#fff4e6'], sign:'#5b2a7a', vendor:'#8e44ad' },
-  { id:'rong',  name:'Rượu Vang Đà Lạt', short:'RƯỢU VANG',   nv:'03', x:0,   z:-42, cost:90000, lv:11, price:700, ing:260, serve:3.2, xp:12, umb:['#7b1e3a','#f7e7c6'], sign:'#4a0f22', vendor:'#8b2a45' },
-  { id:'tra',   name:'Trà Hoa Cao Cấp',  short:'TRÀ HOA',     nv:'04', x:36,  z:-42, cost:75000, lv:10, price:600, ing:220, serve:3.0, xp:11, umb:['#6fb58a','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
+  { id:'mut', k:5,   name:'Mứt Đặc Sản',      short:'MỨT ĐẶC SẢN', nv:'06', x:-36, z:-42, cost:60000, lv:9,  price:500, ing:200, serve:2.8, xp:10, umb:['#8e44ad','#fff4e6'], sign:'#5b2a7a', vendor:'#8e44ad' },
+  { id:'rong', k:7,  name:'Rượu Vang Đà Lạt', short:'RƯỢU VANG',   nv:'03', x:0,   z:-42, cost:90000, lv:11, price:700, ing:260, serve:3.2, xp:12, umb:['#7b1e3a','#f7e7c6'], sign:'#4a0f22', vendor:'#8b2a45' },
+  { id:'tra', k:6,   name:'Trà Hoa Cao Cấp',  short:'TRÀ HOA',     nv:'04', x:36,  z:-42, cost:75000, lv:10, price:600, ing:220, serve:3.0, xp:11, umb:['#6fb58a','#fff4e6'], sign:'#2e6b4a', vendor:'#4f9a6e' },
 ];
 /* mỗi map có các quầy riêng; tiến trình lưu đủ quầy của mọi map */
 const STALLS = STALLS_ALL.filter(d => (d.map || 'lv') === MAP);
 const byId = {}; STALLS.forEach(d => byId[d.id] = d);
+/* ===== Bộ 10 mẫu kiot (kiot.glb, dựng bằng tools/kiot): hình của mọi quầy và gian thương hiệu =====
+   Bậc 1–7 (trường k của quầy) là quầy bán hàng, xếp theo giá trong từng bản đồ: rẻ là xe đẩy, đắt dần là kiot lớn. Bậc 8, 9, 10 là gian thương hiệu Bạc, Vàng, Kim Cương.
+   Số đo theo mét của mẫu, chưa phóng to (đo bằng tools/kiot/measure.py):
+   s phóng to trong game · hw nửa bề ngang thân · zf mặt trước thân · zb mép sau · h chiều cao · sg bảng tên trên thân [tâm y, cao, nửa rộng] · aw mép mái đón phía trước [z, y, nửa rộng]
+   ven chỗ người bán đứng [x, z] · tint các màu vật liệu đổi theo màu dù của quầy (hoặc màu thương hiệu của gian) · umb dù tròn [tâm x, tâm z, bán kính] · bs bảng tên thương hiệu [tâm y, cao, nửa rộng, z] */
+const KIOT_DEF = [null,
+  { n:'Xe đẩy gỗ',       s:1.35, hw:0.62, zf:0.32, zb:-0.88, h:2.19, sg:[0.57, 0.36, 0.48], aw:[0.45, 1.74, 0.60], ven:[0.20, -1.02], tint:['yellow'], umb:[-0.11, -0.11, 0.78] },
+  { n:'Xe cà phê',       s:1.35, hw:0.75, zf:0.38, zb:-0.76, h:2.26, sg:[0.57, 0.36, 0.60], aw:[0.72, 1.65, 0.75], ven:[0.15, -1.00], tint:['sage'] },
+  { n:'Quầy bánh mì',    s:1.35, hw:0.83, zf:0.45, zb:-0.78, h:2.34, sg:[0.57, 0.36, 0.66], aw:[0.92, 1.69, 0.91], ven:[0.15, -1.05], tint:['yellow'] },
+  { n:'Kiot hoa',        s:1.35, hw:0.99, zf:0.66, zb:-0.78, h:2.66, sg:[0.50, 0.40, 0.60], aw:[1.13, 1.65, 0.99], ven:[0, -0.08],     tint:['pink'] },
+  { n:'Kiot đặc sản',    s:1.35, hw:1.07, zf:0.77, zb:-0.89, h:2.72, sg:[0.50, 0.40, 0.80], aw:[1.24, 1.75, 1.06], ven:[0, -0.08],     tint:['teal'] },
+  { n:'Trạm trà Đà Lạt', s:1.35, hw:1.17, zf:0.81, zb:-0.93, h:2.84, sg:[0.50, 0.40, 0.72], aw:[1.28, 1.81, 1.16], ven:[0, -0.08],     tint:['sage'] },
+  { n:'Nhà kính mini',   s:1.35, hw:1.19, zf:0.87, zb:-0.96, h:3.02, sg:[0.50, 0.40, 0.72], aw:[1.00, 2.19, 1.29], ven:[0.30, -0.12],  tint:['sage'] },
+  { n:'Chalet gỗ thông', s:1.42, hw:1.39, zf:0.91, zb:-1.03, h:3.43, aw:[1.07, 2.13, 1.37], tint:['slate'],  bs:[1.94, 0.34, 1.12, 1.10] },
+  { n:'Boutique',        s:1.36, hw:1.51, zf:0.97, zb:-1.06, h:2.97, aw:[1.01, 2.13, 1.19], tint:['forest'], bs:[2.14, 0.30, 1.14, 1.05] },
+  { n:'Kiot biểu tượng', s:1.34, hw:1.81, zf:1.45, zb:-1.81, h:3.16, aw:[1.35, 2.30, 1.20], tint:['sage'], bs:[2.16, 0.34, 1.05, 1.36] }
+];
+/* khách đứng cách tâm quầy 1,75 m về phía mặt tiền: xe đẩy (thân mỏng) được đặt nhích ra trước để mặt quầy cách tâm 1,05 m */
+const kiotOz = K => Math.max(0, 1.05 - K.zf * K.s);
 /* vị trí quầy lấy từ dữ liệu thế giới (đã kiểm tra: nền phẳng, thoáng, đi tới được) */
 /* xe đẩy không có chỗ cố định: mặc định đỗ ở rìa phía tây sân dưới, sau đó ở chỗ người chơi đỗ lần cuối */
 const CART_HOME = { x:50, z:-44 };
-STALLS.forEach(d => { const w = WORLD.stalls[d.id] || Object.assign({ y:Math.max(0, hAt(CART_HOME.x, CART_HOME.z)) }, CART_HOME); d.x = w.x; d.z = w.z; d.y = w.y; });
+/* Vị trí quầy: quầy cũ lấy từ WORLD.stalls; quầy thêm sau khai ngay trong STALLS_ALL bằng at:[x, z, hướng].
+   Hướng mặt tiền là bội số 90°: 0 quay về +Z (mặc định), 1 về +X, 2 về −Z, 3 về −X; (fx, fz) là véc-tơ mặt tiền, khách xếp hàng dọc theo đó. */
+STALLS.forEach(d => { const a = d.at, w = WORLD.stalls[d.id] || (a ? { x:a[0], z:a[1], y:Math.max(0, hAt(a[0], a[1])) } : Object.assign({ y:Math.max(0, hAt(CART_HOME.x, CART_HOME.z)) }, CART_HOME)), q = ((a && a[2]) || w.f || 0) & 3;
+  d.x = w.x; d.z = w.z; d.y = w.y; d.fx = [0, 1, 0, -1][q]; d.fz = [1, 0, -1, 0][q]; });
+/* điểm cách tâm quầy q mét về phía mặt tiền, lệch ngang lat mét */
+const stF = (d, q, lat) => ({ x:d.x + q * d.fx + (lat || 0) * d.fz, z:d.z + q * d.fz - (lat || 0) * d.fx });
 const SHIRTS = ['#c9453b','#2f6fc0','#d9a931','#3f9a62','#7a55c0','#e8e8e8','#d977a0','#2b3a55','#d0752a','#2a9a8a','#555b66','#8a8f98'];
 const PANTS = ['#2b2f3a','#3d4f7a','#5a4636','#20242c','#6b6f78','#34435e'];
 const HAIRS = ['#1f1a17','#2b1d14','#3a2a1e','#141414'];
@@ -946,7 +997,7 @@ const CUR_EVENT = EV_FORCE === 'none' ? null : EV_FORCE ? Object.assign({}, EVEN
 function nextEvent(){ const d = Date.now(); for (let i = 1; i < 370; i++){ const t = new Date(d + i * 86400000), e = eventAt(t); if (e && (!CUR_EVENT || e.key !== CUR_EVENT.key)) return { e, date:t }; } return null; }
 /* Thời tiết đổi mỗi 150 giây */
 const WX_NAME = { sun:'Nắng đẹp', rain:'Mưa phùn', fog:'Sương mù' };
-const WX_HOT = ['cafe', 'banhtrang', 'suadau', 'banhcan'];
+const WX_HOT = ['cafe', 'banhtrang', 'suadau', 'banhcan', 'l_trung', 'l_trasua', 'l_tragung', 'l_xiumai', 'c_khoailang', 'c_hatde', 'c_tauhu', 'c_che', 'c_cacao', 'c_banhmi', 'h_xucxich', 'h_banhkep'];   /* món nóng: bán chạy khi mưa */
 let WX = { k:'sun', t:0 };
 function wxSale(id){ if (WX.k === 'rain' && WX_HOT.includes(id)) return 1.25; if (WX.k === 'sun' && id === 'veso') return 1.25; return 1; }
 function wxCust(id){ return WX.k === 'rain' && WX_HOT.includes(id) ? 1.2 : 1; }
@@ -1557,7 +1608,6 @@ if (!BIGMAP){
 /* ================= Va chạm & tìm đường ================= */
 const PR = 0.38;                       /* bán kính người chơi */
 const PROPS = [];                      /* vật cản dạng hình tròn: quầy, cây, cột đèn... */
-STALLS.forEach(d => { if (d.cart) return; PROPS.push({ x:d.x, z:d.z - 0.45, r:2.0 }, { x:d.x + 2.8, z:d.z + 0.1, r:0.9 }); });
 WORLD.trees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.45 }));
 WORLD.utrees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.5 }));
 WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
@@ -1565,6 +1615,10 @@ WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
 PROPS.push({ x:WORLD.balloon.x, z:WORLD.balloon.z, r:0.7 }, { x:WORLD.man.x, z:WORLD.man.z, r:0.5 });
 if (festOn()){ WORLD.pots.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.6 })); [-2.6, 2.6].forEach(dx => PROPS.push({ x:WORLD.gate.x + dx, z:WORLD.gate.z, r:0.3 })); }
 const RECTP = [];                      /* vật cản hình chữ nhật: sân khấu chính, gian trưng bày */
+/* quầy: vùng chặn chữ nhật theo thân mẫu kiot; xe đẩy có người bán đứng phía sau thì chặn thêm một vòng tròn chỗ người đứng */
+STALLS.forEach(d => { if (d.cart) return; const K = KIOT_DEF[d.k], oz = kiotOz(K), w = K.hw * K.s + 0.12, a = stF(d, K.zb * K.s + oz, -w), b = stF(d, K.zf * K.s + oz, w);
+  RECTP.push({ x0:Math.min(a.x, b.x), x1:Math.max(a.x, b.x), z0:Math.min(a.z, b.z), z1:Math.max(a.z, b.z) });
+  if (K.ven[1] < K.zb + 0.2){ const v = stF(d, K.ven[1] * K.s + oz, K.ven[0] * K.s); PROPS.push({ x:v.x, z:v.z, r:0.5 }); } });
 if (WORLD.stage && WORLD.stage.fest){   /* sân khấu Festival (không xoay): sàn và giàn giáo, hai dãy bậc, giàn hai bên là ô chữ nhật; bục tròn và hai tháp hoa là vật cản tròn */
   const t = WORLD.stage, R = (xa, xb, za, zb) => RECTP.push({ x0:t.x + xa, x1:t.x + xb, z0:t.z + za, z1:t.z + zb }), CIR = [{ x:t.x, z:t.z + 3.2, r:5.2 }, { x:t.x - 12.6, z:t.z + 6.0, r:1.0 }, { x:t.x + 12.6, z:t.z + 6.0, r:1.0 }];
   R(-13.2, 13.2, -5.5, 4.5); R(-12.6, -4.6, 4.5, 5.4); R(4.6, 12.6, 4.5, 5.4); R(-20.2, -13.2, -5.6, -4.4); R(13.2, 20.2, -5.6, -4.4); CIR.forEach(c => PROPS.push(c));
@@ -1574,12 +1628,14 @@ if (WORLD.stage && WORLD.stage.fest){   /* sân khấu Festival (không xoay): s
   for (let k = 0; k < N; k++){ const lx = -(t.w + 3) / 2 + (k + 0.5) * sw, inner = Math.abs(lx) < t.w / 2, z0 = inner ? -t.d / 2 : t.d / 2 - 1.1, z1 = inner ? t.d / 2 : t.d / 2 - 0.1, lz = (z0 + z1) / 2, hx = sw / 2 + 0.25, hz = (z1 - z0) / 2 + Math.abs(sn) * sw / 2;
     const cx = t.x + lx * c + lz * sn, cz = t.z - lx * sn + lz * c; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); } }
 /* gian thương hiệu chỉ dựng khi có sự kiện; gian hàng trước lối vào quay cửa về phía bắc (về sân khấu) */
-if (CUR_EVENT) (WORLD.booths || []).forEach(b => {
+if (CUR_EVENT) (WORLD.booths || []).forEach((b, i) => {
+  /* gian Bạc, Vàng, Kim Cương là kiot (mẫu 8, 9, 10): bề ngang W, mép trước zf và mép sau zb lấy theo mẫu; gian tài trợ giữ cỡ gian trưng bày 5,4 × 3,1 m */
+  const kind = ['kc', 'kc', 'bac', 'vang', 'vang', 'bac', 'bac', 'bac'][i], K = kind ? KIOT_DEF[{ bac:8, vang:9, kc:10 }[kind]] : null, W = K ? K.hw * K.s * 2 + 0.1 : 5.4, zf = K ? K.zf * K.s : 1.3, zb = K ? K.zb * K.s : -1.8;
   if (b.nx !== undefined){   /* gian đứng ở lề, xoay theo hướng mặt tiền (nx, nz): vùng chặn xấp xỉ bằng 4 ô chữ nhật như sân khấu */
-    const fx = b.nx, fz = b.nz, rx = fz, rz = -fx, sw = 5.4 / 4, hx = Math.abs(rx) * sw / 2 + Math.abs(fx) * 1.55, hz = Math.abs(rz) * sw / 2 + Math.abs(fz) * 1.55;
-    for (let k = 0; k < 4; k++){ const lx = -2.7 + (k + 0.5) * sw, cx = b.x + lx * rx - 0.25 * fx, cz = b.z + lx * rz - 0.25 * fz; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); }
+    const fx = b.nx, fz = b.nz, rx = fz, rz = -fx, sw = W / 4, hd = (zf - zb) / 2, mid = (zf + zb) / 2, hx = Math.abs(rx) * sw / 2 + Math.abs(fx) * hd, hz = Math.abs(rz) * sw / 2 + Math.abs(fz) * hd;
+    for (let k = 0; k < 4; k++){ const lx = -W / 2 + (k + 0.5) * sw, cx = b.x + lx * rx + mid * fx, cz = b.z + lx * rz + mid * fz; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); }
     return; }
-  const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - 2.7, x1:b.x + 2.7, z0:n ? b.z - 1.3 : b.z - 1.8, z1:n ? b.z + 1.8 : b.z + 1.3 }); });
+  const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - W / 2, x1:b.x + W / 2, z0:n ? b.z - zf : b.z + zb, z1:n ? b.z - zb : b.z + zf }); });
 function propHit(x, z, pad){ for (let i = 0; i < RECTP.length; i++){ const r = RECTP[i]; if (x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad) return true; }
   if (PROPS.length > 120){   /* nhiều vật cản (map hồ có vài trăm cột đèn, cây): tra theo ô 8 đơn vị thay vì duyệt hết */
     if (PGRID.n !== PROPS.length) propGrid();
@@ -1783,9 +1839,11 @@ function vendorLook(d){
 }
 function attachVendor(d, g){
   const rt = RT[d.id]; if (rt.vendor){ nvAutoDrop(rt.vendor); rt.vendor = null; }
-  if (!NV.ready){ const tmp = personMesh({ shirt:d.vendor, pants:'#33363d', hair:'#2b1d14', hat:true }); tmp.position.set(0.55, 0, -1.25); tmp.userData.tmpVendor = 1; g.add(tmp); return; }
+  /* quầy kiểu kiot: người bán đứng trong kiot (sau mặt quầy) hoặc sau xe đẩy, quay mặt ra phía khách */
+  const K = KIOT.ready ? KIOT_DEF[d.k] : null, vx = K ? K.ven[0] * K.s : 2.9, vz = K ? K.ven[1] * K.s + kiotOz(K) : 0.1, vy = K && K.ven[1] > K.zb + 0.2 ? 0.07 * K.s : 0;
+  if (!NV.ready){ const tmp = personMesh({ shirt:d.vendor, pants:'#33363d', hair:'#2b1d14', hat:true }); tmp.position.set(K ? vx : 0.55, vy, K ? vz : -1.25); tmp.userData.tmpVendor = 1; g.add(tmp); return; }
   g.children.slice().forEach(c => { if (c.userData.tmpVendor) g.remove(c); });
-  const v = nvPerson(vendorLook(d), { shadow:true }); v.position.set(2.9, 0, 0.1); v.rotation.y = -0.25; g.add(v); rt.vendor = nvAutoAdd(v, 'vendor');
+  const v = nvPerson(vendorLook(d), { shadow:true }); v.position.set(vx, vy, vz); v.rotation.y = K ? 0 : -0.25; g.add(v); rt.vendor = nvAutoAdd(v, 'vendor');
 }
 /* nhân vật đứng tại chỗ (người bán, người bán bóng bay): tự thở, thấy người chơi lại gần thì vẫy tay */
 const NV_AUTO = [], _nvV = new THREE.Vector3();
@@ -1838,26 +1896,31 @@ const dcSign = d => DC_SIGN[dcS(d.id).sign] || d.sign;
 const dcName = d => (dcS(d.id).name || d.short).toUpperCase();
 function dcBuild(d, g, put, metal){
   const acc = dcS(d.id).acc, glow = c => new THREE.MeshBasicMaterial({ color:c });
-  if (acc.hoa) [[-1.95, 0.45], [1.95, 0.45]].forEach(([sx, sz], i) => {
+  /* mốc đặt đồ: W nửa bề ngang thân, fz mặt trước thân, (ax, ay, az) mép mái đón phía trước; quầy kiểu cũ (chưa tải được kiot.glb) dùng số của xe đẩy cũ */
+  const K = KIOT.ready ? KIOT_DEF[d.k] : null, ks = K ? K.s : 1, oz = K ? kiotOz(K) : 0, W = K ? K.hw * ks : 1.5, fz = K ? K.zf * ks + oz : 0.6, ax = K ? K.aw[2] * ks * 0.82 : 1.55, ay = K ? K.aw[1] * ks : 2.9, az = K ? K.aw[0] * ks + oz - 0.06 : 0.55;
+  if (acc.hoa) [[-(W + 0.45), fz - 0.15], [W + 0.45, fz - 0.15]].forEach(([sx, sz], i) => {
     put(new THREE.CylinderGeometry(0.22, 0.16, 0.36, 12), std('#b5652b'), sx, 0.18, sz); put(new THREE.SphereGeometry(0.2, 7, 6), std('#3f8a3c'), sx, 0.42, sz);
     for (let k = 0; k < 6; k++){ const a = k * 1.05; put(new THREE.SphereGeometry(0.07, 6, 5), std(['#f06ba8', '#ffd23f', '#e8453c'][(k + i) % 3]), sx + Math.cos(a) * 0.15, 0.56 + (k % 2) * 0.05, sz + Math.sin(a) * 0.15); }
   });
-  if (acc.tham){ const m = put(new THREE.BoxGeometry(2.6, 0.03, 1.3), std('#b3261e'), 0, 0.02, 1.75); m.castShadow = false; const e = put(new THREE.BoxGeometry(2.6, 0.032, 0.1), std('#f0b429'), 0, 0.022, 2.35); e.castShadow = false; }
-  if (acc.menu){ const b1 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#2b2f3a'), 2.35, 0.55, 1.25); b1.rotation.x = -0.22; const b2 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#8a5a2b'), 2.35, 0.55, 0.95); b2.rotation.x = 0.22;
-    for (let k = 0; k < 3; k++){ const l = put(new THREE.BoxGeometry(0.46 - k * 0.08, 0.05, 0.01), glow(0xffffff), 2.35, 0.82 - k * 0.2, 1.33 - (0.82 - k * 0.2 - 0.55) * 0.22); l.castShadow = false; } }
-  if (acc.denlong) [-1.55, 1.55].forEach(sx => { put(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 5), metal, sx, 3.12, 0.55); const l = put(new THREE.SphereGeometry(0.2, 12, 10), glow(0xff5a3c), sx, 2.78, 0.55); l.scale.y = 1.2; l.castShadow = false; put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, 3.02, 0.55); put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, 2.54, 0.55); });
-  if (acc.daylight) for (let k = 0; k < 12; k++){ const a = k / 12 * TAU, b = put(new THREE.SphereGeometry(0.065, 7, 6), glow(k % 2 ? 0xffd36a : 0xfff2c0), Math.cos(a) * 2.3, 3.3, -0.25 + Math.sin(a) * 2.3); b.castShadow = false; }
-  if (acc.gau){ const br = std('#9a6238'), x = -2.4, z = 1.3; put(new THREE.SphereGeometry(0.34, 12, 10), br, x, 0.42, z).scale.y = 1.15; put(new THREE.SphereGeometry(0.27, 12, 10), br, x, 0.98, z);
+  if (acc.tham){ const m = put(new THREE.BoxGeometry(2.6, 0.03, 1.3), std('#b3261e'), 0, 0.02, fz + 1.15); m.castShadow = false; const e = put(new THREE.BoxGeometry(2.6, 0.032, 0.1), std('#f0b429'), 0, 0.022, fz + 1.75); e.castShadow = false; }
+  if (acc.menu){ const mx = W + 0.85, b1 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#2b2f3a'), mx, 0.55, fz + 0.65); b1.rotation.x = -0.22; const b2 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#8a5a2b'), mx, 0.55, fz + 0.35); b2.rotation.x = 0.22;
+    for (let k = 0; k < 3; k++){ const l = put(new THREE.BoxGeometry(0.46 - k * 0.08, 0.05, 0.01), glow(0xffffff), mx, 0.82 - k * 0.2, fz + 0.73 - (0.82 - k * 0.2 - 0.55) * 0.22); l.castShadow = false; } }
+  if (acc.denlong) [-ax, ax].forEach(sx => { put(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 5), metal, sx, ay + 0.22, az); const l = put(new THREE.SphereGeometry(0.2, 12, 10), glow(0xff5a3c), sx, ay - 0.12, az); l.scale.y = 1.2; l.castShadow = false; put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, ay + 0.12, az); put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, ay - 0.36, az); });
+  if (acc.daylight) for (let k = 0; k < 12; k++){   /* dây đèn: quanh mép dù tròn (xe đẩy), hoặc chạy dọc mép mái đón phía trước */
+    const a = k / 12 * TAU, U = K && K.umb, lx = !K ? Math.cos(a) * 2.3 : U ? U[0] * ks + Math.cos(a) * U[2] * ks : (k / 11 * 2 - 1) * K.aw[2] * ks, lz = !K ? -0.25 + Math.sin(a) * 2.3 : U ? U[1] * ks + oz + Math.sin(a) * U[2] * ks : K.aw[0] * ks + oz + 0.04;
+    const b = put(new THREE.SphereGeometry(0.065, 7, 6), glow(k % 2 ? 0xffd36a : 0xfff2c0), lx, K ? ay + (U ? 0.02 : -0.04 - Math.sin(k / 11 * Math.PI * 3) ** 2 * 0.07) : 3.3, lz); b.castShadow = false; }
+  if (acc.gau){ const br = std('#9a6238'), x = -(W + 0.9), z = fz + 0.7; put(new THREE.SphereGeometry(0.34, 12, 10), br, x, 0.42, z).scale.y = 1.15; put(new THREE.SphereGeometry(0.27, 12, 10), br, x, 0.98, z);
     [-0.2, 0.2].forEach(o => { put(new THREE.SphereGeometry(0.1, 8, 7), br, x + o, 1.22, z); put(new THREE.SphereGeometry(0.11, 8, 7), br, x + o * 1.6, 0.55, z + 0.12); });
     put(new THREE.SphereGeometry(0.11, 8, 7), std('#e8cfa6'), x, 0.93, z + 0.22); put(new THREE.SphereGeometry(0.035, 6, 5), std('#1f1a17'), x, 0.97, z + 0.32); [-0.09, 0.09].forEach(o => put(new THREE.SphereGeometry(0.03, 6, 5), std('#1f1a17'), x + o, 1.06, z + 0.24)); }
 }
 /* ----- bảng "Quầy Hàng Của Tôi": mua quầy từ xa và mở trang trí ----- */
 function quayRender(){
   let h = `<p>Mua thêm quầy khi đủ cấp, rồi trang trí để bán được giá hơn. ${MAP === 'cho' ? 'Đây là các sạp ở Chợ Đà Lạt.' : MAP === 'ho' ? 'Đây là các quầy quanh Hồ Xuân Hương.' : FARM ? 'Đây là quầy ở Nông trại trong mơ.' : 'Đây là các quầy ở Quảng trường Lâm Viên.'}</p>`;
-  STALLS.forEach(d => {
+  /* quầy đã có xếp trước, rồi tới quầy chưa mua theo giá từ rẻ tới đắt */
+  STALLS.slice().sort((a, b) => (st(b.id).owned - st(a.id).owned) || a.cost - b.cost).forEach(d => {
     const s = st(d.id);
     if (s.owned) h += row(d.name, `Cấp ${s.level} · kho ${s.stock}/${maxStock(d)} · giá ${fmt(salePrice(d))} xu · trang trí +${decoCount(d.id) * 5}%`, `<button class="gbtn green" data-act="dcopen:${d.id}">Trang trí</button>`);
-    else { const ok = S.level >= d.lv && S.coins >= d.cost; h += row(d.name, `Giá bán ${fmt(d.price)} xu mỗi phần${d.night ? ' · chỉ mở 18:00–23:00' : ''}`, `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="qbuy:${d.id}">${S.level < d.lv ? 'Cần cấp ' + d.lv : 'Mua'}<small>${fmt(d.cost)} xu</small></button>`); }
+    else { const ok = S.level >= d.lv && S.coins >= d.cost; h += row(d.name, `${KIOT_DEF[d.k].n} · giá bán ${fmt(d.price)} xu mỗi phần${d.night ? ' · chỉ mở 18:00–23:00' : ''}`, `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="qbuy:${d.id}">${S.level < d.lv ? 'Cần cấp ' + d.lv : 'Mua'}<small>${fmt(d.cost)} xu</small></button>`); }
   });
   return h;
 }
@@ -1893,11 +1956,63 @@ function dcAct(a, id){
   }
   buildStall(d); ctxKey = '';
 }
+/* ===== Dựng kiot từ kiot.glb =====
+   Mỗi mẫu là một lưới tô màu theo đỉnh (vẽ một lần), kèm lưới bóng đèn và lưới kính nếu có. Các quầy cùng mẫu dùng chung lưới;
+   quầy đổi màu mái/bạt hoặc quầy chưa có chủ (bạc màu) có bảng màu đỉnh riêng nhưng vẫn dùng chung toạ độ. */
+const KIOT = { ready:false, P:[], mat:null, bulb:null, bulbOff:null };
+function kiotInit(gltf){
+  KIOT.mat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.85, metalness:0, envMapIntensity:0.35, side:THREE.DoubleSide });
+  KIOT.bulb = new THREE.MeshBasicMaterial({ color:0xffe2a0 }); BULB_MATS.push(KIOT.bulb); KIOT.bulbOff = lamb('#bdb6a6');
+  gltf.scene.children.slice().forEach(n => {
+    const no = +String(n.name).slice(1, 3), p = { pos:n.position.clone(), scl:n.scale.clone(), parts:(n.userData && n.userData.parts) || {}, body:null, light:null, glass:null, glassMat:null, grey:null };
+    (n.isMesh ? [n] : n.children.filter(c => c.isMesh)).forEach(m => { const nm = m.material.name;
+      if (nm === 'kiot') p.body = m.geometry; else if (nm === 'kiot_light') p.light = m.geometry;
+      else { p.glass = m.geometry; p.glassMat = new THREE.MeshLambertMaterial({ color:m.material.color.clone(), transparent:true, opacity:0.36, side:THREE.DoubleSide, depthWrite:false }); } });
+    if (no >= 1 && no <= 10 && p.body) KIOT.P[no] = p; });
+  KIOT.ready = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every(i => KIOT.P[i]);
+}
+/* lưới thân của mẫu `no`: grey = quầy chưa có chủ (bạc màu); tint = { tên màu vật liệu: THREE.Color tuyến tính } để đổi màu mái, bạt */
+function kiotGeo(no, grey, tint){
+  const p = KIOT.P[no]; if (!grey && !tint) return p.body; if (grey && !tint && p.grey) return p.grey;
+  const src = p.body.attributes.color, a = src.array.slice(0, src.count * 4);
+  if (tint) for (const k in tint){ const r = p.parts[k]; if (!r) continue; const c = tint[k], R = Math.round(c.r * 255), G = Math.round(c.g * 255), B = Math.round(c.b * 255); for (let i = r[0] * 4, e = (r[0] + r[1]) * 4; i < e; i += 4){ a[i] = R; a[i + 1] = G; a[i + 2] = B; } }
+  if (grey) for (let i = 0; i < a.length; i += 4){ const l = 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2], m = 46 + l * 0.6; a[i] = a[i] * 0.5 + m * 0.5; a[i + 1] = a[i + 1] * 0.5 + m * 0.5; a[i + 2] = a[i + 2] * 0.5 + m * 0.5; }
+  const g = new THREE.BufferGeometry(); g.setIndex(p.body.index); g.setAttribute('position', p.body.attributes.position); g.setAttribute('normal', p.body.attributes.normal); g.setAttribute('color', new THREE.BufferAttribute(a, 4, true));
+  g.boundingBox = p.body.boundingBox; g.boundingSphere = p.body.boundingSphere;
+  if (grey && !tint) p.grey = g; return g;
+}
+/* một kiot đã phóng to đúng cỡ, gốc ở mặt đất, mặt trước quay về +Z; userData.kgeo là lưới màu riêng cần giải phóng khi dựng lại */
+function kiotInst(no, grey, tint){
+  const p = KIOT.P[no], q = new THREE.Group(), geo = kiotGeo(no, grey, tint), add = (g, m) => { const o = new THREE.Mesh(g, m); o.position.copy(p.pos); o.scale.copy(p.scl); q.add(o); return o; };
+  const b = add(geo, KIOT.mat); b.castShadow = true; b.receiveShadow = true;
+  if (p.light) add(p.light, grey ? KIOT.bulbOff : KIOT.bulb);
+  if (p.glass) add(p.glass, p.glassMat).renderOrder = 2;
+  q.scale.setScalar(KIOT_DEF[no].s); q.userData.kgeo = geo !== p.body && geo !== p.grey ? geo : null; return q;
+}
+/* bảng chữ: nền màu, viền trắng mảnh, chữ tự co cho vừa */
+function kiotSign(text, color, w, h){
+  const cw = 512, ch = Math.max(64, Math.round(cw * h / w)), t = canvasTex(cw, ch, (c, W, H) => { c.fillStyle = color; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 5; c.strokeRect(8, 8, W - 16, H - 16); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    let fs = Math.round(H * 0.6); do { c.font = `800 ${fs}px "Baloo 2", "Trebuchet MS", sans-serif`; fs -= 3; } while (c.measureText(text).width > W - 44 && fs > 20); c.fillText(text, W / 2, H / 2 + 3); });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:t }));
+}
+/* quầy bán hàng: mẫu theo bậc d.k; đã mua thì đủ màu (mái, bạt theo màu dù của quầy), chưa mua thì bạc màu và không có người bán */
+function kiotStall(d, g, own){
+  const K = KIOT_DEF[d.k], s = K.s, oz = kiotOz(K); let tint = null;
+  if (own){ const c = C(dcUmb(d)[0]); tint = {}; K.tint.forEach(k => { tint[k] = c; }); }
+  const q = kiotInst(d.k, !own, tint); q.position.z = oz; g.add(q); RT[d.id].kgeo = q.userData.kgeo;
+  const sg = kiotSign(own ? dcName(d) : d.short, own ? dcSign(d) : '#6d6a66', K.sg[2] * 2 * s, K.sg[1] * s); sg.position.set(0, K.sg[0] * s, K.zf * s + oz + 0.06); g.add(sg);
+  if (own) attachVendor(d, g);
+}
+/* tải bộ mẫu song song với bản đồ; xong thì dựng lại các quầy và gian đang dùng hình tạm */
+const KIOT_P = loadBin('kiot.glb', null, 1.95e6).then(parseGlb).then(g => { kiotInit(g); if (!KIOT.ready) throw new Error('kiot.glb thiếu mẫu'); STALLS.forEach(buildStall); if (typeof BRANDS !== 'undefined') BRANDS.forEach(b => { if (b.T && !b.kiosk) buildBooth(b); }); });
+KIOT_P.catch(e => { console.warn('kiot', e); });
 function buildStall(d){
   const rt = RT[d.id]; if (rt.vendor){ nvAutoDrop(rt.vendor); rt.vendor = null; } if (rt.group) scene.remove(rt.group);
+  if (rt.kgeo){ rt.kgeo.dispose(); rt.kgeo = null; }
   const own = st(d.id).owned, g = new THREE.Group(); const gy = hAt(d.x, d.z); g.position.set(d.x, gy > -50 ? gy : 0, d.z);
   const wood = std(own ? '#9a6238' : '#8a8782'), top = std(own ? '#d9a868' : '#b3afa8'), dark = std('#2b2b2e'), metal = std('#8d9299', { metalness:0.6, roughness:0.4 });
   const put = (geo, m, x, y, z) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.castShadow = true; p.receiveShadow = true; g.add(p); return p; };
+  if (KIOT.ready) kiotStall(d, g, own); else {   /* chưa tải được kiot.glb: dựng tạm xe đẩy kiểu cũ, tải xong sẽ dựng lại */
   put(new THREE.BoxGeometry(2.7, 0.8, 1.1), wood, 0, 0.78, 0); put(new THREE.BoxGeometry(3.0, 0.08, 1.35), top, 0, 1.22, 0);
   [[-1.05, 0.5], [1.05, 0.5], [-1.05, -0.5], [1.05, -0.5]].forEach(w => { const wh = put(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 16), dark, w[0], 0.34, w[1] * 1.2); wh.rotation.x = Math.PI / 2; });
   put(new THREE.CylinderGeometry(0.04, 0.04, 2.5, 8), metal, 0, 2.5, -0.25);
@@ -1917,13 +2032,16 @@ function buildStall(d){
     else { for (let i = 0; i < 4; i++){ put(new THREE.BoxGeometry(0.58, 0.1, 0.8), std('#c9a66b'), -1.02 + i * 0.68, 1.31, 0); for (let k = 0; k < 12; k++) put(new THREE.SphereGeometry(0.075, 7, 6), std(k % 5 ? '#d92b2b' : '#e8554a'), -1.22 + i * 0.68 + (k % 3) * 0.2, 1.41, -0.28 + Math.floor(k / 3) * 0.19); } }
     attachVendor(d, g);
   }
+  }
   if (own) dcBuild(d, g, put, metal);
-  if (d.cart){ g.scale.setScalar(0.82); if (S.cartPush) g.rotation.y = P.ang; }
+  if (d.cart){ g.scale.setScalar(0.82); if (S.cartPush) g.rotation.y = P.ang; } else g.rotation.y = Math.atan2(d.fx, d.fz);
   scene.add(g); rt.group = g;
-  if (!rt.ring){ const r = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.35, 48), new THREE.MeshBasicMaterial({ color:0xffd23f, transparent:true, opacity:0.6, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 })); r.rotation.x = -Math.PI / 2; r.position.set(d.x, d.y + 0.06, d.z + 0.7); r.renderOrder = 3; scene.add(r); rt.ring = r; }
+  if (!rt.ring){ const r = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.35, 48), new THREE.MeshBasicMaterial({ color:0xffd23f, transparent:true, opacity:0.6, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 })); r.rotation.x = -Math.PI / 2; const c = stF(d, 0.7); r.position.set(c.x, d.y + 0.06, c.z); r.renderOrder = 3; scene.add(r); rt.ring = r; }
 }
 /* đèn đêm: chỉ 4 bóng đèn thật, luôn gán cho 4 nguồn sáng gần người chơi nhất (quầy và cột đèn) để máy yếu vẫn mượt */
-const LIGHT_SRC = STALLS.filter(d => !d.cart).map(d => ({ x:d.x, y:d.y + 3.1, z:d.z + 0.7, c:0xffb35c })).concat(WORLD.lamps.map(p => ({ x:p.x, y:p.y + 4.9, z:p.z, c:0xffd08a }))).concat(WORLD.stage ? [WORLD.stage.fest ? { x:WORLD.stage.x, y:WORLD.stage.y + 9, z:WORLD.stage.z + 7, c:0xffc890, i:6 } : { x:WORLD.stage.x, y:WORLD.stage.y + 5.5, z:WORLD.stage.z + 3, c:0xff7ac8 }] : []);
+/* đèn quầy: nền đá sáng màu ở Quảng trường hắt sáng mạnh nên dùng đèn yếu hơn, kẻo cả khoảng sân quanh quầy cháy trắng về đêm */
+const STALL_LAMP = MAP === 'lv' ? 4.5 : 16;
+const LIGHT_SRC = STALLS.filter(d => !d.cart).map(d => ({ x:d.x + 0.7 * d.fx, y:d.y + 3.1, z:d.z + 0.7 * d.fz, c:0xffb35c, i:STALL_LAMP })).concat(WORLD.lamps.map(p => ({ x:p.x, y:p.y + 4.9, z:p.z, c:0xffd08a }))).concat(WORLD.stage ? [WORLD.stage.fest ? { x:WORLD.stage.x, y:WORLD.stage.y + 9, z:WORLD.stage.z + 7, c:0xffc890, i:6 } : { x:WORLD.stage.x, y:WORLD.stage.y + 5.5, z:WORLD.stage.z + 3, c:0xff7ac8 }] : []);
 if (CUR_EVENT) (WORLD.booths || []).forEach(b => LIGHT_SRC.push(b.nx !== undefined ? { x:b.x + b.nx * 0.6, y:b.y + 3.0, z:b.z + b.nz * 0.6, c:0xfff0d0, i:4 } : { x:b.x, y:b.y + 3.0, z:b.z + ((b.face ? b.face < 0 : b.z > -45) ? -0.6 : 0.6), c:0xfff0d0, i:4 }));
 /* đèn rọi nhẹ đi theo người chơi ban đêm, để nhân vật không thành bóng đen khi ở xa các nguồn sáng */
 const PLAYER_FILL = new THREE.PointLight(0xfff2dc, 0, 13, 1.4); PLAYER_FILL.visible = false; scene.add(PLAYER_FILL);
@@ -2145,7 +2263,7 @@ function placePerson(p, s){ p.x = s.x; p.z = s.z; p.tx = s.x; p.tz = s.z; p.y = 
 function setPath(p, path){ if (!path || !path.length) return false; p.path = path; const n = p.path.shift(); p.tx = n.x; p.tz = n.z; return true; }
 /* đi dạo: chọn một đường ngẫu nhiên đã kiểm tra đi được, dài chừng 16–44 đơn vị */
 function pickWaypoint(p){ setPath(p, NAV.wander(p.x, p.z, 8, 22, false)); }
-function slot(d, i){ return { x:d.x + (i === 0 ? 0 : (i % 2 ? 0.35 : -0.35)), z:d.z + 1.75 + i * 0.95 }; }
+function slot(d, i){ return stF(d, 1.75 + i * 0.95, i === 0 ? 0 : (i % 2 ? 0.35 : -0.35)); }
 /* cửa hầm gần nhất (hai cửa hầm ở hai bên chân cầu thang lớn) */
 /* cửa hầm chỉ dùng cho quầy trong bán kính 55: quầy ở rìa quảng trường thì khách đi bộ tới từ khu xung quanh */
 function nearDoor(x, z, far){ let best = null, bd = far ? 1e9 : 55; (WORLD.doors || []).forEach(d => { const dd = Math.hypot(d.x - x, d.z - z); if (dd < bd){ bd = dd; best = d; } }); return best; }
@@ -2196,7 +2314,7 @@ function spawnCustomer(list){
   let tot = 0; const w = cands.map(d => { const v = (st(d.id).level + 1) * (st(d.id).stock > 0 ? 1 : 0.3) * (1 + 0.1 * decoCount(d.id)) * seasonInfo().cust * wxCust(d.id); tot += v; return v; });
   let r = Math.random() * tot, d = cands[0]; for (let i = 0; i < cands.length; i++){ r -= w[i]; if (r <= 0){ d = cands[i]; break; } }
   /* khách xuất hiện cách quầy chừng 30–40 đơn vị rồi đi bộ tới theo đường đã kiểm tra; ưu tiên chỗ xa người chơi */
-  const ax = d.x, az = d.z + 4.5; let best = null, bd = -1;
+  const fr = stF(d, 4.5), ax = fr.x, az = fr.z; let best = null, bd = -1;
   /* khách bước ra từ cửa hầm gần quầy nhất */
   const dr = nearDoor(ax, az);
   if (dr){ const sx = dr.x + rand(-0.6, 0.6), path = NAV.path(sx, dr.z, ax, az); if (path && path.length){ path.pop(); path.unshift({ x:sx, z:dr.z }); best = path; } }
@@ -2224,8 +2342,10 @@ const BOOTH_TIER = {
   bac:{ name:'Bạc', lv:12, price:300000, income:1500, color:'#d6dbe3' },
   ki:{ name:'Ki-ốt Hòa Bình', lv:8, price:150000, income:800, color:'#7fd0ff' }      /* ki-ốt cố định: mỗi ô cửa cuốn dọc hai bên Rạp Hòa Bình (map Chợ) */
 };
-/* thứ tự gian khớp với WORLD.booths: 2 gian cạnh sân khấu, 4 gian giữa lối vào, 2 gian kế bên, 4 gian tài trợ ở hai đầu */
-const BOOTH_PLAN = ['kc', 'kc', 'vang', 'vang', 'vang', 'vang', 'bac', 'bac', 'tt', 'tt', 'tt', 'tt'];
+/* thứ tự gian khớp với WORLD.booths: 2 gian cạnh sân khấu, 4 gian giữa lối vào, 2 gian kế bên, 4 gian tài trợ ở hai đầu.
+   Càng đắt càng ít và càng gần trung tâm: 2 Kim Cương cạnh sân khấu, 2 Vàng sát hai bên lối vào, 4 Bạc kế tiếp ra ngoài. */
+const BOOTH_PLAN = ['kc', 'kc', 'bac', 'vang', 'vang', 'bac', 'bac', 'bac', 'tt', 'tt', 'tt', 'tt'];
+const BOOTH_KIOT = { bac:8, vang:9, kc:10 };   /* mẫu kiot của từng hạng gian (KIOT_DEF) */
 const BOOTH_BUYOUT = 1.5, BOOTH_REFUND = 1.2, STAGE_Z_SPLIT = -45;   /* gian ở hàng trước lối vào (phía nam) quay cửa về phía sân khấu */
 const BRANDS = !CUR_EVENT ? [] : (WORLD.booths || []).map((b, i) => {
   const kind = BOOTH_PLAN[i] || 'tt', face = b.face || (b.z > STAGE_Z_SPLIT ? -1 : 1), pre = MAP === 'lv' ? '' : MAP[0];
@@ -2380,8 +2500,22 @@ function buildKiosk(b){
   }
   g.position.set(b.x, b.y, b.z); g.rotation.y = Math.atan2(b.nx, b.nz); scene.add(g); b.group = g;
 }
+/* gian Bạc, Vàng, Kim Cương: kiot mẫu 8, 9, 10. Có chủ thì đủ màu, mái (hoặc thân) theo màu thương hiệu và bảng tên thương hiệu; còn trống thì bạc màu. */
+function buildBoothK(b){
+  if (b.group) scene.remove(b.group); if (b.kgeo){ b.kgeo.dispose(); b.kgeo = null; }
+  boothView(b);
+  const no = BOOTH_KIOT[b.tier], K = KIOT_DEF[no], s = K.s, o = BOWN[b.id], g = new THREE.Group(), put = (geo, m, x, y, z) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = true; q.receiveShadow = true; g.add(q); return q; };
+  const q = kiotInst(no, !o, o ? { [K.tint[0]]:C(b.color) } : null); g.add(q); b.kgeo = q.userData.kgeo;
+  const sg = kiotSign(b.name, o ? b.color : '#6f7682', K.bs[2] * 2 * s, K.bs[1] * s); sg.position.set(0, K.bs[0] * s, K.bs[3] * s + 0.03); g.add(sg);
+  const star = new THREE.Mesh(BG.star, new THREE.MeshBasicMaterial({ color:b.T.color })); star.position.set(0, K.h * s + 0.55, 0); g.add(star); b.star = star;
+  /* đồ trang trí của chủ gian (thảm, bồn hoa, standee, dây đèn) vốn đặt cho gian có mép trước ở z = 1,3: dời ra theo mép trước của kiot */
+  const gg = new THREE.Group(); gg.position.z = K.zf * s - 1.25; g.add(gg);
+  const cm = lamb(b.color); bdBuild(b, gg, (geo, m, x, y, z) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.castShadow = true; gg.add(e); return e; }, cm);
+  g.position.set(b.x, b.y, b.z); g.rotation.y = b.nx !== undefined ? Math.atan2(b.nx, b.nz) : (b.face < 0 ? Math.PI : 0); scene.add(g); b.group = g;
+}
 function buildBooth(b){
   if (b.kiosk) return buildKiosk(b);
+  if (KIOT.ready && b.T && BOOTH_KIOT[b.tier]) return buildBoothK(b);
   if (b.group) scene.remove(b.group);
   boothView(b);
   const g = new THREE.Group(), put = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
@@ -2413,7 +2547,8 @@ function buildBooth(b){
 }
 BRANDS.forEach(buildBooth);
 /* điểm đứng trước quầy của gian (phía có cửa) */
-const boothFront = (b, d) => b.kiosk ? { x:b.x + b.nx * (d || 2.2), z:b.z + b.nz * (d || 2.2) } : b.nx !== undefined ? { x:b.x + b.nx * (d || 2.6), z:b.z + b.nz * (d || 2.6) } : { x:b.x, z:b.z + (d || 2.6) * b.face };
+const boothFd = b => { const K = b.T && BOOTH_KIOT[b.tier] ? KIOT_DEF[BOOTH_KIOT[b.tier]] : null; return K ? K.zf * K.s + 1.0 : 2.6; };   /* gian kiểu kiot: đứng cách mép trước thân kiot 1 m */
+const boothFront = (b, d) => b.kiosk ? { x:b.x + b.nx * (d || 2.2), z:b.z + b.nz * (d || 2.2) } : b.nx !== undefined ? { x:b.x + b.nx * (d || boothFd(b)), z:b.z + b.nz * (d || boothFd(b)) } : { x:b.x, z:b.z + (d || boothFd(b)) * b.face };
 const brandsSeen = () => EXPO.filter(b => S.brands[b.id]).length;
 function visitBooth(){
   const b = nearBooth; if (!b || b.kiosk || S.brands[b.id]) return;
@@ -3787,10 +3922,10 @@ function sell(d, manual){
   price = Math.round(price);
   S.coins += price; S.stats.earned += price; S.sold++; if (manual) S.stats.served++; if (d.cart) S.stats.cartSold = (S.stats.cartSold || 0) + 1;
   if (S.order && S.order.stall === d.id) S.order.n++;
-  addExp(d.xp); floatText(d.x, d.y + 2.6, d.z + 0.8, (fc ? fc.name + ' ' : '') + '+' + fmt(price), '#ffd84a');
+  addExp(d.xp); floatText(d.x + 0.8 * d.fx, d.y + 2.6, d.z + 0.8 * d.fz, (fc ? fc.name + ' ' : '') + '+' + fmt(price), '#ffd84a');
   if (d.id === 'veso' && Math.random() < 0.05){ S.gems += 2; S.stats.jackpots++; floatText(c.x, c.y + 2.6, c.z, 'Khách sộp! +2 kim cương', '#7fe3ff'); toast('Khách mua dâu boa bạn 2 kim cương!', 'gold'); }
   setExit(c); r.flash = 0.35; r.prog = 0;
-  if (manual || nearId === d.id){ sfx('coin'); fxFly(fxScreen(d.x, d.y + 2.4, d.z + 0.8), price, 'coin'); if (c.vip) fxFly(fxScreen(d.x, d.y + 2.4, d.z + 0.8), 2, 'gem'); }
+  if (manual || nearId === d.id){ sfx('coin'); fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), price, 'coin'); if (c.vip) fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), 2, 'gem'); }
 }
 function serveNow(id){
   const d = byId[id], s = st(id), head = RT[id].queue[0]; if (!s.owned) return;
@@ -4394,7 +4529,7 @@ function ptrEnd(e){
     ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(ndc, camera);
     const boat = RIDE.kind === 'boat', hit = boat ? null : STALLS.find(d => ray.ray.distanceToPoint(hitPt.set(d.x, d.y + 1.6, d.z)) < 2);
     if (boat){ const o = ray.ray.origin, dr = ray.ray.direction; if (dr.y < -0.01){ const t = (WATER_Y - o.y) / dr.y; if (t > 0 && t < 500) setGoto(o.x + dr.x * t, o.z + dr.z * t); } }   /* đang ngồi thuyền: chạm xuống mặt hồ */
-    else if (hit) setGoto(hit.x, hit.z + 2.9);
+    else if (hit) setGoto(hit.x + 2.9 * hit.fx, hit.z + 2.9 * hit.fz);
     else { const o = ray.ray.origin, dr = ray.ray.direction; /* dò tia chạm xuống lưới mặt đất */
       for (let t = 1; t < 170; t += 0.25){ const x = o.x + dr.x * t, y = o.y + dr.y * t, z = o.z + dr.z * t, gh = hAt(x, z);
         if (DECKS.length){ const dk = deckAt(x, z, y); if (dk === dk && y <= dk + 0.05 && y > dk - 0.6){ setGoto(x, z, dk); break; } }   /* chạm trúng mặt cầu, bậc thang hay sân thượng */
@@ -4648,7 +4783,7 @@ function update(dt){
   nearSeller = people.some(p => p.seller && Math.hypot(P.x - p.x, P.z - p.z) < 3.2);
   updateExpo(dt);
   updateOnline(dt);
-  let best = null, bd = 4.6; STALLS.forEach(d => { const dd = Math.hypot(P.x - d.x, P.z - (d.z + 2.2)); if (dd < bd){ bd = dd; best = d.id; } }); nearId = best;
+  let best = null, bd = 4.6; STALLS.forEach(d => { const dd = Math.hypot(P.x - (d.x + 2.2 * d.fx), P.z - (d.z + 2.2 * d.fz)); if (dd < bd){ bd = dd; best = d.id; } }); nearId = best;
 
   const ownedList = STALLS.filter(d => st(d.id).owned && stallOpen(d));
   if (ownedList.length && people.length < 58){
@@ -4664,7 +4799,7 @@ function update(dt){
     if (inQ){ const i = RT[p.stall].queue.indexOf(p), sl = slot(byId[p.stall], Math.max(0, i)); p.tx = sl.x; p.tz = sl.z; }
     const dx = p.tx - p.x, dz = p.tz - p.z, d = Math.hypot(dx, dz);
     if (d > 0.08){ const step = Math.min(d, p.sp * dt); p.x += dx / d * step; p.z += dz / d * step; p.moving = true; p.walk += dt * p.sp * 5.2; p.ang = lerpAng(p.ang, Math.atan2(dx, dz), 1 - Math.pow(0.001, dt)); }
-    else { p.moving = false; if (p.state === 'queue') p.ang = lerpAng(p.ang, Math.PI, 0.15); }
+    else { p.moving = false; if (p.state === 'queue'){ const qd = byId[p.stall]; p.ang = lerpAng(p.ang, qd ? Math.atan2(-qd.fx, -qd.fz) : Math.PI, 0.15); } }
     p.chkT += dt;
     if (p.chkT > 1.5){
       if (p.moving && Math.hypot(p.x - p.cx, p.z - p.cz) < 0.3){ if (p.state === 'wander'){ p.path = null; p.tx = p.x; p.tz = p.z; } else if (p.state === 'exit') p.dead = true; }
@@ -4732,7 +4867,7 @@ function refreshLabels(){
 function placeLabels(){
   const qt = questTarget();
   STALLS.forEach(d => {
-    place(stallLbl[d.id], d.x, d.y + 4.45, d.z, 80);
+    place(stallLbl[d.id], d.x, d.y + (KIOT.ready ? (KIOT_DEF[d.k].h * KIOT_DEF[d.k].s + 0.9) * (d.cart ? 0.82 : 1) : 4.45), d.z, 80);
     const r = RT[d.id], pb = document.getElementById('pb_' + d.id); if (pb) pb.style.width = (r.prog * 100).toFixed(0) + '%';
     const head = r.queue[0], wl = waitLbl[d.id];
     if (head && head.state === 'queue'){ const out = st(d.id).stock <= 0; if (wl.textContent !== (out ? '!' : '•••')){ wl.textContent = out ? '!' : '•••'; wl.classList.toggle('out', out); } place(wl, head.x, head.y + 1.95, head.z, 40); }
@@ -5487,6 +5622,7 @@ window.FB_READY.then(cloudInit);
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
 window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+Object.assign(window.__game, { KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){

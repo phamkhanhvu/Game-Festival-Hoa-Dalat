@@ -7,6 +7,7 @@ Game 3D chạy trên trình duyệt: kinh doanh quầy hàng trên Quảng trư�
 - `model.glb`: quảng trường
 - `nv.bin` + `nv.js`: bộ nhân vật dùng chung cho người chơi, người đi đường, người bán, người chơi khác (xem mục Nhân vật)
 - `decor.json`: cây, hoa, đèn đường, xe cộ; `music/`: các bài hát sân khấu
+- `kiot.glb`: 10 mẫu kiot dùng cho quầy bán hàng (bậc 1 đến 7 theo giá) và gian thương hiệu Bạc, Vàng, Kim Cương (mẫu 8, 9, 10) trên cả bốn bản đồ; cách dựng, bảng bậc và quy tắc bố trí "rẻ thì nhiều, đắt thì ít và ở chỗ VIP" ở `tools/kiot/README.md`
 - `lib/gsap.min.js`: GSAP 3.12.5, hiệu ứng giao diện (xu bay vào ví, lên cấp, mở quầy, pháo giấy)
 - `lib/bloom.js`: bộ hậu kỳ three.js r128 (EffectComposer + UnrealBloomPass), chỉ tải khi trời tối và đồ họa Cao; thêm `?nobloom` vào địa chỉ để tắt
 
