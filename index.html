@@ -690,7 +690,36 @@ function cloudWins(cloud){
   const a = progOf(cloud.state), b = progOf(S); return a > b || (a === b && (cloud.savedAt || 0) > (S.savedAt || 0) + 5000);
 }
 function cloudKey(state){ return JSON.stringify(Object.assign({}, state, { savedAt:0, player:null })); }
-/* ===== Đăng nhập Google (Firebase) khi chạy ngoài khung Artifact, ví dụ trên dalatevent.com ===== */
+/* ===== Dời địa chỉ: game chuyển từ dalatevent.com/game sang kiot.dalatevent.com =====
+   Tiến trình lưu trên máy (localStorage) đi theo từng địa chỉ web. Lần đầu mở ở địa chỉ mới, game mở trang cầu nối của địa chỉ cũ
+   (dalatevent.com/game/chuyen.html, do máy chủ trả) trong một khung ẩn và xin bản lưu cũ. Bản cũ tiến xa hơn bản trên máy này thì chép sang rồi tải lại.
+   Hỏi được một lần là thôi (cờ dl_moved); chưa hỏi được (mất mạng) thì lần mở sau hỏi lại. */
+const MOVE = { host:'kiot.dalatevent.com', from:'https://dalatevent.com', page:'/game/chuyen.html', flag:'dl_moved', keys:[SAVE_KEY, 'quayhang-dalat-v2'] };
+(() => {
+  if (location.hostname !== MOVE.host) return;
+  try { if (localStorage.getItem(MOVE.flag)) return; } catch(e){ return; }
+  const f = document.createElement('iframe'); let done = false;
+  const end = asked => { if (done) return; done = true; removeEventListener('message', on); f.remove(); if (asked) try { localStorage.setItem(MOVE.flag, '1'); } catch(e){} };
+  const on = e => {
+    if (done || e.origin !== MOVE.from || e.source !== f.contentWindow) return;
+    if (e.data === 'dl-ready'){ f.contentWindow.postMessage('dl-save?', MOVE.from); return; }
+    const d = e.data; if (!d || d.dlSave !== 1) return;
+    let old = null;
+    try { for (const k of MOVE.keys){ if (typeof d[k] !== 'string') continue; const s = JSON.parse(d[k]); if (s && s.stalls){ old = s; break; } } } catch(err){}
+    /* chỉ chép khi máy này chưa có tiến trình, hoặc bản cũ tiến xa hơn và người chơi không vừa bấm "chơi lại từ đầu" ở đây */
+    const take = old && !CLOUD.adopting && (!LOCAL_HAD_SAVE || ((S.resetAt || 0) <= (old.savedAt || 0) && progOf(old) > progOf(S)));
+    if (!take){ end(true); return; }
+    CLOUD.adopting = true;   /* từ đây save() bỏ qua, để không ghi đè bản vừa chép trước khi tải lại */
+    try { MOVE.keys.forEach(k => { if (typeof d[k] === 'string') localStorage.setItem(k, d[k]); else localStorage.removeItem(k); }); if (typeof d.dl_sidemin === 'string') localStorage.setItem('dl_sidemin', d.dl_sidemin); }
+    catch(err){ CLOUD.adopting = false; end(false); return; }
+    end(true); location.reload();
+  };
+  addEventListener('message', on);
+  f.hidden = true; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.src = MOVE.from + MOVE.page;
+  (document.body || document.documentElement).appendChild(f);
+  setTimeout(() => end(false), 8000);
+})();
+/* ===== Đăng nhập Google (Firebase) khi chạy ngoài khung Artifact, ví dụ trên kiot.dalatevent.com ===== */
 const FB_CONFIG = {
   apiKey: "AIzaSyD8DOLKoWWARoxtVmAh1tpkGcET8rCAngs",
   authDomain: "quay-hang-da-lat.firebaseapp.com",
@@ -763,7 +792,7 @@ function boardRender(){
   el.dataset.v = BD.at;
 }
 function boardTick(){
-  if (!fbDb){ const el = $('bdList'); if (el && !el.dataset.v){ el.textContent = 'Bảng xếp hạng chỉ hoạt động khi chơi trên dalatevent.com.'; el.dataset.v = 'x'; } return; }
+  if (!fbDb){ const el = $('bdList'); if (el && !el.dataset.v){ el.textContent = 'Bảng xếp hạng chỉ hoạt động khi chơi trên kiot.dalatevent.com.'; el.dataset.v = 'x'; } return; }
   if (!BD.loading && (BD.rows === null || now() - BD.at > 60000)) boardLoad();
   const el = $('bdList'); if (el && el.dataset.v !== String(BD.at)) boardRender();
 }
@@ -2475,7 +2504,7 @@ function boothsApply(data){
   if (prevMine && prevMine !== BO.mine && u){ const b = BRANDS.find(x => x.id === prevMine), o = b && BOWN[b.id]; if (o && o.uid !== u) toast(`${o.owner || 'Một người chơi'} vừa mua lại ${'Gian ' + b.T.name + ' ' + b.k} của bạn. Bạn được hoàn tiền khi nhận thông báo.`, 'bad'); }
   ctxKey = '';
 }
-/* khởi động: trên dalatevent.com đọc chủ gian từ máy chủ (ai cũng xem được), trong bản xem thử thì lưu trên máy */
+/* khởi động: trên kiot.dalatevent.com đọc chủ gian từ máy chủ (ai cũng xem được), trong bản xem thử thì lưu trên máy */
 function boothsStart(online){
   if (!CUR_EVENT || !BRANDS.length) return;
   if (online && typeof firebase !== 'undefined' && firebase.database){
