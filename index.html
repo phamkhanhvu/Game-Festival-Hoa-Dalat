@@ -286,6 +286,9 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 .lbl.wait{background:#fff;color:#555;border-radius:.5rem;padding:0 .45rem;font-weight:800;font-size:.95rem;line-height:1.3}
 .lbl.wait.out{background:var(--danger);color:#fff}
 .lbl.name{background:rgba(14,28,52,.72);border-radius:1rem;padding:0 .6rem;font-size:.95rem;font-weight:700}
+.lbl.npc{background:rgba(58,32,74,.8);border:1px solid #ffd76a;border-radius:1rem;padding:0 .6rem;font-size:.85rem;font-weight:700}
+.lbl.npc.say{background:#fffdf5;color:#3a2a1a;border-color:#e8c36a;border-radius:.8rem;padding:.25rem .65rem;font-size:.92rem;font-weight:600;white-space:normal;width:max-content;max-width:14rem;text-align:center;line-height:1.25;box-shadow:0 .2rem .5rem rgba(0,0,0,.25)}
+.lbl.npc.say b{display:block;font-size:.76rem;color:#a2542a}
 .act[hidden]{display:none}
 .swatch.lock{opacity:.6;border-style:dashed}
 .swatches{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.swatch{width:2.2rem;height:2.2rem;border-radius:50%;border:.15rem solid rgba(255,255,255,.35)}.swatch.on{border-color:#fff;box-shadow:0 0 0 .2rem #c8f03c}\n.lbl.name.other{background:rgba(40,96,40,.78);border:1px solid #c8f03c}
@@ -522,10 +525,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=c0ed8771"></script>
+<script src="nv.js?v=9ae99b8b"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'c0ed8771'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '9ae99b8b'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1643,8 +1646,8 @@ function loadModel(){
     const settle = pr => Promise.resolve(pr).catch(() => {});
     NV_P.catch(() => {}).then(() => settle(CAYHOA_P))
       .then(() => loadDecor(packP)).then(() => LOAD.done('decor'), e => { console.warn('decor', e); LOAD.done('decor', false); LOAD.then(() => toast('Không tải được cây cối, xe cộ: ' + (e && e.message || e))); })
-      /* chờ nốt kiot và phông chữ (bảng tên quầy vẽ bằng phông này), tối đa 5 giây cho phông */
-      .then(() => Promise.all([settle(KIOT_P), settle(Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 5000))]))]))
+      /* chờ nốt kiot, sân khấu, nhân vật có khung xương và phông chữ (bảng tên quầy vẽ bằng phông này), tối đa 5 giây cho phông */
+      .then(() => Promise.all([settle(KIOT_P), settle(SK_P), settle(RIG_P), settle(Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 5000))]))]))
       .then(() => { LOAD.part('scene', 0.3); return new Promise(r => setTimeout(r, 60)); })
       /* vẽ thử một khung hình sau màn hình tải: biên dịch shader, đẩy lưới và ảnh chất liệu lên card đồ họa, để lúc vào chơi không bị khựng */
       .then(() => { try { updateCamera(0, true); renderer.compile(scene, camera); renderScene(0); } catch (e) { console.warn('warm', e); }
@@ -1711,6 +1714,14 @@ WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
 (WORLD.benches || []).forEach(b => [-0.45, 0.45].forEach(s => PROPS.push({ x:b[0] + b[2] * s, z:b[1] + b[3] * s, r:0.45 })));   /* băng ghế ven hồ [x, z, trục x, trục z]: hai vòng chặn dọc thân ghế */
 PROPS.push({ x:WORLD.balloon.x, z:WORLD.balloon.z, r:0.7 }, { x:WORLD.man.x, z:WORLD.man.z, r:0.5 });
 if (festOn()){ WORLD.pots.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.6 })); [-2.6, 2.6].forEach(dx => PROPS.push({ x:WORLD.gate.x + dx, z:WORLD.gate.z, r:0.3 })); }
+/* Sân khấu mẫu 3D ở Quảng trường Lâm Viên (sankhau1…4.glb, dựng bằng tools/mau3d/build_sankhau.mjs): mỗi ngày một mẫu, xoay vòng 4 mẫu theo ngày trên máy người chơi.
+   Thử nhanh: thêm ?sk=1…4 vào địa chỉ để chọn mẫu, ?sk=0 để dùng lại sân khấu dựng bằng mã. Mẫu gốc 34 × 17 m, mặt trước quay về +z; đặt thu còn 0,85 lần (28,9 × 14,5 m)
+   cho vừa khoảng giữa hai gian Kim Cương, lưng sát chân bậc thang như sân khấu cũ. Không tải được tệp thì game dựng sân khấu cũ. */
+const SK_NAME = [null, 'Cung điện hoa Victorian', 'Bản giao hưởng rừng thông', 'Pha lê ngàn hoa', 'Dã quỳ bừng sáng'];
+const SK = (() => { const t = WORLD.stage; if (!t || !t.fest || t.rot) return null; const f = (/[?&]sk=([0-4])/.exec(location.search) || [])[1]; if (f === '0') return null;
+  const d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+  return { n:f ? +f : 1 + day % 4, s:0.85, x:t.x, y:t.y - 0.02, z:t.z + 1.62, ok:false, hm:null }; })();
+if (SK) LOAD.add('sk', 'Đang dựng sân khấu ' + SK_NAME[SK.n] + '…', 0.73);
 const RECTP = [];                      /* vật cản hình chữ nhật: sân khấu chính, gian trưng bày */
 /* quầy: vùng chặn chữ nhật theo thân mẫu kiot; xe đẩy có người bán đứng phía sau thì chặn thêm một vòng tròn chỗ người đứng */
 STALLS.forEach(d => { if (d.cart) return; const K = KIOT_DEF[d.k], oz = kiotOz(K), w = K.hw * K.s + 0.12, a = stF(d, K.zb * K.s + oz, -w), b = stF(d, K.zf * K.s + oz, w);
@@ -1718,7 +1729,8 @@ STALLS.forEach(d => { if (d.cart) return; const K = KIOT_DEF[d.k], oz = kiotOz(K
   if (K.ven[1] < K.zb + 0.2){ const v = stF(d, K.ven[1] * K.s + oz, K.ven[0] * K.s); PROPS.push({ x:v.x, z:v.z, r:0.5 }); } });
 if (WORLD.stage && WORLD.stage.fest){   /* sân khấu Festival (không xoay): sàn và giàn giáo, hai dãy bậc, giàn hai bên là ô chữ nhật; bục tròn và hai tháp hoa là vật cản tròn */
   const t = WORLD.stage, R = (xa, xb, za, zb) => RECTP.push({ x0:t.x + xa, x1:t.x + xb, z0:t.z + za, z1:t.z + zb }), CIR = [{ x:t.x, z:t.z + 3.2, r:5.2 }, { x:t.x - 12.6, z:t.z + 6.0, r:1.0 }, { x:t.x + 12.6, z:t.z + 6.0, r:1.0 }];
-  R(-13.2, 13.2, -5.5, 4.5); R(-12.6, -4.6, 4.5, 5.4); R(4.6, 12.6, 4.5, 5.4); R(-20.2, -13.2, -5.6, -4.4); R(13.2, 20.2, -5.6, -4.4); CIR.forEach(c => PROPS.push(c));
+  if (SK){ CIR.length = 0; const hw = 17 * SK.s + 0.1, hd = 8.5 * SK.s + 0.1; RECTP.push({ x0:SK.x - hw, x1:SK.x + hw, z0:SK.z - hd, z1:SK.z + hd }); }   /* sân khấu mẫu 3D: cả bệ (bậc, bồn hoa, sàn) là một ô chặn */
+  else { R(-13.2, 13.2, -5.5, 4.5); R(-12.6, -4.6, 4.5, 5.4); R(4.6, 12.6, 4.5, 5.4); R(-20.2, -13.2, -5.6, -4.4); R(13.2, 20.2, -5.6, -4.4); CIR.forEach(c => PROPS.push(c)); }
   /* bản lưu cũ có thể để người chơi đứng ở chỗ nay là sân khấu: đưa về điểm xuất phát */
   if (!P.up && (RECTP.some(r => P.x > r.x0 - PR && P.x < r.x1 + PR && P.z > r.z0 - PR && P.z < r.z1 + PR) || CIR.some(c => Math.hypot(P.x - c.x, P.z - c.z) < c.r + PR))){ P.x = P.sx = SPAWN.x; P.z = P.sz = SPAWN.z; P.h = Math.max(0, hAt(P.x, P.z)); P.gy = groundAt(P.x, P.z); }
 } else if (WORLD.stage){ const t = WORLD.stage, c = Math.cos(t.rot || 0), sn = Math.sin(t.rot || 0), N = 6, sw = (t.w + 3) / N;
@@ -2857,7 +2869,7 @@ function songReq(a, i){
 const stageFx = { beams:[], bulbs:[], performers:[], screen:null, slot:-1, noteT:0 };
 function drawStageScreen(){
   if (!STAGE || !stageFx.screen) return; const slot = showSlot(); stageFx.slot = slot;
-  if (STAGE.fest){ drawFestScreen(); return; }
+  if (STAGE.fest){ if (SK && SK.ok) drawSkScreen(); else drawFestScreen(); return; }
   const cv2 = stageFx.screen.image, c = cv2.getContext('2d'), w = cv2.width, h = cv2.height;
   /* màn hình LED theo nhận diện Sense: nền đen, chữ trắng có bóng lệch màu xanh chanh */
   const LIME = '#c8f03c';
@@ -3049,9 +3061,91 @@ function festStage(){
     const w = stW(x, z), m = NV.ready ? nvPerson(STAGE_LOOKS[i], { shadow:true }) : personMesh({ shirt, pants:'#2b2f3a', hair:pick(HAIRS) }); m.position.set(w.x, STAGE.y + 1.06 + dy, w.z); scene.add(m); stageFx.performers.push({ mesh:m, x:w.x, z:w.z, i, dy }); });
   drawStageScreen();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stageFx.slot = -1; }).catch(() => {});
-  (WORLD.audience || []).forEach(a => { const p = makePerson('audience'); placePerson(p, a); p.ang = Math.PI + rand(-0.25, 0.25); p.sp = 0; people.push(p); });
 }
-if (STAGE && STAGE.fest) festStage();
+/* ----- sân khấu mẫu 3D (SK): mô hình trong sankhau<n>.glb gồm thân (tô màu theo đỉnh), đèn, kính, màn LED giữa và hai màn phụ; nội dung màn hình do game vẽ ----- */
+/* cao độ mặt sàn (so với chân bệ) tại điểm (lx, lz) tính từ tâm sân khấu, đơn vị mét trong game */
+function skDeck(lx, lz){ const h = SK.hm; if (!h) return 1.57 * SK.s; const i = Math.round((lx / SK.s - h.x0) / h.cell), j = Math.round((lz / SK.s - h.z0) / h.cell);
+  if (i < 0 || j < 0 || i >= h.nx || j >= h.nz) return 0; return parseInt(h.d.substr((j * h.nx + i) * 2, 2), 36) / 100 * SK.s; }
+/* nền màn LED: các dải sóng sáng trên nền màu riêng của từng mẫu (tranh của game) */
+const SK_LED = [null, { a:'#3c1052', b:'#8c2a96', w:'#ff9df2' }, { a:'#082c1e', b:'#1c6a48', w:'#9dffc0' }, { a:'#3b2f6b', b:'#8068b8', w:'#eadcff' }, { a:'#0b3a25', b:'#1f8050', w:'#b6ff9d' }];
+function skWaves(c, w, h, pal, seed){
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, pal.a); g.addColorStop(0.55, pal.b); g.addColorStop(1, pal.a); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = pal.w;
+  for (let k = 0; k < 7; k++){ const ph = seed + k * 0.42, amp = h * (0.1 + 0.035 * k), y0 = h * (0.42 + 0.03 * k);
+    for (const [lw, al] of [[h * 0.03, 0.1], [h * 0.012, 0.22], [h * 0.004, 0.85]]){ c.lineWidth = lw; c.globalAlpha = al; c.beginPath();
+      for (let x = -12; x <= w + 12; x += 12){ const u = x / w, y = y0 + Math.sin(u * 5.2 + ph) * amp * Math.cos(u * 2.1 + ph * 0.6); if (x < 0) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); } }
+  c.restore();
+}
+/* màn hình không phải hình chữ nhật (mép trên là vòm, màn phụ hình bình hành): rows ghi khoảng ngang [trái, phải] còn nằm trong màn ở các mức 10%…90% tính từ mép trên.
+   skRow trả về khoảng ngang ở mức t (0…1), nội suy giữa hai mức gần nhất */
+function skRow(rows, t){ if (!rows || !rows.length) return [0, 1]; const f = clamp(t * 10 - 1, 0, rows.length - 1), i = Math.floor(f), j = Math.min(rows.length - 1, i + 1), k = f - i; return [rows[i][0] + (rows[j][0] - rows[i][0]) * k, rows[i][1] + (rows[j][1] - rows[i][1]) * k]; }
+/* viết một dòng chữ có viền, canh giữa khoảng ngang mà cả mép trên lẫn mép dưới dòng chữ đều còn nằm trong màn; chữ dài quá thì thu nhỏ cho vừa */
+function skLine(c, rows, w, h, t, y, px, wt, fill, stroke){
+  const ra = skRow(rows, (y - px * 0.5) / h), rb = skRow(rows, (y + px * 0.5) / h), r = [Math.max(ra[0], rb[0]), Math.min(ra[1], rb[1])], maxW = Math.max(40, (r[1] - r[0]) * w * 0.86), x = (r[0] + r[1]) / 2 * w, fam = wt === '800' ? '"Baloo 2", "Trebuchet MS", sans-serif' : '"Be Vietnam Pro", system-ui, sans-serif';
+  let f = px; c.font = `${wt} ${f}px ${fam}`; const mw = c.measureText(t).width; if (mw > maxW){ f = Math.max(14, px * maxW / mw); c.font = `${wt} ${f}px ${fam}`; }
+  c.lineWidth = f * 0.18; c.strokeStyle = stroke; c.strokeText(t, x, y, maxW); c.fillStyle = fill; c.fillText(t, x, y, maxW); return f;
+}
+/* màn giữa: tên sân khấu, nơi tổ chức, bài đang diễn và bài kế tiếp (vẽ lại mỗi khi đổi bài) */
+function drawSkScreen(){
+  const cv = stageFx.screen.image, c = cv.getContext('2d'), w = cv.width, h = cv.height, R = stageFx.sk.rows[0], FB = '"Be Vietnam Pro", system-ui, sans-serif', DK = 'rgba(14,18,40,.62)';
+  c.drawImage(stageFx.bg, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  /* màn cao (gần vuông) viết tên hai dòng; dòng tên đặt ở mức cao nhất mà bề ngang màn hình đã đủ rộng */
+  const tall = h > w * 0.72, fs = tall ? w * 0.15 : w * 0.09, lift = tall ? fs * 1.05 / h : fs * 0.55 / h, need = tall ? 0.5 : 0.7;
+  let t0 = 0.3; while (t0 < 0.5){ const r = skRow(R, t0 - lift); if (r[1] - r[0] >= need) break; t0 += 0.02; }
+  const y0 = t0 * h;
+  if (XMAS) skLine(c, R, w, h, 'Mừng Giáng Sinh', y0 - fs * (tall ? 1.42 : 0.92), fs * 0.3, '700', '#ffffff', '#b01e26');
+  if (tall){ skLine(c, R, w, h, 'MUSIC', y0 - fs * 0.5, fs, '800', '#ffffff', DK); skLine(c, R, w, h, 'FESTIVAL', y0 + fs * 0.5, fs, '800', '#ffffff', DK); }
+  else skLine(c, R, w, h, 'MUSIC FESTIVAL', y0, fs, '800', '#ffffff', DK);
+  const yh = tall ? y0 + fs * 1.3 : y0 + fs * 0.95; skLine(c, R, w, h, STAGE_HOST, yh, fs * (tall ? 0.3 : 0.42), '700', '#ffe9a8', 'rgba(14,18,40,.7)');
+  { const t = 'Đang diễn: ' + curSong().title, px = tall ? 44 : 38, y = Math.max(yh + px * 1.7, h * (tall ? 0.71 : 0.74)); let f = px; do { c.font = `700 ${f}px ${FB}`; f -= 2; } while (c.measureText(t).width > w * 0.66 && f > 20);
+    const tw = Math.min(w * 0.74, c.measureText(t).width + 64), x = w / 2 - tw / 2, r = px * 0.85; c.fillStyle = 'rgba(10,16,34,.72)'; c.beginPath(); c.moveTo(x + r, y - r); c.arcTo(x + tw, y - r, x + tw, y + r, r); c.arcTo(x + tw, y + r, x, y + r, r); c.arcTo(x, y + r, x, y - r, r); c.arcTo(x, y - r, x + tw, y - r, r); c.fill();
+    c.fillStyle = '#ffffff'; c.fillText(t, w / 2, y + 2);
+    const t2 = (songReqd ? 'Theo yêu cầu của ' + String(S.name).slice(0, 16) + '  ·  ' : '') + 'Tiếp theo: ' + nextSong().title, y2 = Math.min(h * 0.93, y + px * 1.75); c.font = `600 ${tall ? 30 : 27}px ${FB}`; c.lineWidth = 5; c.strokeStyle = 'rgba(14,18,40,.7)'; c.strokeText(t2, w / 2, y2, w * 0.72); c.fillStyle = '#ffffff'; c.fillText(t2, w / 2, y2, w * 0.72); }
+  stageFx.screen.needsUpdate = true;
+}
+/* hai màn phụ: nền sóng và tên mẫu sân khấu; mỗi dòng canh giữa phần màn hình còn lại ở độ cao của nó (màn bình hành thì chữ đi theo cạnh xiên) */
+function skSide(){
+  const f = stageFx.sk; if (!f) return;
+  f.side.forEach((tex, k) => { const cv = tex.image, c = cv.getContext('2d'), w = cv.width, h = cv.height, R = f.rows[k + 1], FD = '"Baloo 2", "Trebuchet MS", sans-serif';
+    skWaves(c, w, h, SK_LED[SK.n], 2.4 + k); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const mid = skRow(R, 0.52), usable = (mid[1] - mid[0]) * w * 0.86, words = SK_NAME[SK.n].split(' '), lines = []; let px = Math.min(w * 0.15, h * 0.16); c.font = `800 ${px}px ${FD}`;
+    words.forEach(wd => { const i = lines.length - 1; if (i >= 0 && c.measureText(lines[i] + ' ' + wd).width < usable) lines[i] += ' ' + wd; else lines.push(wd); });
+    const y0 = h * 0.54 - (lines.length - 1) * px * 0.55;
+    skLine(c, R, w, h, 'SÂN KHẤU', y0 - px * 0.95, px * 0.4, '700', '#ffe9a8', 'rgba(14,18,40,.7)');
+    lines.forEach((t, i) => skLine(c, R, w, h, t, y0 + i * px * 1.1, px, '800', '#ffffff', 'rgba(14,18,40,.6)'));
+    tex.needsUpdate = true; });
+}
+function skStage(g){
+  const body = g.scene.children.find(o => o.name === 'body'), info = body && body.userData; if (!info || !info.hmap || !info.led || !info.led.length) throw new Error('sankhau: thiếu thông tin mẫu');
+  SK.hm = info.hmap; const s = SK.s, grp = new THREE.Group();
+  const canvasTex = E => { const b = E.box, w = E === info.led[0] ? 1024 : 512, cv = document.createElement('canvas'); cv.width = w; cv.height = clamp(Math.round(w * (b[3] - b[1]) / (b[2] - b[0])), w * 0.375, w * 1.9);
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; t.flipY = false; return t; };   /* toạ độ ảnh theo quy ước glTF: gốc ở góc trên trái */
+  const tex = info.led.map(canvasTex), led = tex.map(t => new THREE.MeshBasicMaterial({ map:t, toneMapped:false, side:THREE.DoubleSide }));
+  stageFx.screen = tex[0]; const bg = document.createElement('canvas'); bg.width = tex[0].image.width; bg.height = tex[0].image.height; skWaves(bg.getContext('2d'), bg.width, bg.height, SK_LED[SK.n], 0.6); stageFx.bg = bg;
+  const mats = { body:new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide }), glow:new THREE.MeshBasicMaterial({ vertexColors:true, toneMapped:false, side:THREE.DoubleSide }) }; led.forEach((m, i) => { mats['LED' + i] = m; });
+  let nLed = 0;
+  g.scene.children.slice().forEach(o => { const m = o.isMesh ? o : o.children.find(c => c.isMesh); if (!m) return;
+    if (o.name === 'glass'){ const old = m.material; m.material = new THREE.MeshLambertMaterial({ color:old.color, transparent:true, opacity:Math.max(0.2, old.opacity), depthWrite:false, side:THREE.DoubleSide }); m.renderOrder = 3; }
+    else if (mats[o.name]){ m.material = mats[o.name]; if (o.name.indexOf('LED') === 0) nLed++; } else return;
+    m.castShadow = m.receiveShadow = o.name === 'body'; grp.add(o); });
+  if (nLed !== led.length || grp.children.length < 3) throw new Error('sankhau: thiếu lưới');
+  grp.scale.setScalar(s); grp.position.set(SK.x, SK.y, SK.z); scene.add(grp); stageFx.group = grp;
+  /* đèn quét gắn trên giàn sau, chiếu ra phía khán giả */
+  const cols = [0xc8f03c, 0xffffff, 0x5ad8ff, 0xffc24a, 0xff7ac8, 0xffffff], cg = new THREE.ConeGeometry(1.5, 11.5, 12, 1, true); cg.translate(0, -5.75, 0);
+  cols.forEach((col, i) => { const beam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.1, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, toneMapped:false }));
+    beam.position.set(SK.x + (-9 + i * 3.6) * s, SK.y + 11.8 * s, SK.z - 5.6 * s); beam.renderOrder = 4; scene.add(beam); stageFx.beams.push(beam); });
+  stageFx.bx = -1;
+  /* bốn nghệ sĩ đứng trên sàn diễn: ca sĩ phía trước, guitar, đàn phím hai bên, trống phía sau */
+  [[0, 2.6, '#e2453b'], [-5, 1.2, '#2f6fc0'], [5.4, 1.0, '#d9a322'], [0, -1.2, '#7a55c0']].forEach(([mx, mz, shirt], i) => { const lx = mx * s, lz = mz * s, x = SK.x + lx, z = SK.z + lz, y = SK.y + skDeck(lx, lz) + 0.04;
+    const m = NV.ready ? nvPerson(STAGE_LOOKS[i], { shadow:true }) : personMesh({ shirt, pants:'#2b2f3a', hair:pick(HAIRS) }); m.position.set(x, y, z); scene.add(m); stageFx.performers.push({ mesh:m, x, z, i, y }); });
+  stageFx.sk = { led, glow:mats.glow, side:tex.slice(1), rows:info.led.map(E => E.rows), nk:-1 }; SK.ok = true; skSide(); drawStageScreen();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stageFx.slot = -1; skSide(); }).catch(() => {});
+}
+/* tải mẫu sân khấu của hôm nay; hỏng thì gỡ phần dựng dở và dựng sân khấu cũ */
+const SK_P = !SK ? Promise.resolve() : loadBin('sankhau' + SK.n + '.glb', f => LOAD.part('sk', f), 7.3e5).then(parseGlb).then(skStage).then(() => LOAD.done('sk'), e => { console.warn('sankhau', e); LOAD.done('sk', false);
+  SK.ok = false; if (stageFx.group) scene.remove(stageFx.group); stageFx.beams.splice(0).forEach(b => scene.remove(b)); stageFx.performers.splice(0).forEach(pf => scene.remove(pf.mesh)); stageFx.sk = null; stageFx.screen = null;
+  try { festStage(); } catch (e2) { console.warn('festStage', e2); } });
+if (STAGE && STAGE.fest){ if (!SK) festStage(); (WORLD.audience || []).forEach(a => { const p = makePerson('audience'); placePerson(p, a); p.ang = Math.PI + rand(-0.25, 0.25); p.sp = 0; people.push(p); }); }
 else if (STAGE){
   const g = new THREE.Group(), W2 = STAGE.w, D2 = STAGE.d, put = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
   const dark = lamb('#23252b'), truss = lamb('#8d9299'), wood = lamb('#5a4636');
@@ -3189,7 +3283,7 @@ function updateXmas(dt){
 if (XMAS) buildXmas();
 /* đổi nghệ sĩ sang mô hình nhân vật thật khi đã tải xong */
 const STAGE_LOOKS = [{ b:'aodai', h:'xoa', hat:'', acc:[], c:{ top:'#e2453b' } }, { b:'len', h:'vuot', hat:'lentron', acc:[], c:{ top:'#2f6fc0', hat:'#22252d' } }, { b:'somi', h:'ngan', hat:'', acc:['kinh'], c:{ top:'#f0d48a' } }, { b:'thund', h:'xoan', hat:'luoitrai', acc:[], c:{ top:'#7a55c0' } }];
-function upgradeStage(){ stageFx.performers.forEach(pf => { if (pf.mesh.userData.nv) return; pf.mesh = nvSwap(pf.mesh, nvPerson(STAGE_LOOKS[pf.i], { shadow:true })); }); }
+function upgradeStage(){ stageFx.performers.forEach(pf => { if (pf.rig || pf.mesh.userData.nv) return; pf.mesh = nvSwap(pf.mesh, nvPerson(STAGE_LOOKS[pf.i], { shadow:true })); }); }
 function cheerStage(){
   if (!STAGE || S.stage.slot === showSlot()) return;
   S.stage.slot = showSlot(); const r = { coins:100 * S.level, exp:8 }; give(r); S.stats.cheers = (S.stats.cheers || 0) + 1;
@@ -3207,17 +3301,19 @@ function updateExpo(dt){
   setBgmVol(0.9 * Math.pow(clamp(1 - ds / 150, 0, 1), 1.6));
   if (ds > 140) return;
   if (stageFx.slot !== showSlot()) drawStageScreen();
-  const nk = stageFx.fest ? 0.035 + 0.055 * nightK : 0.1 + 0.2 * nightK;
+  const nk = stageFx.fest || stageFx.sk ? 0.035 + 0.055 * nightK : 0.1 + 0.2 * nightK;
   stageFx.beams.forEach((b, i) => { b.rotation.z = Math.sin(T * 1.3 + i * 1.1) * 0.5; b.rotation.x = (stageFx.bx || 1) * (0.35 + Math.sin(T * 0.9 + i * 0.7) * 0.3); b.material.opacity = nk; });
   if (stageFx.fest){ const f = stageFx.fest; f.strips.offset.y = (T * 0.035) % 1;
     /* về đêm: đèn giàn và viền neon sáng gắt hơn để có quầng, màn LED dịu bớt cho khỏi loá, sàn tự sáng */
     if (!(Math.abs(f.nk - nightK) < 0.02)){ f.nk = nightK; f.floor.emissiveIntensity = 0.1 + 0.6 * nightK; f.lamps.opacity = 0.55 + 0.45 * nightK; f.lamps.color.setHex(0xffd896).multiplyScalar(1 + 1.2 * nightK); f.neon.color.setHex(0x5fe9f2).multiplyScalar(1 + 0.9 * nightK); const k = 1 - 0.24 * nightK; f.led.forEach(m => m.color.setScalar(k)); } }
+  if (stageFx.sk){ const f = stageFx.sk; if (!(Math.abs(f.nk - nightK) < 0.02)){ f.nk = nightK; f.glow.color.setScalar(1 + 0.8 * nightK); const k = 1 - 0.24 * nightK; f.led.forEach(m => m.color.setScalar(k)); } }   /* sân khấu mẫu 3D: về đêm đèn sáng gắt hơn, màn LED dịu bớt */
   stageFx.bulbs.forEach((b, i) => { b.scale.setScalar(0.8 + 0.5 * Math.abs(Math.sin(T * 3 + i))); });
   if (stageFx.flowers){ const fe = 0.14 + 0.5 * nightK; stageFx.flowers.forEach(m => { m.emissiveIntensity = fe; }); }
   if (stageFx.foot) stageFx.foot.forEach((m, i) => m.color.setHSL((T * 0.25 + i / 14) % 1, 1, 0.6));
   if (stageFx.petals && ds < 70){ const pe = stageFx.petals, a = pe.pos, d2 = Math.min(dt, 0.1); for (let i = 0; i < pe.n; i++){ a[i * 3 + 1] -= d2 * (0.55 + (i % 5) * 0.13); a[i * 3] += Math.sin(T * 1.3 + i) * d2 * 0.45; if (a[i * 3 + 1] < 0.15) a[i * 3 + 1] = 8.6; } pe.attr.needsUpdate = true; }
   stageFx.performers.forEach(pf => {
-    const m = pf.mesh, u = m.userData; m.position.y = STAGE.y + 1.06 + (pf.dy || 0) + Math.abs(Math.sin(T * 4 + pf.i)) * 0.05; m.rotation.y = ST_ROT + Math.sin(T * 0.8 + pf.i * 2) * 0.35;
+    const m = pf.mesh, u = m.userData; m.position.y = (pf.y !== undefined ? pf.y : STAGE.y + 1.06 + (pf.dy || 0)) + Math.abs(Math.sin(T * 4 + pf.i)) * 0.05; m.rotation.y = ST_ROT + Math.sin(T * 0.8 + pf.i * 2) * 0.35;
+    if (pf.rig) return;   /* MC, nghệ sĩ có khung xương: chuyển động riêng (rigUpdate) */
     if (u.nv){ if (ds < 80){ u.nv.setOver({ 'UpperArm.R':[-0.9 + Math.sin(T * 6 + pf.i) * 0.35, 0, 0], 'UpperArm.L':[-0.6 + Math.cos(T * 6 + pf.i) * 0.35, 0, 0] }); u.nv.tick('Idle', 0); } return; }
     if (u.armL && u.armR){ u.armL.rotation.x = -0.9 + Math.sin(T * 6 + pf.i) * 0.35; u.armR.rotation.x = -0.6 + Math.cos(T * 6 + pf.i) * 0.35; }
   });
@@ -4755,7 +4851,7 @@ function danceStart(){
   let c = Math.floor(danceBeat() / DN_BEATS) + 1; if ((c * DN_BEATS - danceBeat()) * d.spb < 1.6) c++;
   Object.assign(d, { on:true, c0:c, round:-1, score:0, combo:0, maxCombo:0, len:3, streak:0, seq:[], idx:0, hit:false, cnt:{ PERFECT:0, GREAT:0, COOL:0, BAD:0, MISS:0 }, done:false, move:null, moveT:0, spin:0, song:curSong().title,
     back:{ x:P.x, z:P.z, h:P.h, ang:P.ang, yaw, pitch, camDist } });
-  const dp = STAGE.fest ? stW(-6.4, 3) : stW(-1.9 * STAGE.w / 14, Math.min(2.7, STAGE.d / 2 - 0.7)); P.x = dp.x; P.z = dp.z; P.h = STAGE.y + 1.06; P.j = 0; P.vy = 0; P.goto = null; P.ang = ST_ROT; yaw = ST_ROT; pitch = 0.3; camDist = innerHeight > innerWidth ? 14 : 10;
+  const dp = SK && SK.ok ? { x:SK.x - 7, z:SK.z + 2.3 } : STAGE.fest ? stW(-6.4, 3) : stW(-1.9 * STAGE.w / 14, Math.min(2.7, STAGE.d / 2 - 0.7)); d.h = SK && SK.ok ? SK.y + skDeck(-7, 2.3) + 0.04 : STAGE.y + 1.06; P.x = dp.x; P.z = dp.z; P.h = d.h; P.j = 0; P.vy = 0; P.goto = null; P.ang = ST_ROT; yaw = ST_ROT; pitch = 0.3; camDist = innerHeight > innerWidth ? 14 : 10;
   if (typeof runOn !== 'undefined' && runOn){ runOn = false; setRunBtn(); }
   const el = document.createElement('div'); el.id = 'dn';
   el.innerHTML = `<div class="dntop"><div><b id="dnScore">0</b><small id="dnInfo"></small></div><button class="dnx" data-dn="quit" aria-label="Thoát nhảy">×</button></div>
@@ -4874,7 +4970,7 @@ function update(dt){
   let gh; if (DECKS.length){ pSync(); gh = P.gy === P.gy ? P.gy : -99; } else gh = hAt(P.x, P.z);
   if (gh > -50) P.h += (gh - P.h) * Math.min(1, dt * 16);
   if (P.j > 0 || P.vy !== 0){ P.vy -= 16 * dt; P.j += P.vy * dt; if (P.j <= 0){ P.j = 0; P.vy = 0; } }
-  if (DANCE.on) P.h = STAGE.y + 1.06;
+  if (DANCE.on) P.h = DANCE.h;
   P.y = P.h + P.j;
   if (S.quest === 0 && !S.flags.explored && Math.hypot(P.x - EXPLORE.x, P.z - EXPLORE.z) < 4){ S.flags.explored = true; toast('Bạn đã khám phá Quảng trường Lâm Viên! Nhận thưởng ở bảng nhiệm vụ.', 'gold'); sfx('buy'); }
   nearSeller = people.some(p => p.seller && Math.hypot(P.x - p.x, P.z - p.z) < 3.2);
@@ -4934,7 +5030,7 @@ function update(dt){
   if (RIDE.kind) ridePose();
   else if (playerMesh.userData.nv && (P.j > 0 || P.vy !== 0) && !DANCE.on) playerMesh.userData.nv.tick('Jump', (5.6 - P.vy) / 11.2);
   else animPerson(playerMesh, P.walk, P.moving, running ? 2 : 1, !!S.cartPush || mgRace);
-  nvAutoUpdate(dt); danceUpdate(dt);
+  nvAutoUpdate(dt); rigUpdate(dt); danceUpdate(dt);
 
   balloons.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(T * 1.4 + i) * 0.06; });
   sun.position.set(P.x + SUN_OFF[0], P.h + SUN_OFF[1], P.z + SUN_OFF[2]); sun.target.position.set(P.x, P.h, P.z); sun.target.updateMatrixWorld();
@@ -4976,7 +5072,7 @@ function placeLabels(){
   } else if (bangLbl.style.display !== 'none') bangLbl.style.display = 'none';
   for (const p of people){ if (p.seller && p.lbl) place(p.lbl, p.x, p.y + 2.5, p.z, 45); }
   place(nameLbl, P.x, P.y + 2.05, P.z, 60);
-  placeOnline(); placePortal(); placeCheckins(); placeRide(); placeEdge(); if (FARM) placeFarm();
+  placeOnline(); placePortal(); placeCheckins(); placeRide(); placeEdge(); placeRig(); if (FARM) placeFarm();
   for (const f of floats){ if (place(f.el, f.x, f.y, f.z, 70)) f.el.style.opacity = clamp(f.life, 0, 1); }
 }
 const MAPIMG = new Image(); MAPIMG.src = WORLD.map;
@@ -4986,7 +5082,7 @@ function drawMinimap(){
   g.fillStyle = '#6fae52'; g.fillRect(0, 0, s, s); g.translate(c - P.x * sc, c - P.z * sc); g.scale(sc, sc);
   if (!BIGMAP){ g.fillStyle = '#4f93bd'; g.fillRect(-400, 5, 1200, 400); if (!FARM){ g.fillStyle = '#6a6f78'; g.fillRect(-400, -20.5, 1200, 19.5); } }
   if (MAPIMG.complete && MAPIMG.naturalWidth) g.drawImage(MAPIMG, GR.x0, GR.z0, (GR.nx - 1) * GR.cs, (GR.nz - 1) * GR.cs);
-  if (WORLD.stage){ const t = WORLD.stage; g.fillStyle = '#b0246a'; g.fillRect(t.x - t.w / 2, t.z - t.d / 2, t.w, t.d); }
+  if (WORLD.stage){ const t = WORLD.stage; g.fillStyle = '#b0246a'; if (SK) g.fillRect(SK.x - 17 * SK.s, SK.z - 8.5 * SK.s, 34 * SK.s, 17 * SK.s); else g.fillRect(t.x - t.w / 2, t.z - t.d / 2, t.w, t.d); }
   if (XMAS_TREE){ const t = XMAS_TREE, r = Math.max(3.2, 5 / sc); g.fillStyle = '#1f8a4a'; g.strokeStyle = '#fff'; g.lineWidth = r * 0.22; g.beginPath(); g.moveTo(t.x, t.z - r); g.lineTo(t.x + r * 0.85, t.z + r * 0.7); g.lineTo(t.x - r * 0.85, t.z + r * 0.7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(t.x, t.z - r, r * 0.3, 0, TAU); g.fill(); }
   BRANDS.forEach(b => { g.fillStyle = b.sponsor ? '#2f6fc0' : BOWN[b.id] && BOWN[b.id].uid === myUid() ? '#c8f03c' : b.T.color; g.strokeStyle = '#10243f'; g.lineWidth = 0.6; const side = b.nx !== undefined && Math.abs(b.nx) > 0.7, w = side ? 4 : 5.2, d = side ? 5.2 : 4; g.fillRect(b.x - w / 2, b.z - d / 2, w, d); g.strokeRect(b.x - w / 2, b.z - d / 2, w, d); });
   STALLS.forEach(d => { g.fillStyle = st(d.id).owned ? '#ffc83d' : '#8d8a85'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.7; g.fillRect(d.x - 3, d.z - 3, 6, 6); g.strokeRect(d.x - 3, d.z - 3, 6, 6); });
@@ -5111,6 +5207,96 @@ function takePhoto(){
 const DECOR = { protos:{}, meshes:[], traffic:[] };
 /* biến thể đổi màu: mai anh đào, phượng tím, các luống hoa, cẩm tú cầu */
 const DECOR_TINT = { sakura:['tree_a', { Green:'#f3a3c6' }], jacaranda:['tree_c', { Green:'#a184d8' }], flowers_pink:['flowers', { Cyan:'#ff7fb0', Yellow:'#ffe680' }], flowers_red:['flowers', { Cyan:'#e9503f', Yellow:'#ffd24a' }], flowers_violet:['flowers', { Cyan:'#b57be6', Yellow:'#ffffff' }], hydrangea:['bush_berry', { Berry:'#86aef5' }] };
+/* ===== Nhân vật Đà Lạt có khung xương (nhanvat.glb, dựng bằng tools/mau3d/build_nhanvat.mjs từ 10 nhân vật của chủ dự án) =====
+   nv01 Chủ quán cà phê · nv02 Cô gái bán hoa · nv03 Nông dân trồng dâu · nv04 Du khách · nv05 Nghệ sĩ acoustic · nv06 Cô bán bánh mì · nv07 Anh giao hàng · nv08 Nữ họa sĩ · nv09 Hướng dẫn viên · nv10 MC Festival Hoa
+   Mỗi nhân vật là một lưới gắn 20 xương, tô màu theo đỉnh, có hai đoạn chuyển động Idle và Walk (đi tại chỗ). Game dùng làm nhân vật đứng ở các điểm quen trên từng bản đồ
+   (RIG_NPC: lại gần thì quay ra chào) và làm MC, nghệ sĩ trên sân khấu. Bộ nhân vật tuỳ biến (nv.js) vẫn dùng cho người chơi, người đi đường, người bán.
+   Không tải được tệp thì các nhân vật này không xuất hiện, game vẫn chạy như cũ. */
+const RIG = { ok:false, SC:1.05, src:{}, clips:{}, all:[], mat:null };
+const RIG_NAME = { nv01:'Chủ quán cà phê', nv02:'Cô gái bán hoa', nv03:'Nông dân trồng dâu', nv04:'Du khách', nv05:'Nghệ sĩ acoustic', nv06:'Cô bán bánh mì', nv07:'Anh giao hàng', nv08:'Nữ họa sĩ', nv09:'Hướng dẫn viên', nv10:'MC Festival Hoa' };
+/* chỗ đứng trên từng bản đồ: [nhân vật, [x, z] cạnh một điểm quen, các câu chào]; game tự tìm chỗ trống gần điểm đó (rigSpot) */
+const RIG_NPC = (() => {
+  const ck = id => (WORLD.checkins || []).find(c => c.id === id), rent = id => (WORLD.rents || []).find(c => c.id === id), dock = id => (WORLD.docks || []).find(c => c.id === id), off = (q, dx, dz) => q ? [q.x + dx, q.z + dz] : null;
+  if (FARM) return [
+    ['nv03', off(SPAWN, 5, -3.5), ['Dâu chín đỏ rồi, bạn hái thử đi!', 'Tưới đủ nước thì dâu mới ngọt.', 'Nông sản hái xong mang ra quầy bán nhé!']],
+    ['nv02', off(ck('f_doihoa'), 3, 2.5), ['Đồi hoa nở rộ rồi, đẹp quá chừng!', 'Hoa cắt lúc sáng sớm là tươi lâu nhất.']] ];
+  if (MAP === 'cho') return [
+    ['nv06', off(ck('chodem'), 3, 3), ['Bánh mì nóng giòn đây, mời bạn!', 'Chợ đêm sắp đông rồi, ghé ăn bánh mì nhé!']],
+    ['nv07', off(rent('xc_cho'), 3.5, -3), ['Đơn hàng tới rồi đây, giao nhanh trong phố!', 'Dốc Đà Lạt chạy xe phải khéo tay lắm đó.']],
+    ['nv01', WORLD.stage ? (() => { const q = stW(-9, 8); return [q.x, q.z]; })() : null, ['Cà phê Đà Lạt rang mộc đây, mời bạn ghé quán!', 'Nghe nhạc acoustic thì phải có ly cà phê nóng.']],
+    ['nv02', off(ck('cho'), 3.5, 2), ['Hoa Đà Lạt mới cắt sáng nay nè!', 'Mua một bó tặng người thương nha!']],
+    ['nv04', off(ck('bungbinh'), -3, 2.5), ['Chợ Đà Lạt nhộn nhịp ghê, mình chụp hoài không chán!', 'Bạn chỉ mình chỗ check-in đẹp với!']] ];
+  if (MAP === 'ho') return [
+    ['nv09', off(SPAWN, -4, -3), ['Chào mừng bạn đến hồ Xuân Hương!', 'Đi trọn một vòng hồ khoảng 5 cây số đó.', 'Muốn đi nhanh thì thuê xe đạp hoặc xe máy nhé!']],
+    ['nv08', off(dock('b_thuyta'), 5, 4), ['Mình đang vẽ hồ Xuân Hương lúc sương sớm.', 'Ánh sáng ở đây đẹp như tranh vậy.']],
+    ['nv04', off(ck('h_quangtruong'), 3, 2), ['Nụ hoa atisô với bông dã quỳ kia đẹp quá!', 'Đà Lạt chỗ nào cũng muốn chụp hình.']],
+    ['nv01', off(ck('h_thanhthuy'), -3, 3), ['Cà phê ven hồ, ngồi ngắm sương là hết ý!', 'Trời se lạnh, làm ly cà phê nóng nhé!']],
+    ['nv07', off(rent('x_quangtruong'), 3.5, -2.5), ['Giao hàng quanh hồ, ngày nào cũng mấy vòng.', 'Đường ven hồ chạy xe mát lắm bạn.']] ];
+  return [
+    ['nv09', off(SPAWN, -5.5, 2), ['Chào mừng bạn đến Quảng trường Lâm Viên!', 'Sân khấu phía trước đang có nhạc hội, nhớ ghé cổ vũ nhé!', 'Muốn ra hồ Xuân Hương thì đi xuống đường phía trước.']],
+    ['nv04', [128, -46], ['Đà Lạt đẹp quá, mình chụp hoài không chán!', 'Bạn chụp giúp mình một tấm với sân khấu nha!']],
+    ['nv02', [104.5, -38], ['Hoa Đà Lạt mới cắt sáng nay nè!', 'Mùa Festival Hoa, đâu đâu cũng thấy hoa.']] ];
+})().filter(d => d[1]);
+LOAD.add('rig', 'Đang tải nhân vật Đà Lạt…', 1.33);
+const RIG_P = loadBin('nhanvat.glb', f => LOAD.part('rig', f), 1.33e6).then(parseGlb).then(g => {
+  RIG.mat = new THREE.MeshLambertMaterial({ vertexColors:true, skinning:true, side:THREE.DoubleSide });
+  g.scene.children.forEach(o => { let mesh = null, bone = null; o.children.forEach(c => { if (c.isSkinnedMesh) mesh = c; else if (c.isBone) bone = c; }); if (mesh && bone) RIG.src[o.name] = { mesh, bone, h:(o.userData && o.userData.height) || 1.95 }; });
+  g.animations.forEach(a => { RIG.clips[a.name] = a; });
+  RIG.ok = Object.keys(RIG_NAME).every(k => RIG.src[k] && RIG.clips[k + '_Idle']); if (!RIG.ok) throw new Error('nhanvat.glb thiếu nhân vật');
+});
+/* một bản sao của nhân vật id ('nv01'…'nv10'): cây xương riêng, dùng chung lưới và chất liệu; trả về nhóm gốc (mặt quay về +z), userData.rig giữ bộ phát chuyển động */
+function rigMake(id, o){
+  const src = RIG.src[id]; if (!RIG.ok || !src) return null; o = o || {};
+  const root = new THREE.Group(), map = new Map();
+  const cp = (b, parent) => { const c = new THREE.Bone(); c.name = b.name; c.position.copy(b.position); c.quaternion.copy(b.quaternion); c.scale.copy(b.scale); map.set(b, c); parent.add(c); b.children.forEach(k => { if (k.isBone) cp(k, c); }); };
+  cp(src.bone, root);
+  const m = new THREE.SkinnedMesh(src.mesh.geometry, RIG.mat); m.castShadow = o.shadow !== false; root.add(m);
+  m.bind(new THREE.Skeleton(src.mesh.skeleton.bones.map(b => map.get(b)), src.mesh.skeleton.boneInverses), new THREE.Matrix4());
+  root.scale.setScalar(RIG.SC * (o.scale || 1));
+  const mixer = new THREE.AnimationMixer(root), idle = mixer.clipAction(RIG.clips[id + '_Idle']); idle.play(); mixer.update(rand(0, 3));
+  root.userData.rig = { id, mixer, idle, h:src.h * RIG.SC * (o.scale || 1) };
+  return root;
+}
+/* chỗ đứng trống gần (ax, az): nền phẳng, không vướng vật cản, không nằm trên đường xe chạy, không chắn quầy, điểm check-in, bến xe, bến thuyền, cổng */
+function rigSpot(ax, az){
+  const X = WORLD.lvx, taken = RIG.all.filter(r => r.npc);
+  const ok = (x, z) => { const h0 = groundAt(x, z); if (h0 !== h0 || propHit(x, z, 0.9)) return false;
+    for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, h = groundAt(x + Math.cos(a) * 0.9, z + Math.sin(a) * 0.9); if (h !== h || Math.abs(h - h0) > 0.22) return false; }
+    if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 3) return false; if (WORLD.portal && Math.hypot(x - WORLD.portal.x, z - WORLD.portal.z) < 5) return false;
+    for (const rt of (WORLD.routes || [])){ const q = rt.pts; for (let i = 0; i + 1 < q.length; i++){ const bx = q[i][0], bz = q[i][1], vx = q[i + 1][0] - bx, vz = q[i + 1][1] - bz, t = Math.max(0, Math.min(1, ((x - bx) * vx + (z - bz) * vz) / (vx * vx + vz * vz || 1))); if (Math.hypot(x - bx - t * vx, z - bz - t * vz) < (q[i][3] || 4) + 2) return false; } }
+    if (X){ const dx = x - X.tx, dz = z - X.tz, c = Math.cos(X.rot), sn = Math.sin(X.rot), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (lz < X.zin + 3 && lz > X.zf - 17 && lx > X.xa - 3 && lx < X.xmax + 3) return false; }   /* map hồ: không đứng trong vùng cổng vào Quảng trường */
+    if (STALLS.some(d => Math.hypot(x - d.x, z - d.z) < 4.2) || (WORLD.checkins || []).some(c => Math.hypot(x - c.x, z - c.z) < 2.4) || (WORLD.rents || []).concat(WORLD.docks || []).some(c => Math.hypot(x - c.x, z - c.z) < 3.5)) return false;
+    if (typeof BRANDS !== 'undefined' && BRANDS.some(b => Math.hypot(x - b.x, z - b.z) < 5)) return false;
+    return !taken.some(r => Math.hypot(x - r.x, z - r.z) < 3); };
+  for (let r = 0; r <= 16; r++){ const n = r ? Math.max(8, r * 6) : 1; for (let k = 0; k < n; k++){ const a = k * TAU / n, x = ax + Math.cos(a) * r, z = az + Math.sin(a) * r; if (ok(x, z)) return { x, z, y:groundAt(x, z) }; } }
+  return null;
+}
+/* đặt các nhân vật đứng của bản đồ này; mỗi nhân vật có nhãn tên, lại gần thì quay mặt ra và nói một câu */
+function rigSpawn(){
+  RIG_NPC.forEach(([id, at, lines]) => { const q = rigSpot(at[0], at[1]), g = q && rigMake(id); if (!g) return;
+    const ang = Math.atan2(SPAWN.x - q.x, SPAWN.z - q.z) + rand(-0.4, 0.4); g.position.set(q.x, q.y, q.z); g.rotation.y = ang; scene.add(g);
+    const lbl = mkLabel('npc'); lbl.textContent = RIG_NAME[id]; lbl.style.display = 'none';
+    RIG.all.push({ id, g, rig:g.userData.rig, npc:true, x:q.x, y:q.y, z:q.z, ang, lines, li:Math.floor(rand(0, lines.length)), lbl, sayT:0, cd:0, was:false }); });
+}
+/* MC và nghệ sĩ acoustic lên sân khấu thay cho hai người đứng trước (Quảng trường: MC giữa, nghệ sĩ bên trái; Chợ: nghệ sĩ đứng giữa) */
+function rigStage(){
+  if (!RIG.ok || !STAGE) return;
+  (STAGE.fest ? [[0, 'nv10'], [1, 'nv05']] : [[0, 'nv05']]).forEach(([i, id]) => { const pf = stageFx.performers[i], g = pf && !pf.rig && rigMake(id); if (!g) return;
+    const old = pf.mesh; g.position.copy(old.position); g.rotation.y = old.rotation.y; scene.remove(old); if (old.userData.nv) old.userData.nv.dispose(); scene.add(g); pf.mesh = g; pf.rig = true;
+    RIG.all.push({ id, g, rig:g.userData.rig, npc:false, x:pf.x, y:g.position.y, z:pf.z }); });
+}
+function rigUpdate(dt){
+  for (const r of RIG.all){ const dx = P.x - r.x, dz = P.z - r.z, d2 = dx * dx + dz * dz, vis = d2 < 16900; if (r.g.visible !== vis) r.g.visible = vis; if (d2 > 4900) continue;   /* xa hơn 130 m: không vẽ; xa hơn 70 m: đứng yên */
+    r.rig.mixer.update(dt); if (!r.npc) continue;
+    const near = d2 < 30 && Math.abs(P.y - r.y) < 2.5; r.g.rotation.y = lerpAng(r.g.rotation.y, near ? Math.atan2(dx, dz) : r.ang, Math.min(1, dt * 4));
+    if (r.cd > 0) r.cd -= dt;
+    if (r.sayT > 0){ r.sayT -= dt; if (r.sayT <= 0){ r.lbl.className = 'lbl npc'; r.lbl.textContent = RIG_NAME[r.id]; } }
+    const close = d2 < 13 && Math.abs(P.y - r.y) < 2.5;
+    if (close && !r.was && r.cd <= 0 && !DANCE.on){ r.li = (r.li + 1) % r.lines.length; r.lbl.className = 'lbl npc say'; r.lbl.innerHTML = '<b>' + RIG_NAME[r.id] + '</b>'; r.lbl.appendChild(document.createTextNode(r.lines[r.li])); r.sayT = 5; r.cd = 12; }
+    r.was = close; }
+}
+function placeRig(){ for (const r of RIG.all){ if (r.npc) place(r.lbl, r.x, r.y + r.rig.h + 0.25, r.z, r.sayT > 0 ? 30 : 16); } }
+RIG_P.then(() => { rigSpawn(); LOAD.done('rig'); return Promise.resolve(typeof SK_P !== 'undefined' ? SK_P : null).catch(() => {}).then(rigStage); }).catch(e => { console.warn('nhanvat', e); LOAD.done('rig', false); });
 /* ===== Bộ cây và khóm hoa Đà Lạt (cayhoa.glb, dựng bằng tools/mau3d/build_cayhoa.mjs từ 10 cây + 10 khóm hoa của chủ dự án) =====
    c01 Thông ba lá · c02 Thông cô đơn · c03 Tùng tháp · c04 Mai anh đào · c05 Phượng tím · c06 Mimosa · c07 Hồng Đà Lạt · c08 Cẩm tú cầu · c09 Dã quỳ · c10 Atisô (bụi)
    h01 Cẩm tú cầu · h02 Dã quỳ · h03 Hồng · h04 Lavender · h05 Cúc trắng · h06 Tulip · h07 Sao nhái · h08 Vạn thọ · h09 Dạ yến thảo · h10 Hoa Festival (khóm hoa)
@@ -5762,7 +5948,7 @@ window.FB_READY.then(cloudInit);
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
 window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
-Object.assign(window.__game, { LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
+Object.assign(window.__game, { danceStart, DANCE, where:() => ({ x:P.x, y:P.y, z:P.z, h:P.h }), RIG, RIG_P, RIG_NPC, rigMake, rigSpot, SK, SK_P, stageFx, skDeck, LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){

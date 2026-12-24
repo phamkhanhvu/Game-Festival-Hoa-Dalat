@@ -61,6 +61,22 @@ export function shade(P, C, I, creaseDeg, extra){
   }
   return { pos, nrm, col, idx, src };
 }
+/* trục chính của một khối (PCA): tâm c, ba trục ax (dài → ngắn), bề rộng w theo từng trục, tâm khung theo trục m */
+export function frame(P, idx){
+  const vs = [...new Set(idx)], c = [0, 0, 0]; for (const v of vs){ c[0] += P[v * 3]; c[1] += P[v * 3 + 1]; c[2] += P[v * 3 + 2]; } c.forEach((v, i) => c[i] = v / vs.length); const cov = [0, 0, 0, 0, 0, 0];
+  for (const v of vs){ const x = P[v * 3] - c[0], y = P[v * 3 + 1] - c[1], z = P[v * 3 + 2] - c[2]; cov[0] += x * x; cov[1] += x * y; cov[2] += x * z; cov[3] += y * y; cov[4] += y * z; cov[5] += z * z; }
+  let A = [[cov[0], cov[1], cov[2]], [cov[1], cov[3], cov[4]], [cov[2], cov[4], cov[5]]], V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let it = 0; it < 24; it++){ let p = 0, q = 1, mx = Math.abs(A[0][1]); if (Math.abs(A[0][2]) > mx){ mx = Math.abs(A[0][2]); p = 0; q = 2; } if (Math.abs(A[1][2]) > mx){ mx = Math.abs(A[1][2]); p = 1; q = 2; } if (mx < 1e-14) break;
+    const th = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), cs = Math.cos(th), sn = Math.sin(th);
+    for (let k = 0; k < 3; k++){ const akp = A[k][p], akq = A[k][q]; A[k][p] = cs * akp - sn * akq; A[k][q] = sn * akp + cs * akq; }
+    for (let k = 0; k < 3; k++){ const apk = A[p][k], aqk = A[q][k]; A[p][k] = cs * apk - sn * aqk; A[q][k] = sn * apk + cs * aqk; }
+    for (let k = 0; k < 3; k++){ const vkp = V[k][p], vkq = V[k][q]; V[k][p] = cs * vkp - sn * vkq; V[k][q] = sn * vkp + cs * vkq; } }
+  const ax = [0, 1, 2].sort((a, b) => A[b][b] - A[a][a]).map(i => [V[0][i], V[1][i], V[2][i]]), w = [], m = [];
+  ax.forEach(a => { let lo = 1e9, hi = -1e9; for (const v of vs){ const t = (P[v * 3] - c[0]) * a[0] + (P[v * 3 + 1] - c[1]) * a[1] + (P[v * 3 + 2] - c[2]) * a[2]; if (t < lo) lo = t; if (t > hi) hi = t; } w.push(hi - lo); m.push((hi + lo) / 2); });
+  const o = [0, 1, 2].map(k => c[k] + ax[0][k] * m[0] + ax[1][k] * m[1] + ax[2][k] * m[2]);   /* tâm khung bao theo trục chính */
+  let rmin = 1e9, rmax = 0; for (const v of vs){ let r = 0; for (let i = 0; i < 3; i++){ const t = ((P[v * 3] - o[0]) * ax[i][0] + (P[v * 3 + 1] - o[1]) * ax[i][1] + (P[v * 3 + 2] - o[2]) * ax[i][2]) / Math.max(1e-6, w[i] / 2); r += t * t; } r = Math.sqrt(r); if (r < rmin) rmin = r; if (r > rmax) rmax = r; }
+  return { o, ax, w, nv:vs.length, rmin, rmax };
+}
 /* ----- ghi GLB ----- */
 export class GlbWriter {
   constructor(generator, materials){ this.chunks = []; this.blen = 0;
@@ -73,9 +89,13 @@ export class GlbWriter {
     for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++){ const q = Math.max(-32767, Math.min(32767, Math.round((e.pos[i * 3 + c] - ctr[c]) / half[c] * 32767))); pb.writeInt16LE(q, i * 8 + c * 2); if (q < qmn[c]) qmn[c] = q; if (q > qmx[c]) qmx[c] = q; nb.writeInt8(Math.max(-127, Math.min(127, Math.round(e.nrm[i * 3 + c] * 127))), i * 4 + c); }
     const at = { POSITION:this.acc({ bufferView:this.view(pb, 34962, 8), componentType:5122, normalized:true, count:n, type:'VEC3', min:qmn, max:qmx }), NORMAL:this.acc({ bufferView:this.view(nb, 34962, 4), componentType:5120, normalized:true, count:n, type:'VEC3' }) };
     if (e.col && e.col.length){ const cb = Buffer.alloc(n * 4); for (let i = 0; i < n; i++){ for (let c = 0; c < 3; c++) cb[i * 4 + c] = Math.max(0, Math.min(255, Math.round(e.col[i * 3 + c] * 255))); cb[i * 4 + 3] = 255; } at.COLOR_0 = this.acc({ bufferView:this.view(cb, 34962), componentType:5121, normalized:true, count:n, type:'VEC4' }); }
+    if (e.uv && e.uv.length){ const ub = Buffer.alloc(n * 8); for (let i = 0; i < n * 2; i++) ub.writeFloatLE(e.uv[i], i * 4); at.TEXCOORD_0 = this.acc({ bufferView:this.view(ub, 34962, 8), componentType:5126, count:n, type:'VEC2' }); }
     const big = n > 65535, ib = Buffer.alloc(e.idx.length * (big ? 4 : 2)); e.idx.forEach((v, i) => big ? ib.writeUInt32LE(v, i * 4) : ib.writeUInt16LE(v, i * 2));
     return { attributes:at, indices:this.acc({ bufferView:this.view(ib, 34963), componentType:big ? 5125 : 5123, count:e.idx.length, type:'SCALAR' }), material };
   }
+  /* nhúng một ảnh (PNG/JPEG) làm ảnh chất liệu; trả về chỉ số texture */
+  image(buf, mimeType){ const J = this.J; J.images = J.images || []; J.textures = J.textures || []; J.samplers = J.samplers || [{ magFilter:9729, minFilter:9987, wrapS:33071, wrapT:33071 }];
+    J.images.push({ bufferView:this.view(buf), mimeType }); J.textures.push({ sampler:0, source:J.images.length - 1 }); return J.textures.length - 1; }
   /* thêm một nút lưới; parts: [{ e, material }] dùng chung khung bao */
   node(name, parts, extras){
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];

@@ -1,7 +1,7 @@
 """Tính lại BUILD_V trong index.html: 8 ký tự đầu sha1 của các tệp dữ liệu nối nhau; cũng ghi vào ?v= của thẻ nv.js.
 Chạy từ gốc kho: python3 tools/build_v.py"""
 import hashlib, re
-FILES = ['market.glb', 'model.glb', 'world.js', 'world_cho.js', 'nv.bin', 'nv.js', 'ho.glb', 'world_ho.js', 'farm.glb', 'world_farm.js', 'kiot.glb', 'cayhoa.glb']
+FILES = ['market.glb', 'model.glb', 'world.js', 'world_cho.js', 'nv.bin', 'nv.js', 'ho.glb', 'world_ho.js', 'farm.glb', 'world_farm.js', 'kiot.glb', 'cayhoa.glb', 'sankhau1.glb', 'sankhau2.glb', 'sankhau3.glb', 'sankhau4.glb', 'nhanvat.glb']
 h = hashlib.sha1()
 for f in FILES: h.update(open(f, 'rb').read())
 v = h.hexdigest()[:8]
