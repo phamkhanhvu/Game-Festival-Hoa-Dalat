@@ -173,6 +173,29 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 
 .rotate{z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel-solid);border:.15rem solid var(--gold);border-radius:1rem;padding:1rem 1.2rem;width:min(22rem,80vw);text-align:center;font-size:1.3rem;font-weight:700;font-family:var(--font-body)}
 .rotate p{margin:0 0 .8rem;line-height:1.4}
+/* Màn hình tải: che kín trò chơi (cả dải tin chạy trên cùng) cho tới khi tải đủ; ghi rõ đang tải phần nào. Cỡ chữ tính riêng theo màn hình (em), to hơn chữ HUD */
+#loading.loadscr{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:radial-gradient(120% 90% at 50% 16%,#3f7ea6 0,#1b3a63 48%,#10243f 100%);color:#fff;font-family:var(--font-body);transition:opacity .45s ease}
+#loading.loadscr.out{opacity:0;pointer-events:none}
+.ld-box{width:min(23em,86vw);text-align:center;font-size:clamp(12px,3.5vmin,18px)}
+.ld-logo{display:block;font:800 3.2em/1 var(--font-display);color:var(--gold);text-shadow:0 .05em 0 #a85d00,0 .16em .45em rgba(0,0,0,.35)}
+.ld-tag{display:block;margin:.45em 0 1.6em;font-size:1.05em;font-weight:600;line-height:1.35;color:var(--ink-dim)}
+.ld-now{margin:0 0 .6em;font-size:1.08em;font-weight:700;line-height:1.35;min-height:2.7em;display:flex;align-items:flex-end;justify-content:center;gap:.4em;flex-wrap:wrap}
+.ld-now b{color:var(--gold);font-variant-numeric:tabular-nums}
+.ld-bar{height:.8em;border-radius:1em;background:rgba(255,255,255,.14);border:1px solid var(--edge);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;border-radius:1em;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .25s ease}
+.ld-steps{list-style:none;margin:1.2em auto 0;padding:0;display:inline-grid;gap:.5em;text-align:left;font-size:.98em;font-weight:600;color:var(--ink-dim)}
+.ld-steps li{display:flex;align-items:center;gap:.6em;opacity:.6}
+.ld-steps li::before{content:'';flex:none;box-sizing:border-box;width:1.15em;height:1.15em;border-radius:50%;border:.14em solid rgba(255,255,255,.4)}
+.ld-steps li.on{opacity:1;color:#fff}
+.ld-steps li.on::before{border-color:var(--gold);border-top-color:transparent;animation:ldspin .8s linear infinite}
+.ld-steps li.ok{opacity:.95}
+.ld-steps li.ok::before{content:'\2713';border:0;background:var(--ok);color:#0f2a12;font:900 .8em/1.45 system-ui,sans-serif;width:1.45em;height:1.45em;text-align:center}
+.ld-steps li.er::before{content:'!';border:0;background:var(--gold);color:#3a2500;font:900 .8em/1.45 system-ui,sans-serif;width:1.45em;height:1.45em;text-align:center}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+.ld-hint{margin:1.2em 0 0;font-size:.95em;line-height:1.5;color:var(--ink-dim)}
+.ld-hint .gbtn{margin-top:.5em;font-size:1.05em;padding:.5em 1.3em}
+.ld-src{display:block;margin-top:1.4em;font-size:.78em;color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){.ld-steps li.on::before{animation:none}#loading.loadscr,.ld-bar i{transition:none}}
 
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(5,12,24,.6);display:grid;place-items:center;z-index:5;padding:1rem;font-size:max(13px,1rem)}
@@ -316,7 +339,7 @@ body.farm .toast{background:rgba(66,38,16,.62)}
 body.farm #hud::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(64,26,0,.22) 100%)}
 /* Giáng sinh (body.xmas): dải chữ chạy đỏ xanh, mũ Noel trên ảnh nhân vật, tuyết đọng trên mép các bảng */
 body.xmas .ticker{background:linear-gradient(90deg,rgba(13,84,48,.9),rgba(160,24,34,.9) 50%,rgba(13,84,48,.9));border-bottom-color:rgba(255,224,138,.85)}
-body.xmas .quest::before,body.xmas .hunt::before,body.xmas .event::before,body.xmas .ctx::before,body.xmas #loading::before{content:'';position:absolute;left:.7rem;right:.7rem;top:-.52rem;height:.6rem;pointer-events:none;background:radial-gradient(circle at 50% 100%,#fff 0,#fff .56rem,rgba(255,255,255,0) .6rem) 0 0/1.15rem .6rem repeat-x;filter:drop-shadow(0 .08rem .08rem rgba(20,50,90,.25))}
+body.xmas .quest::before,body.xmas .hunt::before,body.xmas .event::before,body.xmas .ctx::before{content:'';position:absolute;left:.7rem;right:.7rem;top:-.52rem;height:.6rem;pointer-events:none;background:radial-gradient(circle at 50% 100%,#fff 0,#fff .56rem,rgba(255,255,255,0) .6rem) 0 0/1.15rem .6rem repeat-x;filter:drop-shadow(0 .08rem .08rem rgba(20,50,90,.25))}
 body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem rgba(0,0,0,.35)}
 .xhat{position:absolute;left:-.4rem;top:-1.3rem;width:3.6rem;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 .15rem .2rem rgba(0,0,0,.35))}
 .xhat svg{display:block;width:100%}
@@ -453,7 +476,17 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
   <div class="toasts" id="toasts"></div>
   <div class="flash" id="flash"></div>
 
-  <div class="rotate" id="loading" style="top:38%"><p style="margin:0"><b style="display:block;font-size:1.6em;letter-spacing:.02em">DalatEvent</b><span style="display:block;opacity:.85;margin-bottom:.4rem">Từ xe đẩy thành thương hiệu</span><span id="loadName">Đang tải Quảng trường Lâm Viên…</span> <b id="loadPct">0%</b></p></div>
+  <div class="loadscr" id="loading">
+    <div class="ld-box">
+      <b class="ld-logo">DalatEvent</b>
+      <span class="ld-tag">Từ xe đẩy thành thương hiệu</span>
+      <p class="ld-now"><span id="loadName">Đang tải…</span> <b id="loadPct">0%</b></p>
+      <div class="ld-bar"><i id="loadBar"></i></div>
+      <ul class="ld-steps" id="loadSteps"></ul>
+      <p class="ld-hint" id="loadHint" hidden>Mạng đang chậm, bạn chờ thêm một chút nhé.<br><button class="gbtn" id="loadRetry">Tải lại</button></p>
+      <small class="ld-src" id="loadSrc" hidden>Dữ liệu bản đồ © OpenStreetMap contributors</small>
+    </div>
+  </div>
   <div class="rotate" id="rotate" hidden>
     <p>Xoay ngang điện thoại để nhìn rộng quảng trường hơn.</p>
     <button class="gbtn" id="rotateOk">Chơi luôn</button>
@@ -490,9 +523,41 @@ const $ = id => document.getElementById(id);
 const MAP = window.MAP_ID || 'lv';   /* lv: Quảng trường Lâm Viên · cho: Chợ Đà Lạt – Khu Hòa Bình · ho: một vòng Hồ Xuân Hương · farm: Nông trại trong mơ */
 const MAPS = [{ id:'lv', url:'index.html', name:'Quảng trường Lâm Viên' }, { id:'cho', url:'index.html?map=cho', name:'Chợ Đà Lạt · Khu Hòa Bình' }, { id:'ho', url:'index.html?map=ho', name:'Hồ Xuân Hương' }, { id:'farm', url:'index.html?map=farm', name:'Nông trại trong mơ' }];
 const MAP_NAME = (MAPS.find(m => m.id === MAP) || MAPS[0]).name, BIGMAP = MAP === 'ho', FARM = MAP === 'farm';   /* BIGMAP: bản đồ rộng gần 2 km, cần chia cụm và giới hạn tầm vẽ · FARM: đang ở map nông trại */
-if (MAP === 'ho'){ document.title = 'DalatEvent · Hồ Xuân Hương'; const ln = document.getElementById('loadName'); if (ln) ln.textContent = 'Đang tải một vòng Hồ Xuân Hương… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
-if (FARM){ document.body.classList.add('farm'); document.title = 'DalatEvent · Nông trại trong mơ'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Nông trại trong mơ…'; }
-if (MAP === 'cho'){ document.title = 'DalatEvent · Chợ Đà Lạt'; const ln = $('loadName'); if (ln) ln.textContent = 'Đang tải Chợ Đà Lạt – Khu Hòa Bình… (dữ liệu bản đồ © OpenStreetMap contributors)'; }
+if (MAP === 'ho') document.title = 'DalatEvent · Hồ Xuân Hương';
+if (FARM){ document.body.classList.add('farm'); document.title = 'DalatEvent · Nông trại trong mơ'; }
+if (MAP === 'cho') document.title = 'DalatEvent · Chợ Đà Lạt';
+/* ===== Màn hình tải =====
+   Che kín trò chơi cho tới khi tải đủ mọi phần (bản đồ, nhân vật, kiot, cây cối và xe cộ) rồi mới cho chơi; trong lúc chờ ghi rõ đang tải phần nào.
+   Mỗi phần: part(k, tỉ lệ 0–1) khi đang tải, done(k, ok) khi xong (ok = false: tải lỗi, game vẫn chạy với hình thay thế). Thanh tiến độ tính theo dung lượng từng phần (MB).
+   then(fn): việc cần làm sau khi màn hình tải đóng (lời chào, bảng chọn nhân vật). */
+const LOAD = (() => {
+  const mapT = FARM ? 'Nông trại trong mơ' : MAP === 'cho' ? 'Chợ Đà Lạt – Khu Hòa Bình' : MAP === 'ho' ? 'Hồ Xuân Hương' : 'Quảng trường Lâm Viên';
+  const steps = [
+    { k:'map', t:'Bản đồ ' + mapT, now:'Đang tải bản đồ ' + mapT + '…', w:{ cho:10.2, ho:12.8, farm:2.7 }[MAP] || 4.6 },
+    { k:'nv', t:'Nhân vật', now:'Đang tải nhân vật…', w:1.3 },
+    { k:'kiot', t:'Kiot và quầy hàng', now:'Đang tải kiot và quầy hàng…', w:1.95 },
+    { k:'decor', t:'Cây cối, hoa, đèn đường, xe cộ', now:'Đang tải cây cối, hoa, đèn đường, xe cộ…', w:3.2 },
+    { k:'scene', t:'Dựng cảnh', now:'Đang dựng cảnh…', w:0.5 } ];
+  const el = $('loading'), ul = $('loadSteps'), after = []; let dirty = true, lastT = performance.now(), failed = false;
+  steps.forEach(st => { st.f = 0; st.s = 0; st.li = document.createElement('li'); st.li.textContent = st.t; ul.appendChild(st.li); });
+  if (MAP === 'cho' || MAP === 'ho') $('loadSrc').hidden = false;
+  const by = k => steps.find(st => st.k === k);
+  const paint = () => { if (!dirty || failed) return; dirty = false;
+    let tot = 0, got = 0; steps.forEach(st => { tot += st.w; got += st.w * (st.s >= 2 ? 1 : st.f); });
+    const cur = steps.find(st => st.s < 2), pc = cur ? Math.min(99, Math.floor(got / tot * 100)) : 100;
+    $('loadName').textContent = cur ? cur.now : 'Vào chơi thôi!'; $('loadPct').textContent = pc + '%'; $('loadBar').style.width = pc + '%';
+    steps.forEach(st => { const c = st.s === 2 ? 'ok' : st.s === 3 ? 'er' : st === cur || st.f > 0 ? 'on' : ''; if (st.li.className !== c) st.li.className = c; }); };
+  const tick = setInterval(() => { paint(); if (!failed && api.on && performance.now() - lastT > 20000) $('loadHint').hidden = false; }, 120);
+  $('loadRetry').addEventListener('click', () => location.reload());
+  const api = { on:true,
+    part(k, f){ const st = by(k); if (!st || st.s >= 2) return; f = Math.max(0, Math.min(0.98, f)); if (f > st.f){ st.f = f; st.s = 1; dirty = true; lastT = performance.now(); if (!$('loadHint').hidden && !failed) $('loadHint').hidden = true; } },
+    done(k, ok){ const st = by(k); if (!st || st.s >= 2) return; st.s = ok === false ? 3 : 2; st.f = 1; dirty = true; lastT = performance.now(); },
+    /* lỗi không chơi tiếp được (không tải được bản đồ): báo rõ và cho nút tải lại */
+    fail(msg){ failed = true; $('loadName').textContent = msg; $('loadPct').textContent = ''; const h = $('loadHint'); h.hidden = false; h.firstChild.textContent = ''; const cur = steps.find(st => st.s < 2); if (cur) cur.li.className = 'er'; },
+    finish(){ if (!api.on) return; api.on = false; dirty = true; paint(); clearInterval(tick); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 500); after.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); },
+    then(fn){ if (api.on) after.push(fn); else fn(); } };
+  paint(); return api;
+})();
 const TAU = Math.PI * 2;
 const fmt = n => Math.floor(n).toLocaleString('en-US');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -506,7 +571,7 @@ const mmc = $('mm'), mctx = mmc.getContext('2d');
 const SAVE_KEY = 'quayhang-dalat-v3';
 /* ===== Lưới thế giới (nướng từ mô hình quảng trường): h = độ cao đi được (cm), top = vật cao nhất trong ô (cho camera), k = 0 lát đá, 1 cỏ, 2 nước, 3 bụi cây ===== */
 const WORLD = window.WORLD;
-if (!WORLD){ $('loading').querySelector('p').textContent = 'Không tải được dữ liệu quảng trường. Hãy tải lại trang.'; return; }
+if (!WORLD){ LOAD.fail('Không tải được dữ liệu bản đồ. Hãy tải lại trang.'); return; }
 const b64u8 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 const SPAWN = WORLD.spawn;
 /* bến thuyền (map Hồ): kích thước cầu ra bè nổi, dùng cả lúc khoét lưới đi lại lẫn lúc dựng hình · RIDE: trạng thái đang đi thuyền / xe thuê */
@@ -1377,12 +1442,23 @@ function loadBin(url, onProgress, approx){
   return fetch(u).then(r => {
     if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
     if (!onProgress || !r.body || !r.body.getReader) return r.arrayBuffer();
-    const total = +r.headers.get('content-length') || approx * (B64 ? 1.34 : 1), reader = r.body.getReader(), chunks = []; let got = 0;
+    /* máy chủ nén (content-encoding) thì content-length là cỡ đã nén, không so được với số byte đọc ra: dùng cỡ ước lượng */
+    const total = (!r.headers.get('content-encoding') && +r.headers.get('content-length')) || approx * (B64 ? 1.34 : 1), reader = r.body.getReader(), chunks = []; let got = 0;
     const pump = () => reader.read().then(({ done, value }) => { if (done) return new Blob(chunks).arrayBuffer(); chunks.push(value); got += value.length; onProgress(got / total); return pump(); });
     return pump();
   }).then(buf => B64 ? b64u8(new TextDecoder().decode(buf).trim()).buffer : buf);
 }
 const parseGlb = buf => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', res, rej));
+/* tải tệp JSON có báo tiến độ (decor.json) */
+function loadJson(url, onProgress, approx){
+  return fetch(url + '?v=' + (window.BUILD_V || '')).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+    if (!onProgress || !r.body || !r.body.getReader) return r.json();
+    const total = (!r.headers.get('content-encoding') && +r.headers.get('content-length')) || approx, reader = r.body.getReader(), chunks = []; let got = 0;
+    const pump = () => reader.read().then(({ done, value }) => { if (done) return new Blob(chunks).text().then(JSON.parse); chunks.push(value); got += value.length; onProgress(got / total); return pump(); });
+    return pump();
+  });
+}
 function buildFlags(){
   const L = WORLD.flags || []; if (!L.length) return;
   const t = canvasTex(192, 128, (x, w, h) => { x.fillStyle = '#da251d'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffde00'; x.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 15 : 38, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } x.fill(); });
@@ -1391,8 +1467,8 @@ function buildFlags(){
   im.instanceMatrix.needsUpdate = true; scene.add(im);
 }
 /* bộ nhân vật (nv.bin) nạp song song với mô hình bản đồ; xong thì thay các hình người tạm bằng nhân vật thật */
-const NV_P = (window.NV ? loadBin('nv.bin', null, 1.3e6).then(b => { NV.load(b); }) : Promise.reject(new Error('thiếu nv.js')));
-NV_P.then(() => nvUpgrade()).catch(e => { console.warn('nv', e); toast('Không tải được bộ nhân vật. Hãy tải lại trang.'); });
+const NV_P = (window.NV ? loadBin('nv.bin', f => LOAD.part('nv', f), 1.3e6).then(b => { NV.load(b); }) : Promise.reject(new Error('thiếu nv.js')));
+NV_P.then(() => { nvUpgrade(); LOAD.done('nv'); }).catch(e => { console.warn('nv', e); LOAD.done('nv', false); LOAD.then(() => toast('Không tải được bộ nhân vật. Hãy tải lại trang.')); });
 const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('không tải được ' + url)); im.src = url + '?v=' + (window.BUILD_V || ''); });
 /* Vế bậc thang dựng thêm (WORLD.steps): các vế bậc nâu ở bậc thềm trong mô hình gốc chỉ có vài bậc rồi đụng tường, nên dựng vế đủ cao phủ lên.
    Mỗi vế: [x, z, góc, dài, sâu bậc, số bậc, cao độ nền dưới, cao độ tầng trên]; (x, z) là giữa mép sau, bậc mọc ra phía trước. Dùng lại vật liệu gỗ nâu của mô hình. */
@@ -1528,7 +1604,6 @@ function loadPlaza(fixMesh, onp){
   });
 }
 function loadModel(){
-  const el = $('loading'), pct = $('loadPct');
   const MODEL = { cho:['market.glb', 5.8e6], ho:['ho.glb', 8.0e6], farm:['farm.glb', 2.1e6] }[MAP] || ['model.glb', 4.7e6];
   const PLAZA_IN = BIGMAP && !!WORLD.lvx, K1 = PLAZA_IN ? 0.64 : 1;   /* map hồ: 64% đầu là mô hình hồ, phần còn lại là mô hình Quảng trường đặt vào */
   const fixMesh = o => {
@@ -1541,21 +1616,30 @@ function loadModel(){
       if (m.transparent){ m.depthWrite = false; o.renderOrder = 1; }
       o.castShadow = !m.transparent && !/Water|Grass|BASE|Concrete/.test(nm); o.receiveShadow = true;
   };
-  loadBin(MODEL[0], f => { pct.textContent = Math.min(99, Math.round(f * K1 * 100)) + '%'; }, MODEL[1]).then(parseGlb).then(g => {
+  /* cây cối, xe cộ (decor.json) tải song song với bản đồ cho nhanh; dựng thì chờ có bản đồ và bộ nhân vật */
+  const packP = loadJson('decor.json', f => LOAD.part('decor', f * 0.85), 3.2e6); packP.catch(() => {});
+  loadBin(MODEL[0], f => LOAD.part('map', f * K1), MODEL[1]).then(parseGlb).then(g => {
     model = g.scene;
     model.traverse(fixMesh);
     if (WORLD.steps) buildSteps(model, WORLD);
     if (WORLD.bushes) buildBushes(model, WORLD);
     if (WORLD.pines) buildPines(model);
-    return PLAZA_IN ? loadPlaza(fixMesh, f => { pct.textContent = Math.min(99, Math.round((K1 + f * (1 - K1)) * 100)) + '%'; }).catch(e => { console.warn('plaza', e); toast('Không tải được mô hình Quảng trường Lâm Viên.'); }) : null;
+    return PLAZA_IN ? loadPlaza(fixMesh, f => LOAD.part('map', K1 + f * (1 - K1))).catch(e => { console.warn('plaza', e); LOAD.then(() => toast('Không tải được mô hình Quảng trường Lâm Viên.')); }) : null;
   }).then(() => {
-    scene.add(model); buildFlags(); if (FARM) farmModelReady(); el.hidden = true; document.body.dataset.ready = '1';
+    scene.add(model); buildFlags(); if (FARM) farmModelReady(); LOAD.done('map'); document.body.dataset.ready = '1';
+    const settle = pr => Promise.resolve(pr).catch(() => {});
     NV_P.catch(() => {})
-      .then(() => loadDecor()).catch(e => { console.warn('decor', e); toast('Không tải được cây cối, xe cộ: ' + (e && e.message || e)); })
-      .then(() => { document.body.dataset.full = '1'; if (NV.ready && !S.flags.look && !modalType && !/[?&]nc=/.test(location.search)){ S.flags.look = 1; openModal('look'); } });
-  }).catch(e => { console.warn(e); el.querySelector('p').textContent = 'Không tải được mô hình quảng trường. Hãy kiểm tra mạng rồi tải lại trang.'; document.body.dataset.error = String(e); });
+      .then(() => loadDecor(packP)).then(() => LOAD.done('decor'), e => { console.warn('decor', e); LOAD.done('decor', false); LOAD.then(() => toast('Không tải được cây cối, xe cộ: ' + (e && e.message || e))); })
+      /* chờ nốt kiot và phông chữ (bảng tên quầy vẽ bằng phông này), tối đa 5 giây cho phông */
+      .then(() => Promise.all([settle(KIOT_P), settle(Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 5000))]))]))
+      .then(() => { LOAD.part('scene', 0.3); return new Promise(r => setTimeout(r, 60)); })
+      /* vẽ thử một khung hình sau màn hình tải: biên dịch shader, đẩy lưới và ảnh chất liệu lên card đồ họa, để lúc vào chơi không bị khựng */
+      .then(() => { try { updateCamera(0, true); renderer.compile(scene, camera); renderScene(0); } catch (e) { console.warn('warm', e); }
+        LOAD.done('scene'); document.body.dataset.full = '1'; LOAD.finish();
+        if (NV.ready && !S.flags.look && !modalType && !/[?&]nc=/.test(location.search)){ S.flags.look = 1; openModal('look'); } });
+  }).catch(e => { console.warn(e); LOAD.fail('Không tải được bản đồ. Hãy kiểm tra mạng rồi tải lại trang.'); document.body.dataset.error = String(e); });
 }
-if (THREE.GLTFLoader) loadModel(); else $('loading').querySelector('p').textContent = 'Không tải được bộ nạp mô hình 3D. Hãy tải lại trang.';
+if (THREE.GLTFLoader) loadModel(); else LOAD.fail('Không tải được bộ nạp mô hình 3D. Hãy tải lại trang.');
 
 const TREES = [];
 
@@ -2004,8 +2088,8 @@ function kiotStall(d, g, own){
   if (own) attachVendor(d, g);
 }
 /* tải bộ mẫu song song với bản đồ; xong thì dựng lại các quầy và gian đang dùng hình tạm */
-const KIOT_P = loadBin('kiot.glb', null, 1.95e6).then(parseGlb).then(g => { kiotInit(g); if (!KIOT.ready) throw new Error('kiot.glb thiếu mẫu'); STALLS.forEach(buildStall); if (typeof BRANDS !== 'undefined') BRANDS.forEach(b => { if (b.T && !b.kiosk) buildBooth(b); }); });
-KIOT_P.catch(e => { console.warn('kiot', e); });
+const KIOT_P = loadBin('kiot.glb', f => LOAD.part('kiot', f), 1.95e6).then(parseGlb).then(g => { kiotInit(g); if (!KIOT.ready) throw new Error('kiot.glb thiếu mẫu'); STALLS.forEach(buildStall); if (typeof BRANDS !== 'undefined') BRANDS.forEach(b => { if (b.T && !b.kiosk) buildBooth(b); }); });
+KIOT_P.then(() => LOAD.done('kiot'), e => { console.warn('kiot', e); LOAD.done('kiot', false); });
 function buildStall(d){
   const rt = RT[d.id]; if (rt.vendor){ nvAutoDrop(rt.vendor); rt.vendor = null; } if (rt.group) scene.remove(rt.group);
   if (rt.kgeo){ rt.kgeo.dispose(); rt.kgeo = null; }
@@ -5160,10 +5244,10 @@ const TRAFFIC = (WORLD.lanes || []).length ? [
   ['moto', 1.9, WORLD.lanes[2], ROAD_Y, 1, 6.5, 30], ['moto', 1.9, WORLD.lanes[2] + 0.3, ROAD_Y, 1, 6.5, 37], ['moto', 1.9, WORLD.lanes[2], ROAD_Y, 1, 6.5, 150], ['moto', 1.9, WORLD.lanes[2] + 0.2, ROAD_Y, 1, 6.5, 250],
   ['moto', 1.9, WORLD.lanes[1], ROAD_Y, -1, 7, 270], ['moto', 1.9, WORLD.lanes[1] - 0.3, ROAD_Y, -1, 7, 262], ['moto', 1.9, WORLD.lanes[1], ROAD_Y, -1, 7, 140], ['moto', 1.9, WORLD.lanes[1] - 0.2, ROAD_Y, -1, 7, 40]
 ] : [];
-function loadDecor(){
+function loadDecor(packP){
   if (!THREE.GLTFLoader) return Promise.reject(new Error('thiếu GLTFLoader'));
   const low = S.gfx === 'low', treeKeys = [...new Set(WORLD.trees.map(t => t.k))].filter(k => k !== 'thu'), dotKeys = Object.keys(WORLD.flowers), tk = [...new Set(TRAFFIC.map(t => t[0]).concat(ROUTE_VEH.map(v => v.key)))];
-  return fetch('decor.json?v=' + (window.BUILD_V || '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(pack =>
+  return (packP || loadJson('decor.json')).then(pack =>
     [...treeKeys, ...dotKeys, 'lamp', ...tk].reduce((q, k) => q.then(() => decorParse(pack, k)), Promise.resolve())
   ).then(() => {
     treeKeys.forEach(k => decorPlace(k, WORLD.trees.filter(t => t.k === k).map(t => [t.x, t.y - 0.05, t.z, t.a, t.s]), { shadow:true }));
@@ -5579,7 +5663,7 @@ $('rotateOk').addEventListener('click', () => { rotateDismissed = true; $('rotat
 
 /* ================= Bàn phím & cần điều khiển ================= */
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
+  if (LOAD.on || e.target.tagName === 'INPUT') return;
   if (!$('modal').hidden){ if (e.code === 'Escape') closeModal(); return; }
   keys[e.code] = true;
   if (e.code === 'Space'){ jump(); e.preventDefault(); }
@@ -5611,18 +5695,18 @@ function offlineEarnings(){
   STALLS.forEach(d => { const s = st(d.id); if (!s.owned) return; let k = Math.min(s.stock, Math.floor(away / (serveTime(d) * 4)));
     if (d.farm){ farmShelfSync(); k = Math.min(k, s.stock); while (k-- > 0){ const c = farmTake(); if (!c) break; total += Math.round(c.sell * lvlPrice(d) / d.price); n++; } return; }
     if (k > 0){ s.stock -= k; total += lvlPrice(d) * k; n += k; } });
-  if (n > 0){ S.coins += total; S.stats.earned += total; S.sold += n; setTimeout(() => toast(`Lúc bạn vắng, các quầy bán được ${n} phần: +${fmt(total)} xu`, 'gold'), 500); }
+  if (n > 0){ S.coins += total; S.stats.earned += total; S.sold += n; LOAD.then(() => setTimeout(() => toast(`Lúc bạn vắng, các quầy bán được ${n} phần: +${fmt(total)} xu`, 'gold'), 500)); }
 }
 P.y = P.h; resize(); setAvatar(); offlineEarnings(); initItems(); updateCamera(0, true); updateHud();
-if (FARM){ if (!(farmS().st.planted > 0)) setTimeout(() => toast('Chào mừng tới Nông trại trong mơ! Đi qua sân tới các luống đất để gieo hạt đầu tiên.'), 400); }
-else if (S.quest === 0 && !S.flags.explored) setTimeout(() => toast('Chào mừng tới Quảng trường Lâm Viên! Làm theo bảng Nhiệm vụ chính bên trái.'), 400);
+if (FARM){ if (!(farmS().st.planted > 0)) LOAD.then(() => setTimeout(() => toast('Chào mừng tới Nông trại trong mơ! Đi qua sân tới các luống đất để gieo hạt đầu tiên.'), 400)); }
+else if (S.quest === 0 && !S.flags.explored) LOAD.then(() => setTimeout(() => toast('Chào mừng tới Quảng trường Lâm Viên! Làm theo bảng Nhiệm vụ chính bên trái.'), 400));
 $('buffs').addEventListener('click', e => { const od = e.target.closest('[data-open]'); if (od) openModal(od.dataset.open); });
 window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
 window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
-Object.assign(window.__game, { KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
+Object.assign(window.__game, { LOAD, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
 (function loadUserModels(){
@@ -5673,6 +5757,7 @@ function renderScene(dt){
 }
 let last = performance.now(), hudAcc = 0, saveAcc = 0;
 function frame(ts){
+  if (LOAD.on){ last = ts; requestAnimationFrame(frame); return; }   /* đang ở màn hình tải: chưa cho chơi, chưa vẽ */
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   let own = false; try { own = !!(window.MG && MG.ownFrame(dt)); } catch(e){ console.error('minigame', e); }
   if (own){ ambTick(dt); requestAnimationFrame(frame); return; }   /* ném lon: cảnh riêng */
