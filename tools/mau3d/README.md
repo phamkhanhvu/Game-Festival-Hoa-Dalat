@@ -53,11 +53,12 @@ Mười nhân vật: nv01 Chủ quán cà phê, nv02 Cô gái bán hoa, nv03 Nô
 - đỉnh giữ xương và trọng số gốc; toạ độ để nguyên số thực (lưới gắn xương không dùng phép co giãn của nút);
 - chuyển động chỉ giữ các kênh thật sự đổi; tên đoạn `nvNN_Idle`, `nvNN_Walk`.
 
-Trong `index.html` (`RIG`, `RIG_NPC`, `rigMake`, `rigSpot`, `rigSpawn`, `rigStage`, `rigUpdate`):
+Trong `index.html` (`RIG`, `RIG_NPC`, `rigMake`, `rigSpot`, `rigSpawn`, `rigRoam`, `rigStage`, `rigUpdate`):
 
-- `rigMake(id)` tạo một bản sao có cây xương riêng, dùng chung lưới và chất liệu; chuyển động Idle chạy khi người chơi ở trong 70 m;
-- nhân vật đứng theo bảng `RIG_NPC`: Quảng trường có Hướng dẫn viên, Du khách, Cô gái bán hoa; Chợ có Cô bán bánh mì, Anh giao hàng, Chủ quán cà phê, Cô gái bán hoa, Du khách; Hồ Xuân Hương có Hướng dẫn viên, Nữ họa sĩ, Du khách, Chủ quán cà phê, Anh giao hàng; Nông trại có Nông dân trồng dâu, Cô gái bán hoa. Mỗi chỗ ghi theo một điểm quen (điểm xuất phát, điểm check-in, bến xe, bến thuyền), `rigSpot` tìm chỗ trống gần đó: nền phẳng, không vướng vật cản, không nằm trên đường xe chạy, không chắn quầy;
-- có nhãn tên khi ở gần; người chơi lại gần 3,5 m thì nhân vật quay mặt ra và nói một câu;
+- `rigMake(id)` tạo một bản sao có cây xương riêng, dùng chung lưới và chất liệu; hai đoạn Idle và Walk trộn theo trọng số (đứng thì Idle, đi thì Walk); người chơi ở xa hơn 130 m thì nhân vật không vẽ và đứng yên;
+- chỗ gốc của từng nhân vật theo bảng `RIG_NPC`: Quảng trường có Hướng dẫn viên, Du khách, Cô gái bán hoa; Chợ có Cô bán bánh mì, Anh giao hàng, Chủ quán cà phê, Cô gái bán hoa, Du khách; Hồ Xuân Hương có Hướng dẫn viên, Nữ họa sĩ, Du khách, Chủ quán cà phê, Anh giao hàng; Nông trại có Nông dân trồng dâu, Cô gái bán hoa. Mỗi chỗ ghi theo một điểm quen (điểm xuất phát, điểm check-in, bến xe, bến thuyền), `rigSpot` tìm chỗ trống gần đó: nền phẳng, không vướng vật cản, không nằm trên đường xe chạy, không chắn quầy;
+- đi dạo (`rigRoam`): từ chỗ gốc, nhân vật chọn một đường ngẫu nhiên dài chừng 8–26 m trên lưới đi lại (`NAV.wander`), không cắt qua đường xe chạy, tới nơi thì nghỉ vài giây rồi đi tiếp; đi xa chỗ gốc quá 28 m thì quay về. Không tìm được đường hợp lệ thì đứng thêm một lúc rồi thử lại;
+- có nhãn tên khi ở gần; người chơi lại gần 3,5 m thì nhân vật đứng lại, quay mặt ra và nói một câu, 5 giây sau đi tiếp;
 - trên sân khấu: Quảng trường có MC Festival Hoa đứng giữa và Nghệ sĩ acoustic bên trái, Chợ có Nghệ sĩ acoustic đứng giữa; hai, ba người còn lại vẫn là nhân vật tuỳ biến;
-- đoạn Walk đã có trong tệp nhưng game chưa dùng (các nhân vật này chưa đi lại);
+- MC và nghệ sĩ trên sân khấu đứng tại chỗ;
 - không tải được tệp thì các nhân vật này không xuất hiện, game vẫn chạy.

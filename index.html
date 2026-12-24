@@ -5210,7 +5210,7 @@ const DECOR_TINT = { sakura:['tree_a', { Green:'#f3a3c6' }], jacaranda:['tree_c'
 /* ===== Nhân vật Đà Lạt có khung xương (nhanvat.glb, dựng bằng tools/mau3d/build_nhanvat.mjs từ 10 nhân vật của chủ dự án) =====
    nv01 Chủ quán cà phê · nv02 Cô gái bán hoa · nv03 Nông dân trồng dâu · nv04 Du khách · nv05 Nghệ sĩ acoustic · nv06 Cô bán bánh mì · nv07 Anh giao hàng · nv08 Nữ họa sĩ · nv09 Hướng dẫn viên · nv10 MC Festival Hoa
    Mỗi nhân vật là một lưới gắn 20 xương, tô màu theo đỉnh, có hai đoạn chuyển động Idle và Walk (đi tại chỗ). Game dùng làm nhân vật đứng ở các điểm quen trên từng bản đồ
-   (RIG_NPC: lại gần thì quay ra chào) và làm MC, nghệ sĩ trên sân khấu. Bộ nhân vật tuỳ biến (nv.js) vẫn dùng cho người chơi, người đi đường, người bán.
+   (RIG_NPC: đi dạo quanh chỗ đó, lại gần thì đứng lại quay ra chào) và làm MC, nghệ sĩ trên sân khấu. Bộ nhân vật tuỳ biến (nv.js) vẫn dùng cho người chơi, người đi đường, người bán.
    Không tải được tệp thì các nhân vật này không xuất hiện, game vẫn chạy như cũ. */
 const RIG = { ok:false, SC:1.05, src:{}, clips:{}, all:[], mat:null };
 const RIG_NAME = { nv01:'Chủ quán cà phê', nv02:'Cô gái bán hoa', nv03:'Nông dân trồng dâu', nv04:'Du khách', nv05:'Nghệ sĩ acoustic', nv06:'Cô bán bánh mì', nv07:'Anh giao hàng', nv08:'Nữ họa sĩ', nv09:'Hướng dẫn viên', nv10:'MC Festival Hoa' };
@@ -5253,14 +5253,14 @@ function rigMake(id, o){
   const m = new THREE.SkinnedMesh(src.mesh.geometry, RIG.mat); m.castShadow = o.shadow !== false; root.add(m);
   m.bind(new THREE.Skeleton(src.mesh.skeleton.bones.map(b => map.get(b)), src.mesh.skeleton.boneInverses), new THREE.Matrix4());
   root.scale.setScalar(RIG.SC * (o.scale || 1));
-  const mixer = new THREE.AnimationMixer(root), idle = mixer.clipAction(RIG.clips[id + '_Idle']); idle.play(); mixer.update(rand(0, 3));
-  root.userData.rig = { id, mixer, idle, h:src.h * RIG.SC * (o.scale || 1) };
+  const mixer = new THREE.AnimationMixer(root), idle = mixer.clipAction(RIG.clips[id + '_Idle']), wc = RIG.clips[id + '_Walk'], walk = wc ? mixer.clipAction(wc) : null; idle.play(); if (walk){ walk.play(); walk.setEffectiveWeight(0); } mixer.update(rand(0, 3));
+  root.userData.rig = { id, mixer, idle, walk, h:src.h * RIG.SC * (o.scale || 1) };
   return root;
 }
 /* chỗ đứng trống gần (ax, az): nền phẳng, không vướng vật cản, không nằm trên đường xe chạy, không chắn quầy, điểm check-in, bến xe, bến thuyền, cổng */
 function rigSpot(ax, az){
   const X = WORLD.lvx, taken = RIG.all.filter(r => r.npc);
-  const ok = (x, z) => { const h0 = groundAt(x, z); if (h0 !== h0 || propHit(x, z, 0.9)) return false;
+  const ok = (x, z) => { const h0 = groundAt(x, z); if (h0 !== h0 || propHit(x, z, 0.9) || NAV.node(x, z) < 0) return false;
     for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, h = groundAt(x + Math.cos(a) * 0.9, z + Math.sin(a) * 0.9); if (h !== h || Math.abs(h - h0) > 0.22) return false; }
     if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 3) return false; if (WORLD.portal && Math.hypot(x - WORLD.portal.x, z - WORLD.portal.z) < 5) return false;
     for (const rt of (WORLD.routes || [])){ const q = rt.pts; for (let i = 0; i + 1 < q.length; i++){ const bx = q[i][0], bz = q[i][1], vx = q[i + 1][0] - bx, vz = q[i + 1][1] - bz, t = Math.max(0, Math.min(1, ((x - bx) * vx + (z - bz) * vz) / (vx * vx + vz * vz || 1))); if (Math.hypot(x - bx - t * vx, z - bz - t * vz) < (q[i][3] || 4) + 2) return false; } }
@@ -5271,12 +5271,26 @@ function rigSpot(ax, az){
   for (let r = 0; r <= 16; r++){ const n = r ? Math.max(8, r * 6) : 1; for (let k = 0; k < n; k++){ const a = k * TAU / n, x = ax + Math.cos(a) * r, z = az + Math.sin(a) * r; if (ok(x, z)) return { x, z, y:groundAt(x, z) }; } }
   return null;
 }
-/* đặt các nhân vật đứng của bản đồ này; mỗi nhân vật có nhãn tên, lại gần thì quay mặt ra và nói một câu */
+/* đặt các nhân vật của bản đồ này ở chỗ gốc; mỗi nhân vật có nhãn tên, tự đi dạo quanh chỗ gốc, người chơi lại gần thì đứng lại quay mặt ra và nói một câu */
 function rigSpawn(){
   RIG_NPC.forEach(([id, at, lines]) => { const q = rigSpot(at[0], at[1]), g = q && rigMake(id); if (!g) return;
     const ang = Math.atan2(SPAWN.x - q.x, SPAWN.z - q.z) + rand(-0.4, 0.4); g.position.set(q.x, q.y, q.z); g.rotation.y = ang; scene.add(g);
     const lbl = mkLabel('npc'); lbl.textContent = RIG_NAME[id]; lbl.style.display = 'none';
-    RIG.all.push({ id, g, rig:g.userData.rig, npc:true, x:q.x, y:q.y, z:q.z, ang, lines, li:Math.floor(rand(0, lines.length)), lbl, sayT:0, cd:0, was:false }); });
+    /* đường xe chạy trong tầm 75 m quanh chỗ gốc: lúc đi dạo thì tránh */
+    const roads = []; (WORLD.routes || []).forEach(rt => { const pt = rt.pts; for (let i = 0; i + 1 < pt.length; i++) if (Math.hypot((pt[i][0] + pt[i + 1][0]) / 2 - q.x, (pt[i][1] + pt[i + 1][1]) / 2 - q.z) < 75) roads.push([pt[i][0], pt[i][1], pt[i + 1][0] - pt[i][0], pt[i + 1][1] - pt[i][1], (pt[i][3] || 4) + 0.6]); });
+    RIG.all.push({ id, g, rig:g.userData.rig, npc:true, x:q.x, y:q.y, z:q.z, hx:q.x, hz:q.z, ang, lines, li:Math.floor(rand(0, lines.length)), lbl, sayT:0, cd:0, was:false, roads, path:null, tx:q.x, tz:q.z, wait:rand(1.5, 6), hold:0, w:0, sp:rand(1.0, 1.25) }); });
+}
+/* đi dạo: chọn một đường ngẫu nhiên dài chừng 8–26 m trên lưới đi lại, không cắt qua đường xe chạy; đi xa chỗ gốc quá 28 m thì quay về.
+   Không tìm được đường hợp lệ thì đứng thêm một lúc rồi thử lại */
+function rigRoam(r){
+  const onRoad = (x, z) => { for (const q of r.roads){ const t = Math.max(0, Math.min(1, ((x - q[0]) * q[2] + (z - q[1]) * q[3]) / (q[2] * q[2] + q[3] * q[3] || 1))); if (Math.hypot(x - q[0] - t * q[2], z - q[1] - t * q[3]) < q[4]) return true; } return false; };
+  const clear = path => { let ax = r.x, az = r.z; for (const n of path){ const d = Math.hypot(n.x - ax, n.z - az), k = Math.max(1, Math.ceil(d / 1.5)); for (let i = 1; i <= k; i++) if (onRoad(ax + (n.x - ax) * i / k, az + (n.z - az) * i / k)) return false; ax = n.x; az = n.z; } return true; };
+  const home = Math.hypot(r.x - r.hx, r.z - r.hz) > 28;
+  for (let k = 0; k < 5; k++){ const path = home && k < 2 ? NAV.path(r.x, r.z, r.hx, r.hz) : NAV.wander(r.x, r.z, k < 3 ? 4 : 2, k < 3 ? 13 : 7, false);
+    if (!path || !path.length || path.length > 60) continue; if (!(home && k < 2) && !clear(path)) continue;
+    if (!home && Math.hypot(path[path.length - 1].x - r.hx, path[path.length - 1].z - r.hz) > 34) continue;
+    r.path = path; const n = r.path.shift(); r.tx = n.x; r.tz = n.z; return true; }
+  r.path = null; r.wait = rand(3, 7); return false;
 }
 /* MC và nghệ sĩ acoustic lên sân khấu thay cho hai người đứng trước (Quảng trường: MC giữa, nghệ sĩ bên trái; Chợ: nghệ sĩ đứng giữa) */
 function rigStage(){
@@ -5286,14 +5300,25 @@ function rigStage(){
     RIG.all.push({ id, g, rig:g.userData.rig, npc:false, x:pf.x, y:g.position.y, z:pf.z }); });
 }
 function rigUpdate(dt){
-  for (const r of RIG.all){ const dx = P.x - r.x, dz = P.z - r.z, d2 = dx * dx + dz * dz, vis = d2 < 16900; if (r.g.visible !== vis) r.g.visible = vis; if (d2 > 4900) continue;   /* xa hơn 130 m: không vẽ; xa hơn 70 m: đứng yên */
+  for (const r of RIG.all){ const dx = P.x - r.x, dz = P.z - r.z, d2 = dx * dx + dz * dz, vis = d2 < 16900; if (r.g.visible !== vis) r.g.visible = vis; if (!vis) continue;   /* xa hơn 130 m: không vẽ, đứng yên */
     r.rig.mixer.update(dt); if (!r.npc) continue;
-    const near = d2 < 30 && Math.abs(P.y - r.y) < 2.5; r.g.rotation.y = lerpAng(r.g.rotation.y, near ? Math.atan2(dx, dz) : r.ang, Math.min(1, dt * 4));
     if (r.cd > 0) r.cd -= dt;
     if (r.sayT > 0){ r.sayT -= dt; if (r.sayT <= 0){ r.lbl.className = 'lbl npc'; r.lbl.textContent = RIG_NAME[r.id]; } }
     const close = d2 < 13 && Math.abs(P.y - r.y) < 2.5;
-    if (close && !r.was && r.cd <= 0 && !DANCE.on){ r.li = (r.li + 1) % r.lines.length; r.lbl.className = 'lbl npc say'; r.lbl.innerHTML = '<b>' + RIG_NAME[r.id] + '</b>'; r.lbl.appendChild(document.createTextNode(r.lines[r.li])); r.sayT = 5; r.cd = 12; }
-    r.was = close; }
+    if (close && !r.was && r.cd <= 0 && !DANCE.on){ r.li = (r.li + 1) % r.lines.length; r.lbl.className = 'lbl npc say'; r.lbl.innerHTML = '<b>' + RIG_NAME[r.id] + '</b>'; r.lbl.appendChild(document.createTextNode(r.lines[r.li])); r.sayT = 5; r.cd = 12; r.hold = 5; }
+    r.was = close;
+    /* đi dạo quanh chỗ gốc: đang chào thì đứng lại quay mặt về phía người chơi; hết đường thì nghỉ vài giây rồi chọn đường mới */
+    let moving = false, face = r.ang;
+    if (r.hold > 0){ r.hold -= dt; face = Math.atan2(dx, dz); }
+    else if (r.wait > 0){ r.wait -= dt; if (r.wait <= 0) rigRoam(r); }
+    else if (!r.path){ r.wait = rand(2, 6); }
+    else { let ex = r.tx - r.x, ez = r.tz - r.z, dl = Math.hypot(ex, ez);
+      if (dl < 0.3){ if (r.path.length){ const n = r.path.shift(); r.tx = n.x; r.tz = n.z; ex = r.tx - r.x; ez = r.tz - r.z; dl = Math.hypot(ex, ez); } else { r.path = null; r.wait = rand(2.5, 8); } }
+      if (r.path && dl > 1e-3){ const st = Math.min(dl, r.sp * dt), nx = r.x + ex / dl * st, nz = r.z + ez / dl * st, gy = groundAt(nx, nz);
+        if (gy !== gy){ r.path = null; r.wait = rand(1, 3); }   /* lỡ gặp chỗ không đi được: bỏ đường này */
+        else { r.x = nx; r.z = nz; r.y += (gy - r.y) * Math.min(1, dt * 12); r.ang = Math.atan2(ex, ez); face = r.ang; moving = true; } } }
+    r.g.position.set(r.x, r.y, r.z); r.g.rotation.y = lerpAng(r.g.rotation.y, face, Math.min(1, dt * (moving ? 7 : 4)));
+    r.w += ((moving ? 1 : 0) - r.w) * Math.min(1, dt * 8); if (r.rig.walk){ r.rig.walk.setEffectiveWeight(r.w); r.rig.idle.setEffectiveWeight(1 - r.w); } }
 }
 function placeRig(){ for (const r of RIG.all){ if (r.npc) place(r.lbl, r.x, r.y + r.rig.h + 0.25, r.z, r.sayT > 0 ? 30 : 16); } }
 RIG_P.then(() => { rigSpawn(); LOAD.done('rig'); return Promise.resolve(typeof SK_P !== 'undefined' ? SK_P : null).catch(() => {}).then(rigStage); }).catch(e => { console.warn('nhanvat', e); LOAD.done('rig', false); });
