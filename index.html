@@ -54,15 +54,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ticker:active .tk-track{animation-play-state:paused}
 @keyframes tk{to{transform:translateX(-50%)}}
 /* thu gọn nhiệm vụ, truy tìm, sự kiện thành biểu tượng sát lề trái */
-.q-min{margin-left:auto;font-size:1.5rem;line-height:1;font-weight:800;color:#dfe9f8;background:rgba(255,255,255,.14);border-radius:.5rem;padding:0 .55rem .15rem}
-body.side-min .quest{width:3.3rem;height:3.3rem;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
+.q-min{margin-left:auto;font-size:1.25rem;line-height:1;font-weight:800;color:#dfe9f8;background:rgba(255,255,255,.14);border-radius:.45rem;padding:0 .5rem .12rem}
+body.side-min .quest{width:2.9rem;height:2.9rem;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
 body.side-min .quest .qh-t,body.side-min .quest .q-min,body.side-min .quest .q-body,body.side-min .quest .q-go{display:none}
 body.side-min .quest .q-head{gap:0}
-body.side-min .hunt{width:auto;padding:.45rem;border-radius:50%;top:calc(env(safe-area-inset-top,0px) + 10.5rem)}
+body.side-min .hunt{width:auto;padding:.45rem;border-radius:50%}
 body.side-min .hunt .ht{display:none}
-body.side-min .event{padding:.25rem;border-radius:50%;top:calc(env(safe-area-inset-top,0px) + 14.3rem)}
+body.side-min .event{padding:.25rem;border-radius:50%}
 body.side-min .event span{display:none}
-body.side-min .event svg{width:2.6rem;height:2.6rem}
+body.side-min .event svg{width:2.3rem;height:2.3rem}
 .T{--t:calc(env(safe-area-inset-top,0px) + .7rem)}
 .outline{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.6)}
 
@@ -89,9 +89,12 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 
 /* top-right menu */
 .menu{top:calc(env(safe-area-inset-top,0px) + .5rem);right:calc(env(safe-area-inset-right,0px) + 11.5rem);display:flex;gap:.9rem}
-.mbtn{display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:1.05rem;font-weight:800;position:relative;min-width:4.2rem}
-.mbtn svg{width:3.3rem;height:3.3rem;filter:drop-shadow(0 .2rem .15rem rgba(0,0,0,.4))}
-.dot{position:absolute;top:.1rem;right:.4rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--danger);border:.15rem solid #fff}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.84rem;line-height:1.15;font-weight:800;position:relative;min-width:3.3rem}
+.mbtn svg{width:2.35rem;height:2.35rem;filter:drop-shadow(0 .15rem .12rem rgba(0,0,0,.4))}
+.dot{position:absolute;top:0;right:.3rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--danger);border:.12rem solid #fff}
+/* nút tài khoản (trên Vé Số): chưa đăng nhập thì ghi "Đăng nhập", đã đăng nhập thì ghi "Tài khoản" và có dấu tích xanh */
+#btnAcct .ac-ok{display:none}
+#btnAcct.in .ac-ok{display:inline}
 
 /* minimap */
 .minimap{top:calc(env(safe-area-inset-top,0px) + .5rem);right:calc(env(safe-area-inset-right,0px) + .8rem);width:10rem;height:10rem}
@@ -99,31 +102,35 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 .mm-title{position:absolute;top:-.2rem;left:50%;transform:translateX(-50%);background:#1d2c45;padding:0 1rem;border-radius:1rem;font-size:1.25rem;font-weight:800;white-space:nowrap;z-index:1;border:.1rem solid rgba(255,255,255,.3)}
 .mm-n{position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);font-size:1rem;font-weight:800;color:#fff;z-index:1}
 
+/* cột trái: nhiệm vụ, truy tìm, sự kiện rồi tới bảng thông báo (quầy, gian, điểm thuê xe…) xếp nối nhau từ trên xuống, nên không bao giờ chồng lên nhau */
+.lstack{top:calc(env(safe-area-inset-top,0px) + 6.6rem);left:calc(env(safe-area-inset-left,0px) + .8rem);display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
+#hud > .lstack{pointer-events:none}
+.lstack > *{position:relative;pointer-events:auto;flex:none;box-sizing:border-box}
 /* quest */
-.quest{top:calc(env(safe-area-inset-top,0px) + 6.6rem);left:calc(env(safe-area-inset-left,0px) + .8rem);width:17.5rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:1rem;padding:.55rem .8rem .65rem;display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;align-items:center;text-align:left}
-.q-head{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:800;color:var(--gold)}
-.bang{width:1.7rem;height:1.7rem;border-radius:.4rem;background:linear-gradient(#ffe27a,#f2a60c);color:#3a2300;display:grid;place-items:center;font-weight:800;font-size:1.2rem;flex:none}
-.q-body{font-family:var(--font-body);font-size:1.05rem;line-height:1.35;color:#eef3fb;min-width:0}
+.quest{width:14.6rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:.9rem;padding:.4rem .6rem .45rem;display:grid;grid-template-columns:1fr auto;gap:.1rem .4rem;align-items:center;text-align:left}
+.q-head{grid-column:1/-1;display:flex;align-items:center;gap:.4rem;font-size:1.05rem;font-weight:800;color:var(--gold)}
+.bang{width:1.35rem;height:1.35rem;border-radius:.35rem;background:linear-gradient(#ffe27a,#f2a60c);color:#3a2300;display:grid;place-items:center;font-weight:800;font-size:1rem;flex:none}
+.q-body{font-family:var(--font-body);font-size:.9rem;line-height:1.3;color:#eef3fb;min-width:0}
 .q-prog{display:block;color:var(--ink-dim);font-variant-numeric:tabular-nums}
-.q-go{font-size:2rem;font-weight:800;color:var(--gold);padding:0 .2rem}
+.q-go{font-size:1.6rem;font-weight:800;color:var(--gold);padding:0 .15rem}
 .quest.done{border-color:var(--gold);box-shadow:0 0 1rem rgba(255,200,61,.45)}
-.quest.done .q-go{font-size:1.1rem;background:linear-gradient(#ffe27a,var(--gold-deep));color:#3a2300;border-radius:.6rem;padding:.3rem .7rem;animation:pulse 1s infinite alternate}
+.quest.done .q-go{font-size:.95rem;background:linear-gradient(#ffe27a,var(--gold-deep));color:#3a2300;border-radius:.55rem;padding:.25rem .6rem;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{transform:scale(1.08)}}
 
 /* event */
-.event{top:calc(env(safe-area-inset-top,0px) + 18.4rem);left:calc(env(safe-area-inset-left,0px) + .8rem);display:flex;align-items:center;gap:.5rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:1rem;padding:.35rem .9rem .35rem .4rem;text-align:left}
-.event svg{width:3.2rem;height:3.2rem;flex:none}
-.event span{font-size:1.15rem;font-weight:800;line-height:1.05}
-.event em{display:block;font-style:normal;font-size:.95rem;color:var(--gold);font-weight:700}
+.event{display:flex;align-items:center;gap:.4rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:.9rem;padding:.22rem .7rem .22rem .32rem;text-align:left}
+.event svg{width:2.2rem;height:2.2rem;flex:none}
+.event span{font-size:.95rem;font-weight:800;line-height:1.1}
+.event em{display:block;font-style:normal;font-size:.82rem;color:var(--gold);font-weight:700}
 .buffs{top:calc(env(safe-area-inset-top,0px) + 23rem);left:calc(env(safe-area-inset-left,0px) + .8rem);display:flex;flex-direction:column;gap:.3rem;pointer-events:none!important}
 .chip{background:rgba(255,200,61,.92);color:#3a2300;font-weight:800;font-size:1rem;border-radius:1rem;padding:.1rem .7rem;width:max-content}
 
 /* truy tìm */
-.hunt{top:calc(env(safe-area-inset-top,0px) + 14.2rem);left:calc(env(safe-area-inset-left,0px) + .8rem);width:17.5rem;display:flex;align-items:center;gap:.55rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:1rem;padding:.4rem .7rem;text-align:left}
-.hunt svg{width:2.1rem;height:2.1rem;flex:none}
+.hunt{width:14.6rem;display:flex;align-items:center;gap:.45rem;background:var(--panel);border:.12rem solid var(--edge);border-radius:.9rem;padding:.28rem .55rem;text-align:left}
+.hunt svg{width:1.7rem;height:1.7rem;flex:none}
 .hunt .ht{min-width:0;display:flex;flex-direction:column;line-height:1.2}
-.hunt .ht b{font-size:1.05rem;color:#b9e3ff}
-.hunt .ht span{font-family:var(--font-body);font-size:.95rem;color:#eef3fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hunt .ht b{font-size:.92rem;color:#b9e3ff}
+.hunt .ht span{font-family:var(--font-body);font-size:.84rem;color:#eef3fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hunt.done{border-color:var(--gold);box-shadow:0 0 1rem rgba(255,200,61,.45)}
 .hunt.done .ht b{color:var(--gold)}
 .stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
@@ -151,13 +158,17 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
 .act.on{background:rgba(255,200,61,.85);color:#3a2300;border-color:#fff3c4}
 .act:active{transform:scale(.94)}
 
-/* stall context card */
-.ctx{bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);left:50%;transform:translateX(-50%);width:min(27rem,calc(100vw - 27rem));background:var(--panel);border:.15rem solid var(--gold);border-radius:1rem;padding:.6rem .8rem .7rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35)}
-.ctx-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:1.35rem;font-weight:800}
-.ctx-head span{color:var(--gold);font-size:1.1rem}
-.ctx-stats{font-family:var(--font-body);font-size:1rem;color:var(--ink-dim);margin:.15rem 0 .5rem;line-height:1.4}
+/* bảng thông báo khi đứng gần quầy, gian, sân khấu, điểm thuê xe…: nằm trong cột trái, ngay dưới nút Sự kiện hấp dẫn; dài quá chỗ trống thì cuộn bên trong */
+.ctx{width:16.5rem;min-height:0;background:var(--panel);border:.12rem solid var(--gold);border-radius:.9rem;padding:.42rem .6rem .5rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.ctx::-webkit-scrollbar{display:none}
+.lstack > .ctx{flex:0 1 auto}
+.ctx-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5rem;font-size:1.1rem;line-height:1.2;font-weight:800}
+.ctx-head span{color:var(--gold);font-size:.86rem}
+.ctx-stats{font-family:var(--font-body);font-size:.88rem;color:var(--ink-dim);margin:.12rem 0 .4rem;line-height:1.35}
 .ctx-stats b{color:#fff;font-variant-numeric:tabular-nums}
-.ctx-btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.ctx-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.ctx .gbtn{flex:1 1 6.2rem;min-height:2.6rem;font-size:1rem;border-radius:.6rem;padding:.25rem .35rem}
+.ctx .gbtn small{font-size:.76rem}
 .gbtn{flex:1;min-height:3rem;border-radius:.7rem;background:linear-gradient(#ffe27a,var(--gold-deep));color:#3a2300;font-weight:800;font-size:1.15rem;line-height:1.05;padding:.3rem .4rem;box-shadow:inset 0 -.25rem 0 rgba(0,0,0,.18)}
 .gbtn small{display:block;font-size:.85rem;font-weight:700;opacity:.85;font-family:var(--font-body)}
 .gbtn.blue{background:linear-gradient(#8fd8ff,#2f8ee0);color:#06243f}
@@ -247,20 +258,20 @@ body.side-min .event svg{width:2.6rem;height:2.6rem}
   /* màn hình dọc: đưa ô xu, kim cương về sát trái, dưới thẻ người chơi, để bản đồ tròn không che */
   .money{top:calc(env(safe-area-inset-top,0px) + 6.2rem);left:calc(env(safe-area-inset-left,0px) + .8rem);gap:.5rem}
   .money .pill b{min-width:4.6rem}
-  .menu{top:calc(env(safe-area-inset-top,0px) + 11.4rem);right:calc(env(safe-area-inset-right,0px) + .6rem);flex-direction:column;gap:.5rem}
-  .quest{top:calc(env(safe-area-inset-top,0px) + 9.4rem);width:15.5rem}
-  .hunt{top:calc(env(safe-area-inset-top,0px) + 17.2rem);width:15.5rem}
-  .event{top:calc(env(safe-area-inset-top,0px) + 21.2rem)}
-  body.side-min .hunt{top:calc(env(safe-area-inset-top,0px) + 13.3rem)}
-  body.side-min .event{top:calc(env(safe-area-inset-top,0px) + 17.1rem)}
-  .ctx{bottom:calc(env(safe-area-inset-bottom,0px) + 12.5rem);width:calc(100vw - 2rem)}
-  .toasts{top:42%}
+  .menu{top:calc(env(safe-area-inset-top,0px) + 11.3rem);right:calc(env(safe-area-inset-right,0px) + .5rem);flex-direction:column;gap:.3rem}
+  /* cột trái bắt đầu dưới ô xu, dừng trước cần điều khiển */
+  .lstack{top:calc(env(safe-area-inset-top,0px) + 9.4rem);max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 9.4rem - 12.2rem)}
+  /* lời nhắn nổi: trước nằm ở 42% chiều cao, nay chỗ đó sát bảng thông báo của cột trái nên dời xuống ngay trên cần điều khiển (chỗ cũ của bảng thông báo), lời mới nhất ở trên cùng */
+  .toasts{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 13rem);flex-direction:column-reverse}
 }
 @media (min-aspect-ratio: 1/1){
   /* xoay ngang: menu nằm dưới thanh tiền, thẻ trạng thái thành hàng ngang, joystick dời sang giữa dưới */
-  .menu{top:calc(env(safe-area-inset-top,0px) + 4.7rem);left:calc(env(safe-area-inset-left,0px) + 20.5rem);right:auto;gap:.4rem}
-  .mbtn{min-width:3.6rem;font-size:.95rem}
-  .mbtn svg{width:2.6rem;height:2.6rem}
+  .menu{top:calc(env(safe-area-inset-top,0px) + 4.7rem);left:calc(env(safe-area-inset-left,0px) + 20.5rem);right:auto;gap:.6rem}
+  .mbtn{min-width:3.1rem;font-size:.8rem}
+  .mbtn svg{width:2.15rem;height:2.15rem}
+  /* xoay ngang: cột trái không đủ cao, nên bảng thông báo đứng giữa mép dưới, giữa cần điều khiển và các nút hành động */
+  .lstack{max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 7.2rem)}
+  .lstack > .ctx{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + .8rem);left:50%;transform:translateX(-50%);width:min(22rem,calc(100vw - 30rem));max-height:46vh}
   .joy{left:calc(env(safe-area-inset-left,0px) + 19rem);bottom:calc(env(safe-area-inset-bottom,0px) + .8rem);width:9rem;height:9rem}
 }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
@@ -414,6 +425,10 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="26" width="10" height="14" fill="#ffc83d" stroke="#8a5a00" stroke-width="2"/><rect x="19" y="10" width="10" height="30" fill="#ffd84a" stroke="#8a5a00" stroke-width="2"/><rect x="30" y="20" width="10" height="20" fill="#ffc83d" stroke="#8a5a00" stroke-width="2"/><path d="M6 42h36" stroke="#7a4a06" stroke-width="3"/></svg>
       Bảng Xếp Hạng
     </button>
+    <button class="mbtn outline" id="btnAcct" data-open="account" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#dff1ff" stroke="#2f6fa8" stroke-width="2.5"/><circle cx="24" cy="19" r="7" fill="#4f8fd8"/><path d="M10.5 37c2.5-7 7.5-10 13.5-10s11 3 13.5 10a19 19 0 0 1-27 0z" fill="#4f8fd8"/><g class="ac-ok"><circle cx="37" cy="37" r="8.5" fill="#3fbf55" stroke="#fff" stroke-width="2.5"/><path d="M33 37.2l3 3 5.2-5.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <span id="acctLbl">Đăng nhập</span>
+    </button>
     <button class="mbtn outline" data-open="veso">
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="22" rx="3" fill="#ffd84a" stroke="#8a5a00" stroke-width="2"/><path d="M5 24h38" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="14" cy="24" r="3" fill="#e2453b"/><text x="26" y="29" font-size="11" font-weight="700" text-anchor="middle" fill="#8a5a00">88</text></svg>
       Vé Số
@@ -446,6 +461,7 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
     <canvas id="mm" width="240" height="240"></canvas>
   </div>
 
+  <div class="lstack" id="lstack">
   <div class="quest" id="quest">
     <div class="q-head outline"><span class="bang">!</span><span class="qh-t">Nhiệm vụ chính</span><button class="q-min" id="qMin" aria-label="Thu gọn sát lề">‹</button></div>
     <div class="q-body"><span id="qText"></span><span class="q-prog" id="qProg"></span></div>
@@ -459,8 +475,14 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 
   <button class="event" id="btnEvent">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="20" width="36" height="24" rx="3" fill="#e2453b"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#f25a4e"/><rect x="21" y="13" width="6" height="31" fill="#ffc83d"/><path d="M24 13c-4-8-13-8-12-2 1 4 8 3 12 2zM24 13c4-8 13-8 12-2-1 4-8 3-12 2z" fill="#ffc83d" stroke="#d98f0e" stroke-width="1.5"/></svg>
-    <span class="outline">Sự kiện<br>Hấp dẫn<em id="evTimer"></em></span>
+    <span class="outline">Sự kiện hấp dẫn<em id="evTimer"></em></span>
   </button>
+  <div class="ctx" id="ctx" hidden>
+    <div class="ctx-head outline"><b id="cName"></b><span id="cLv"></span></div>
+    <div class="ctx-stats" id="cStats"></div>
+    <div class="ctx-btns" id="cBtns"></div>
+  </div>
+  </div>
   <div class="ticker" id="ticker" aria-live="off"><div class="tk-track" id="buffs"></div></div>
 
   <div class="joy" id="joy" aria-label="Cần điều khiển">
@@ -489,12 +511,6 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 10V8a7 7 0 0 1 14 0v2" fill="none" stroke="#eef3fa" stroke-width="3.5"/><rect x="9" y="10" width="30" height="34" rx="9" fill="#dfe8f3" stroke="#8fa2bd" stroke-width="2"/><rect x="15" y="26" width="18" height="11" rx="3" fill="#b9c8dc"/><path d="M15 30h18" stroke="#8fa2bd" stroke-width="2"/></svg>
       Túi
     </button>
-  </div>
-
-  <div class="ctx" id="ctx" hidden>
-    <div class="ctx-head outline"><b id="cName"></b><span id="cLv"></span></div>
-    <div class="ctx-stats" id="cStats"></div>
-    <div class="ctx-btns" id="cBtns"></div>
   </div>
 
   <div class="toasts" id="toasts"></div>
@@ -868,7 +884,7 @@ function fbInit(){
   CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này';
   fbAuth.onAuthStateChanged(user => {
     if (user) fbAttach(user);
-    else { onlineStop(); payoutsStart(null); CLOUD.ref = null; CLOUD.lastKey = ''; CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này'; updateHud(); if (!$('modal').hidden && modalType === 'settings') renderModal(); }
+    else { onlineStop(); payoutsStart(null); CLOUD.ref = null; CLOUD.lastKey = ''; CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này'; updateHud(); if (!$('modal').hidden && (modalType === 'settings' || modalType === 'account')) renderModal(); }
   });
   updateHud();
 }
@@ -888,7 +904,7 @@ async function fbAttach(user){
   onlineStart(user); payoutsStart(user);
   CLOUD.lastKey = '';
   cloudPush(); updateHud();
-  if (!$('modal').hidden && modalType === 'settings') renderModal();
+  if (!$('modal').hidden && (modalType === 'settings' || modalType === 'account')) renderModal();
 }
 function fbLogin(){
   if (!fbAuth) return;
@@ -1726,7 +1742,7 @@ if (SK) LOAD.add('sk', 'Đang dựng sân khấu ' + SK_NAME[SK.n] + '…', 0.73
 const RECTP = [];                      /* vật cản hình chữ nhật: sân khấu chính, gian trưng bày */
 /* quầy: vùng chặn chữ nhật theo thân mẫu kiot; xe đẩy có người bán đứng phía sau thì chặn thêm một vòng tròn chỗ người đứng */
 STALLS.forEach(d => { if (d.cart) return; const K = KIOT_DEF[d.k], oz = kiotOz(K), w = K.hw * K.s + 0.12, a = stF(d, K.zb * K.s + oz, -w), b = stF(d, K.zf * K.s + oz, w);
-  RECTP.push({ x0:Math.min(a.x, b.x), x1:Math.max(a.x, b.x), z0:Math.min(a.z, b.z), z1:Math.max(a.z, b.z) });
+  RECTP.push({ x0:Math.min(a.x, b.x), x1:Math.max(a.x, b.x), z0:Math.min(a.z, b.z), z1:Math.max(a.z, b.z), top:d.y + K.h * K.s });   /* top: cao độ nóc, để máy quay không nấp sau quầy (desiredCam) */
   if (K.ven[1] < K.zb + 0.2){ const v = stF(d, K.ven[1] * K.s + oz, K.ven[0] * K.s); PROPS.push({ x:v.x, z:v.z, r:0.5 }); } });
 if (WORLD.stage && WORLD.stage.fest){   /* sân khấu Festival (không xoay): sàn và giàn giáo, hai dãy bậc, giàn hai bên là ô chữ nhật; bục tròn và hai tháp hoa là vật cản tròn */
   const t = WORLD.stage, R = (xa, xb, za, zb) => RECTP.push({ x0:t.x + xa, x1:t.x + xb, z0:t.z + za, z1:t.z + zb }), CIR = [{ x:t.x, z:t.z + 3.2, r:5.2 }, { x:t.x - 12.6, z:t.z + 6.0, r:1.0 }, { x:t.x + 12.6, z:t.z + 6.0, r:1.0 }];
@@ -1743,9 +1759,9 @@ if (CUR_EVENT) (WORLD.booths || []).forEach((b, i) => {
   const kind = ['kc', 'kc', 'bac', 'vang', 'vang', 'bac', 'bac', 'bac'][i], K = kind ? KIOT_DEF[{ bac:8, vang:9, kc:10 }[kind]] : null, W = K ? K.hw * K.s * 2 + 0.1 : 5.4, zf = K ? K.zf * K.s : 1.3, zb = K ? K.zb * K.s : -1.8;
   if (b.nx !== undefined){   /* gian đứng ở lề, xoay theo hướng mặt tiền (nx, nz): vùng chặn xấp xỉ bằng 4 ô chữ nhật như sân khấu */
     const fx = b.nx, fz = b.nz, rx = fz, rz = -fx, sw = W / 4, hd = (zf - zb) / 2, mid = (zf + zb) / 2, hx = Math.abs(rx) * sw / 2 + Math.abs(fx) * hd, hz = Math.abs(rz) * sw / 2 + Math.abs(fz) * hd;
-    for (let k = 0; k < 4; k++){ const lx = -W / 2 + (k + 0.5) * sw, cx = b.x + lx * rx + mid * fx, cz = b.z + lx * rz + mid * fz; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz }); }
+    for (let k = 0; k < 4; k++){ const lx = -W / 2 + (k + 0.5) * sw, cx = b.x + lx * rx + mid * fx, cz = b.z + lx * rz + mid * fz; RECTP.push({ x0:cx - hx, x1:cx + hx, z0:cz - hz, z1:cz + hz, top:(b.y || 0) + (K ? K.h * K.s : 4.7) }); }
     return; }
-  const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - W / 2, x1:b.x + W / 2, z0:n ? b.z - zf : b.z + zb, z1:n ? b.z - zb : b.z + zf }); });
+  const n = b.face ? b.face < 0 : b.z > -45; RECTP.push({ x0:b.x - W / 2, x1:b.x + W / 2, z0:n ? b.z - zf : b.z + zb, z1:n ? b.z - zb : b.z + zf, top:(b.y || 0) + (K ? K.h * K.s : 4.7) }); });
 function propHit(x, z, pad){ for (let i = 0; i < RECTP.length; i++){ const r = RECTP[i]; if (x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad) return true; }
   if (PROPS.length > 120){   /* nhiều vật cản (map hồ có vài trăm cột đèn, cây): tra theo ô 8 đơn vị thay vì duyệt hết */
     if (PGRID.n !== PROPS.length) propGrid();
@@ -2773,7 +2789,7 @@ function payoutsStart(user){
 async function buyBooth(){
   const b = nearBooth; if (!b || b.sponsor || !CUR_EVENT) return;
   const T = b.T, u = myUid(), cur = BOWN[b.id];
-  if (!u){ toast('Đăng nhập để mua gian thương hiệu: mỗi gian là duy nhất, mọi người chơi đều thấy tên thương hiệu của bạn.', 'bad'); openModal('settings'); return; }
+  if (!u){ toast('Đăng nhập để mua gian thương hiệu: mỗi gian là duy nhất, mọi người chơi đều thấy tên thương hiệu của bạn.', 'bad'); openModal('account'); return; }
   if (cur && cur.uid === u) return;
   if (BO.ban){ toast('Tài khoản của bạn đang bị ban quản trị tạm khoá mua và đặt tên gian' + (BO.ban.why ? ' (' + BO.ban.why + ')' : '') + '.', 'bad'); sfx('bad'); return; }
   if (S.level < T.lv){ toast(`Gian ${T.name} cần cấp ${T.lv}.`, 'bad'); sfx('bad'); return; }
@@ -4663,7 +4679,7 @@ function farmPrimary(){
 
 /* ================= Điều khiển & camera ================= */
 const keys = {}, J = { x:0, y:0 };
-let runOn = false, yaw = 0, pitch = 0.2, camDist = 7.5, dragging = false;
+let runOn = false, yaw = 0, pitch = 0.2, camDist = 9.75, dragging = false;
 function jump(){ if (RIDE.kind) return; if (P.j <= 0 && P.vy === 0) P.vy = 5.6; }
 function setRunBtn(){ const b = $('btnRun'); b.classList.toggle('on', runOn); b.setAttribute('aria-pressed', runOn ? 'true' : 'false'); }
 function interact(){ if (FARM && !nearId){ farmPrimary(); updateHud(); updateCtx(); return; } if (!nearId) return; if (!st(nearId).owned) buyStall(nearId); else serveNow(nearId); }
@@ -4677,21 +4693,57 @@ function applyGfx(){
 }
 function resize(){
   W = window.innerWidth; H = window.innerHeight;
-  camera.aspect = W / H; camera.fov = H > W ? 68 : 55; camDist = H > W ? 9 : 7.5; camera.updateProjectionMatrix();
+  camera.aspect = W / H; camera.fov = H > W ? 68 : 55; camDist = H > W ? 11.7 : 9.75; camera.updateProjectionMatrix();   /* 25.12.2026: lùi máy quay ra 30% (trước là 9 và 7,5) cho đỡ cận */
   applyGfx();
   $('rotate').hidden = rotateDismissed || !(H > W && W < 720);
 }
 const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
+/* tấm chắn treo cao mà lưới cao độ không biết (người đi chui qua bên dưới được): [x0, z0, x1, z1, y dưới, y trên]. Tia nhìn từ nhân vật tới máy quay cắt qua tấm thì máy quay
+   dừng lại phía trước tấm. Nông trại: biển cổng ở (150, -14) (GATE trong tools/map-farm/gen_farm.py), ngay sau lưng chỗ xuất hiện; máy quay lùi xa 11,7 m thì nằm sau tấm biển. */
+const CAM_BARS = [];
+if (FARM){ const gy = Math.max(0, hAt(150, -14)); CAM_BARS.push([146.1, -14, 153.9, -14, gy + 3.0, gy + 5.9]); }
+function camBarCut(cx, cy, cz, ty){
+  let best = 1;
+  for (const b of CAM_BARS){
+    const rx = cx - P.x, rz = cz - P.z, sx = b[2] - b[0], sz = b[3] - b[1], den = rx * sz - rz * sx; if (Math.abs(den) < 1e-6) continue;
+    const t = ((b[0] - P.x) * sz - (b[1] - P.z) * sx) / den, u = ((b[0] - P.x) * rz - (b[1] - P.z) * rx) / den;
+    if (t > 0.02 && t < 1.06 && u >= 0 && u <= 1){ const y = ty + (cy - ty) * t; if (y > b[4] - 0.35 && y < b[5] + 0.35 && t < best) best = t; }
+  }
+  return best;
+}
+/* quầy và gian thương hiệu (ô chặn chữ nhật có ghi cao độ nóc `top`) nằm giữa nhân vật và máy quay: lưới cao độ không có các vật này nên trước đây máy quay chui vào trong mái.
+   Tìm ô gần nhất mà tia nhìn đi thấp hơn nóc. Ô ở xa (chỉ cần ngẩng tới 0,62 rad): ngẩng máy quay vừa đủ vượt mép mái. Ô ở gần: đưa máy quay ra phía trước ô, giữa ô và nhân vật
+   (như máy quay chạm tường). Nhân vật đứng sát vách (dưới 1,75 m): nhìn gần như thẳng từ trên đầu xuống. Trả về [khoảng cách, góc ngẩng]. Bỏ qua ô mà nhân vật đang đứng trong (sàn sân khấu…). */
+function camRects(d, pt, ty){
+  const hx = Math.sin(yaw), hz = Math.cos(yaw), M = 0.2;
+  for (let it = 0; it < 3; it++){
+    const H = Math.cos(pt) * d, tn = Math.tan(pt); let e = Infinity, top = 0;
+    for (let i = 0; i < RECTP.length; i++){ const r = RECTP[i]; if (r.top === undefined || (P.x > r.x0 && P.x < r.x1 && P.z > r.z0 && P.z < r.z1)) continue;
+      let t0 = -Infinity, t1 = Infinity;
+      if (Math.abs(hx) < 1e-6){ if (P.x < r.x0 - M || P.x > r.x1 + M) continue; } else { const a = (r.x0 - M - P.x) / hx, b = (r.x1 + M - P.x) / hx; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (Math.abs(hz) < 1e-6){ if (P.z < r.z0 - M || P.z > r.z1 + M) continue; } else { const a = (r.z0 - M - P.z) / hz, b = (r.z1 + M - P.z) / hz; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (t1 <= 0 || t0 >= t1 || t0 >= H) continue;
+      const tin = Math.max(0.01, t0); if (ty + tn * tin < r.top + 0.3 && tin < e){ e = tin; top = r.top; } }
+    if (e === Infinity) break;
+    const need = Math.atan2(top + 0.35 - ty, e);
+    if (need <= 0.62) pt = Math.max(pt, need);
+    else if (e >= 1.75){ const h = e - 0.45; if (h < 2.6) pt = Math.max(pt, 0.42); d = Math.min(d, h / Math.cos(pt)); break; }
+    else { pt = Math.max(pt, 1.45); d = Math.min(d, 5.5); break; }
+  }
+  return [d, pt];
+}
 function desiredCam(out){
-  /* lùi camera theo góc nhìn; nếu có vật cao chắn giữa camera và nhân vật thì nâng góc nhìn rồi kéo gần lại */
+  /* lùi camera theo góc nhìn; nếu có vật cao chắn giữa camera và nhân vật (nhà trong lưới cao độ, quầy, gian thương hiệu) thì nâng góc nhìn rồi kéo gần lại */
   const ty = P.y + 1.55; let d = camDist, pt = pitch, hit = 0;
   const place = () => out.set(P.x + Math.sin(yaw) * Math.cos(pt) * d, ty + Math.sin(pt) * d, P.z + Math.cos(yaw) * Math.cos(pt) * d);
   /* tầng trên (mặt cầu, sàn thang): sàn ở dưới chân thì coi như mặt đất; sàn ở trên đầu thì tia nhìn không được xuyên qua bản sàn,
      khi đó hạ góc nhìn rồi kéo gần lại để camera chui dưới gầm */
   const dk0 = DECKS.length ? deckAt(P.x, P.z, ty) : NaN, under = dk0 === dk0 && dk0 > ty + 0.3;
+  if (RECTP.length){ const q = camRects(d, pt, ty); d = q[0]; pt = q[1]; }
   for (let i = 0; i < 9; i++){
     place(); hit = 0;
-    for (let f = 0.25; f <= 1.001; f += 0.25){
+    if (CAM_BARS.length){ const t = camBarCut(out.x, out.y, out.z, ty); if (t < 1){ d = Math.max(2.5, d * t - 0.8); place(); } }
+    for (let f = 0.125; f <= 1.001; f += 0.125){
       const x = P.x + (out.x - P.x) * f, z = P.z + (out.z - P.z) * f, y = ty + (out.y - ty) * f;
       if (topAt(x, z) + 0.45 > y){ hit = 1; break; }
       if (DECKS.length){ const dk = deckAt(x, z, y); if (dk === dk){ if (dk > ty){ if (y > dk - 0.9 && (under || y < dk + 1.5)){ hit = 2; break; } } else if (dk + 0.45 > y){ hit = 1; break; } } }
@@ -4735,7 +4787,7 @@ function ptrEnd(e){
   ptr = null; dragging = false;
 }
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
-cv.addEventListener('wheel', e => { camDist = clamp(camDist + Math.sign(e.deltaY) * 0.8, 4, 16); }, { passive:true });
+cv.addEventListener('wheel', e => { camDist = clamp(camDist + Math.sign(e.deltaY) * 0.8, 4, 20); }, { passive:true });
 
 /* ================= Cập nhật ================= */
 function questTarget(){ if (FARM) return farmQuestTarget(); if (MAP !== 'lv') return null; const q = QUESTS[S.quest]; if (!q || !q.tgt || q.p() >= q.goal) return null; return q.tgt(); }
@@ -5554,8 +5606,9 @@ function updateHud(){
   setText('evTimer', eventOn() ? 'Đang diễn ra ' + mmss(S.eventEnd - t) : t < S.eventReady ? 'Hồi ' + mmss(S.eventReady - t) : 'Sẵn sàng');
   const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : MAP_NAME); if (XMAS) chips.push('Giáng sinh an lành'); if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
-  if (CLOUD.status) chips.push(CLOUD.status);
-  if (fbAuth && !fbAuth.currentUser) chips.push('<b data-open="settings" class="chip" style="background:#d7ff6b;color:#052b78;cursor:pointer">Đăng ký / Đăng nhập</b>');
+  if (CLOUD.status) chips.push(escH(CLOUD.status));
+  /* nút tài khoản trong cột nút (trên Vé Số): chỉ hiện khi có Firebase; chưa đăng nhập ghi "Đăng nhập", đã đăng nhập ghi "Tài khoản" */
+  { const ak = !fbAuth ? 'x' : fbAuth.currentUser ? 'in' : 'out'; if (hudCache.acct !== ak){ hudCache.acct = ak; const ab = $('btnAcct'); ab.hidden = !fbAuth; ab.classList.toggle('in', ak === 'in'); setText('acctLbl', ak === 'in' ? 'Tài khoản' : 'Đăng nhập'); } }
   const ch = chips.join('|'); if (hudCache.buffs !== ch){ hudCache.buffs = ch; tickerSet(chips); }
   refreshLabels(); drawMinimap();
   if (!$('modal').hidden && modalTick) modalTick();
@@ -5655,7 +5708,7 @@ $('qGo').addEventListener('click', () => {
 
 /* ================= Hộp thoại ================= */
 let modalType = null, resetAsk = false;
-const TITLES = { look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
+const TITLES = { look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
 function openModal(type){ modalType = type; resetAsk = false; $('mTitle').textContent = TITLES[type]; $('modal').hidden = false; renderModal(); }
 function closeModal(){ if (modalType === 'look') lookViewOff(); $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
 /* ===== Chọn ngoại hình nhân vật: trang phục, tóc, mũ, phụ kiện, màu. Xem thử bằng một khung 3D riêng trong bảng chọn ===== */
@@ -5720,6 +5773,13 @@ function lookView(){
   loop();
 }
 function lookViewOff(){ cancelAnimationFrame(LK.raf); if (LK.ch){ LK.ch.dispose(); LK.ch = null; } if (LK.r){ LK.r.dispose(); try { LK.r.forceContextLoss(); } catch(e){} LK.r = null; } LK.look = null; }
+/* phần tài khoản dùng chung cho bảng Tài khoản (nút trên Vé Số) và bảng Cài đặt: đã đăng nhập thì có nút Đăng xuất, chưa thì có ô email, mật khẩu và nút Google */
+function acctHtml(head){
+  if (!fbAuth) return '';
+  const u = fbAuth.currentUser;
+  if (u) return row('Tài khoản', escH(CLOUD.status) + (u.email ? '<br>' + escH(u.email) : ''), `<button class="gbtn blue" data-act="glogout">Đăng xuất</button>`);
+  return `${head ? '<h3>Tài khoản</h3>' : ''}<p class="qtext">${escH(CLOUD.status)}</p><div class="field"><label for="optEmail"><b>Email</b></label><input id="optEmail" type="email" autocomplete="email"></div><div class="field"><label for="optPass"><b>Mật khẩu (ít nhất 6 ký tự)</b></label><input id="optPass" type="password" autocomplete="current-password"></div><div class="ctx-btns"><button class="gbtn green" data-act="emailsignup">Đăng ký</button><button class="gbtn" data-act="emaillogin">Đăng nhập</button><button class="gbtn blue" data-act="emailreset">Quên mật khẩu</button></div><div class="ctx-btns" style="margin-top:.5rem"><button class="gbtn" data-act="glogin">Đăng nhập bằng Google</button></div>`;
+}
 function row(title, sub, btn, extra){ return `<div class="row">${extra || ''}<div class="rt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${btn || ''}</div>`; }
 function renderModal(){
   const b = $('mBody'); modalTick = null; let h = '';
@@ -5755,8 +5815,7 @@ function renderModal(){
   } else if (modalType === 'settings'){
     h += `<div class="field"><label for="optName"><b>Tên nhân vật</b></label><input id="optName" maxlength="16" value="${S.name.replace(/"/g, '&quot;')}"></div>`;
     h += row('Nhân vật', 'Trang phục, tóc, mũ, phụ kiện, màu sắc', `<button class="gbtn blue" data-act="lookopen">Đổi</button>`);
-    if (fbAuth && fbAuth.currentUser) h += row('Tài khoản', CLOUD.status, `<button class="gbtn blue" data-act="glogout">Đăng xuất</button>`);
-    else if (fbAuth) h += `<h3>Tài khoản</h3><p class="qtext">${CLOUD.status}</p><div class="field"><label for="optEmail"><b>Email</b></label><input id="optEmail" type="email" autocomplete="email"></div><div class="field"><label for="optPass"><b>Mật khẩu (ít nhất 6 ký tự)</b></label><input id="optPass" type="password" autocomplete="current-password"></div><div class="ctx-btns"><button class="gbtn green" data-act="emailsignup">Đăng ký</button><button class="gbtn" data-act="emaillogin">Đăng nhập</button><button class="gbtn blue" data-act="emailreset">Quên mật khẩu</button></div><div class="ctx-btns" style="margin-top:.5rem"><button class="gbtn" data-act="glogin">Đăng nhập bằng Google</button></div>`;
+    h += acctHtml(true);
     h += row('Người chơi', 'Xem ai đang online, chặn hoặc bỏ chặn · đang chặn ' + Object.keys(S.blocked || {}).length + ' người', `<button class="gbtn blue" data-act="players">Mở</button>`);
     h += row('Ban đêm', 'Cảnh nhìn: ' + SKY_NAME[S.sky === 'day' || S.sky === 'night' ? S.sky : 'auto'] + '. Quầy đêm và vé số vẫn theo giờ thật.', `<button class="gbtn blue" data-act="sky">${dayK() < 0.5 ? 'Tắt ban đêm' : 'Bật ban đêm'}</button>`);
     h += row('Âm thanh', S.sound ? 'Đang bật' : 'Đang tắt',`<button class="gbtn blue" data-act="sound">${S.sound ? 'Tắt' : 'Bật'}</button>`);
@@ -5767,6 +5826,8 @@ function renderModal(){
     h += resetAsk
       ? row('Xóa toàn bộ tiến trình?', 'Không thể khôi phục sau khi xóa.', `<button class="gbtn" data-act="resetNo">Hủy</button> <button class="gbtn" style="background:linear-gradient(#ff9a8f,#d9362d);color:#fff" data-act="resetYes">Xóa</button>`)
       : row('Chơi lại từ đầu', 'Xóa cấp, xu, quầy và nhiệm vụ.', `<button class="gbtn" data-act="reset">Chơi lại</button>`);
+  } else if (modalType === 'account'){
+    h += acctHtml(false) || '<p>Bản này không có đăng nhập: tiến trình lưu tự động trên trình duyệt này.</p>';
   } else if (modalType === 'hunt'){
     h += CUR_EVENT ? row('Gian hàng thương hiệu · ' + CUR_EVENT.name, `12 gian ở trung tâm sân dưới: 2 gian Kim Cương cạnh sân khấu (cấp 20), 4 gian Vàng (cấp 15), 2 gian Bạc (cấp 12) và 4 gian nhà tài trợ. ${myBooth() ? 'Gian của bạn: <b>' + escH(myBooth().name) + '</b>.' : 'Bạn chưa có gian.'}`, '') : row('Gian hàng thương hiệu', 'Chỉ dựng khi có sự kiện. ' + (nextEvent() ? 'Sự kiện tới: <b>' + nextEvent().e.name + '</b> từ ' + nextEvent().date.toLocaleDateString('vi-VN') + '.' : ''), '');
     h += row('Đố Vui Đà Lạt · ' + dvRank(dvKnown()), `5 thẻ nhỏ được giấu quanh quảng trường, nhặt xong sẽ có thẻ mới ở chỗ khác. Đã biết ${dvKnown()}/${DV_N} câu.<span class="pbar"><i style="width:${dvKnown() / DV_N * 100}%"></i></span>`, '');
