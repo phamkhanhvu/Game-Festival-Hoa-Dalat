@@ -39,6 +39,8 @@ Cầu đi bộ từ Khu Hòa Bình vào tầng trên chợ (mặt cầu lát g�
 
 Khu đầu cầu phía Khu Hòa Bình (nhà xám cũ ba tầng, ki-ốt, đảo cây bách, sân nhựa trước cầu, bồn hoa và đèn cầu trắng dọc cầu, băng lam và tường tấm bê tông của khối rạp Hòa Bình) dựng theo ảnh chụp góc nhìn đường phố do chủ dự án cung cấp. Biển hiệu là chữ chung (TIỆM ẢNH, CÀ PHÊ, KI-ỐT SỐ 1, BÃI ĐẬU XE). Trên toàn bản đồ Chợ, lề chỉ là một viền hẹp ôm chân công trình; phần còn lại giữa đường và nhà là mặt đường nhựa (trừ khu cầu thang chợ đã lát riêng).
 
+**Mặt đường Khu Hòa Bình (26.12.2026).** Dải mặt đường của mô hình gốc nằm cao hơn địa hình 22 cm; quanh Rạp Hòa Bình nền cũng màu nhựa nên dải đường lộ ra thành tấm nổi có vệt bóng, cộng thêm các tấm vá góc ngã rẽ bị lật mặt (mảng sọc) và các dải chồng nhau ở ngã rẽ. `tools/map-cho/hoabinh.py` nâng địa hình trong khu này lên trùm mép dải đường 1 cm, vuốt chỗ dải đè lên dải, lật lại tấm lật mặt, cắt phần mặt nhựa nằm dưới mặt khác và đưa nền quanh đường về một màu nhựa. Chi tiết và số đo: `tools/map-cho/README.md`. Phần còn lại của bản đồ chưa sửa.
+
 ## Minigame vật lý (`minigame.js`)
 Vật lý dùng Rapier 0.14 (`lib/rapier.es.js`, giấy phép Apache-2.0 trong `lib/rapier-LICENSE.txt`), chỉ tải khi bắt đầu chơi. Mỗi trò có 3 lượt có thưởng mỗi ngày (`S.mg`), chơi thêm vẫn được nhưng không thưởng.
 - **Ném Lon Chợ Đêm** (map Chợ): quầy đặt cạnh Xiên Nướng Chợ Đêm. Vuốt lên để ném; hướng vuốt chọn trái phải, độ dài vuốt chọn độ cao. 3 vòng, mỗi vòng 3 bóng; lon rơi khỏi bàn hoặc nằm lăn ra được 10 điểm, sạch bàn được thưởng thêm.

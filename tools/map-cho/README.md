@@ -158,3 +158,37 @@ Quầy, xe đậu, bảng thuê xe và cách chạy xe dùng chung mã với map
   cách quầy hàng, gian hàng, ki-ốt, điểm check-in, sân khấu, khán giả, con tem, cổng, chỗ xuất hiện từ 8 m, cách điểm thuê xe khác từ 60 m.
 - Lưu ý: cây trong công viên nằm sẵn trong `market.glb`, không có trong `world_cho.js`, nên máy không biết tán cây; chỗ nào đặt mới phải chụp xem lại trong game.
 Đã thử trong máy: cả 4 quầy hiện đúng chỗ, có đường từ chỗ xuất hiện tới từng quầy, đi bộ thẳng vào quầy thì bị chặn, thuê xe đạp ở Khu Hòa Bình rồi lên sân khấu nhảy thì xe tạm cất và nhảy xong có lại.
+
+## hoabinh.py — mặt đường Khu Hòa Bình (26.12.2026)
+
+Anh Vũ báo "Đường trên Khu Hoà Bình lỗi nhiều lắm" (ảnh chụp trước dãy ki-ốt 28 đến 30 và ngã rẽ đông bắc của rạp).
+
+    git show 967f177:market.glb > /tmp/m.glb; git show 967f177:world_cho.js > /tmp/w.js       # đầu vào: bản trước khi sửa
+    python3 hoabinh.py /tmp/m.glb /tmp/w.js ../../market.glb ../../world_cho.js                 # khoảng 5 giây
+    python3 ../build_v.py
+
+Nguyên nhân (đo trên mô hình, không đoán):
+
+- Dải mặt đường của mô hình gốc nằm cao hơn địa hình 22 cm **trên toàn bản đồ** (trung vị 21 đến 23 cm ở hầu hết các dải lớn). Trước đây dải lề chạy theo đường che mép đó;
+  từ khi `curbs.py` bỏ dải lề và đổi mặt đất giữa đường và nhà sang màu nhựa, dải đường thành một tấm nổi trên nền nhựa thấp hơn, đổ bóng thành vệt tối dọc mép.
+  Nửa nam Khu Hòa Bình (sân trước sân khấu) có tấm phủ riêng nên không thấy, nửa bắc lộ hết: 82% chiều dài mép dải trong vùng cao hơn nền sát ngoài trên 12 cm.
+- 10 tấm vá ở góc ngã rẽ (158 m2, toàn bản đồ) bị lật mặt, pháp tuyến hướng xuống: bóng đổ tự che thành mảng sọc. Đây là các "tam giác sọc" ở bốn góc đường quanh rạp.
+- Ở ngã rẽ các dải chồng nhau, lệch 2 mm tới vài cm; tấm phủ sân phía nam chỉ cao hơn dải đường bên dưới 1 cm.
+- Vạch tim của dải này chạy sang dải khác ở ngã rẽ; màu nền trước dãy ki-ốt pha giữa nhựa và đất theo từng ô 2,5 m.
+
+Cách sửa nằm ở đầu tệp (các bước F, C, B, A, D, E). Điểm chính:
+
+- Địa hình trong vùng (x −125…−12, z −150…−12, mờ dần 10 m ở viền) được **nâng lên trùm mép dải đường 1 cm**, rồi hạ dần 2,5% ra ngoài cho tới khi gặp nền cũ.
+  Thử để nền nằm dưới mép dải 3 cm thì vẫn thấy một đường tối mảnh dọc mép; thêm mặt đứng che mép thì mặt đó nằm trong bóng của chính dải đường, thành đường đen.
+  Cho nền trùm lên mép thì mép không còn lộ, hai mặt cùng màu cùng pháp tuyến nên chỗ giao nhau không thấy gì.
+- Chỗ một dải đè lên dải khác (mép nhô tới 15 cm) nền vuốt dốc 8% từ mép dải trên xuống mặt dải dưới.
+- Không nâng qua mặt lát, bậc, sàn (thấp hơn ít nhất 4 cm); ngoài dải nhựa nâng nhiều nhất 26 cm, nền thấp hơn nữa thì thôi.
+
+Kết quả lần chạy 26.12.2026: 3 213 tam giác địa hình được nâng (chia thành 12 852), nâng nhiều nhất 0,40 m (dưới lòng dải), 7 448 m2; 229 tam giác mặt nhựa bị cắt, bỏ 1 259 m2
+mặt nằm dưới; gỡ 11 tam giác vạch tim trong ngã rẽ; 9 430 đỉnh góc địa hình đổi về màu nhựa; tệp từ 249 408 lên 259 739 tam giác (10,17 → 10,40 MB).
+Mép dải cao hơn nền sát ngoài: trung vị từ 21,7 cm còn −1 cm (nền cao hơn mép); còn 15% điểm đo nền thấp hơn mép trên 1,5 cm, hầu hết là chỗ có mặt lát chặn.
+Lưới đi lại: 9 367 ô nâng lên (nhiều nhất 30 cm), không ô nào hạ; số ô đứng được trước và sau bằng nhau (352 198). Trong `world_cho.js` chỉ có 2 chậu và 2 khóm hoa đi theo nền;
+ki-ốt, quầy, sân khấu, cây, tuyến xe không đổi (mặt nền mới cao hơn cao độ tuyến xe nhiều nhất 2 cm).
+
+Chưa làm: phần còn lại của bản đồ vẫn có dải đường nổi 22 cm (khoảng 4 km mép giáp nền nhựa, 2,4 km giáp nền đất). Muốn sửa cả bản đồ thì mở rộng `ZONE`, rồi chụp lại dọc các tuyến
+(khu cầu thang chợ, gầm cầu đi bộ, vòng xoay, đường chợ đêm đã qua `nenduong.py` là những chỗ cần xem kỹ).
