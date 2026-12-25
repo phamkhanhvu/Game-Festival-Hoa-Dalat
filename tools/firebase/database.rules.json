@@ -1,0 +1,151 @@
+{
+  "rules": {
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "booths": {
+      ".read": true,
+      "$season": {
+        "$id": {
+          ".write": "auth != null && ((auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true) || ($id.beginsWith('p') && ((newData.exists() && newData.child('uid').val() === auth.uid && !root.child('bans').child(auth.uid).exists() && (!data.exists() || (now >= ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2678400000) && !data.child('bid').exists())) && (!newData.child('s').exists() || newData.child('s').val() === now) && newData.child('price').val() >= 100000 && !newData.child('bid').exists()) || (data.exists() && newData.exists() && data.child('uid').val() === auth.uid && !root.child('bans').child(auth.uid).exists() && newData.child('uid').val() === data.child('uid').val() && newData.child('price').val() === data.child('price').val() && newData.child('s').val() === data.child('s').val() && newData.child('bid/uid').val() === data.child('bid/uid').val() && newData.child('bid/amt').val() === data.child('bid/amt').val() && newData.child('bid/name').val() === data.child('bid/name').val() && newData.child('bid/brand').val() === data.child('bid/brand').val() && newData.child('bid/color').val() === data.child('bid/color').val() && newData.child('bid/t').val() === data.child('bid/t').val()) || (data.exists() && newData.exists() && now >= ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2592000000) && now < ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2678400000) && !root.child('bans').child(auth.uid).exists() && newData.child('uid').val() === data.child('uid').val() && newData.child('owner').val() === data.child('owner').val() && newData.child('brand').val() === data.child('brand').val() && newData.child('color').val() === data.child('color').val() && newData.child('price').val() === data.child('price').val() && newData.child('s').val() === data.child('s').val() && newData.child('t').val() === data.child('t').val() && newData.child('dc').val() === data.child('dc').val() && newData.child('mod').val() === data.child('mod').val() && newData.child('bid/uid').val() === auth.uid && newData.child('bid/t').val() === now && newData.child('bid/amt').val() >= 100000 && newData.child('bid/amt').val() >= (data.child('bid/amt').exists() ? data.child('bid/amt').val() * 1.05 : 0)) || (data.exists() && newData.exists() && now >= ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2678400000) && data.child('bid/uid').exists() && newData.child('uid').val() === data.child('bid/uid').val() && newData.child('owner').val() === data.child('bid/name').val() && newData.child('brand').val() === data.child('bid/brand').val() && newData.child('color').val() === data.child('bid/color').val() && newData.child('price').val() === data.child('bid/amt').val() && newData.child('s').val() === ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2678400000) && !newData.child('bid').exists() && !newData.child('dc').exists() && !newData.child('mod').exists()) || (data.exists() && !newData.exists() && now >= ((data.child('s').exists() ? data.child('s').val() : 1798218000000) + 2678400000) && !data.child('bid/uid').exists()))))",
+          ".validate": "newData.hasChildren(['uid','brand','price']) && newData.child('brand').isString() && newData.child('brand').val().length <= 24",
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "owner": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().length <= 9"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "s": {
+            ".validate": "newData.isNumber()"
+          },
+          "bid": {
+            ".validate": "newData.hasChildren(['uid','name','brand','color','amt','t'])",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "brand": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "color": {
+              ".validate": "newData.isString() && newData.val().length <= 9"
+            },
+            "amt": {
+              ".validate": "newData.isNumber()"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      ".read": "auth != null && auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2'",
+      "$day": {
+        ".validate": "$day.matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/)",
+        "$plat": {
+          ".validate": "$plat === 'web' || $plat === 'ios' || $plat === 'android'",
+          "$ev": {
+            ".validate": "$ev.matches(/^[a-z_]{1,24}$/)",
+            "$item": {
+              ".write": true,
+              ".validate": "$item.length <= 80 && newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+            }
+          }
+        }
+      }
+    },
+    "payouts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$pid": {
+          ".write": "auth != null && (auth.uid === $uid || !data.exists())"
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true)",
+      "$ev": {
+        "$booth": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['t','why'])",
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "why": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "brand": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "owner": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "ouid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "dc": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "pviews": {
+      "$deal": {
+        ".read": "auth != null",
+        ".validate": "$deal.length <= 80",
+        "$day": {
+          ".validate": "$day.matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/)",
+          "$ev": {
+            ".write": true,
+            ".validate": "($ev === 'deal_view' || $ev === 'deal_use') && newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+          }
+        }
+      }
+    },
+    "bans": {
+      ".read": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true)",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['t','why'])"
+      }
+    },
+    "modlog": {
+      ".read": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true)",
+      "$id": {
+        ".write": "auth != null && (auth.uid === 'BxZe70Khqxfweh2BL7GVQACrTfT2' || root.child('admins').child(auth.uid).val() === true) && !data.exists()",
+        ".validate": "newData.hasChildren(['t','act','by'])"
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

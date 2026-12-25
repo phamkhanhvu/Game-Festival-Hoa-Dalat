@@ -51,6 +51,24 @@ Vật lý dùng Rapier 0.14 (`lib/rapier.es.js`, giấy phép Apache-2.0 trong `
 - **Máy quay** lùi ra 30%: khoảng cách 11,7 (dọc) và 9,75 (ngang), trước là 9 và 7,5. `CAM_BARS` là danh sách tấm chắn treo cao mà lưới cao độ không biết; hiện có biển cổng nông trại, nằm ngay sau lưng chỗ xuất hiện: tia nhìn cắt qua thì máy quay dừng trước tấm biển.
   Quầy và gian thương hiệu (ô chặn `RECTP` có ghi cao độ nóc `top`) nay cũng chắn máy quay (`camRects`): ô ở xa thì máy quay ngẩng vừa đủ vượt mép mái, ô ở gần thì máy quay dừng phía trước ô, đứng sát vách thì nhìn từ trên đầu xuống. Trước đó máy quay chui vào trong mái. Thử 1.800 chỗ đứng × hướng nhìn ngẫu nhiên ở Quảng trường và ở Chợ: số lần tia nhìn xuyên qua quầy từ 32 xuống 0, các trường hợp khác gần như không đổi.
 
+## Thuê gian theo tháng và đấu giá (25.12.2026)
+
+Gian thương hiệu (Bạc, Vàng, Kim Cương) và ki-ốt không còn mua đứt hay bị giành lại với giá gấp rưỡi. Luật mới:
+
+- **Thuê 30 ngày** tính từ lúc thuê (`LEASE_MS`, trường `s` của bản ghi `booths/{sự kiện}/{gian}`, giờ máy chủ). Gian trống thuê với giá gốc của hạng gian. Trong kỳ thuê không ai lấy được gian.
+- **Hết hạn thì đấu giá 24 giờ** (`AUCT_MS`). Ai đủ cấp đều trả giá được, kể cả người vừa hết hạn. Giá khởi điểm là giá gốc; mỗi lần trả phải cao hơn giá đang dẫn ít nhất 5%, làm tròn lên 10.000 xu (`minBid`). Xu bị giữ ngay khi trả giá (`placeBid`); bị người khác vượt thì được hoàn đủ qua `payouts/{uid}` (`kind:'bid'`). Trong lúc đấu giá gian không có thu nhập.
+- **Hết giờ**, người trả cao nhất thuê 30 ngày tiếp, kỳ mới tính từ lúc hết giờ đấu giá. Không ai trả giá thì gian trở lại trống, thuê được với giá gốc.
+- **Một người thuê được nhiều gian và nhiều ki-ốt**, không giới hạn số gian; chỉ cần đủ cấp và đủ xu cho từng gian. Tên, màu thương hiệu và đồ trang trí dùng chung cho mọi gian của người đó; thu nhập cộng theo từng gian đang trong kỳ thuê trên bản đồ đang chơi.
+- **Người đang giữ gian từ trước** (bản ghi không có `s`) coi như bắt đầu thuê lúc `LEASE_LEGACY` = 0 giờ 26.12.2026 giờ Việt Nam, tức được trọn 30 ngày, tới 0 giờ 25.01.2027.
+- Khu gian chỉ dựng trong sự kiện: sự kiện kết thúc thì mọi gian tháo theo, kỳ thuê dở không được tính lại.
+- Gian nhà tài trợ (`s…`) không thuộc cơ chế này.
+
+**Ai chốt phiên.** Máy chủ chỉ là cơ sở dữ liệu Firebase, không có mã chạy riêng. Mỗi máy tự suy ra bản ghi "có hiệu lực" từ bản ghi trên máy chủ và giờ máy chủ (`boothEff`, `boothsApply`; giờ máy chủ lấy từ `.info/serverTimeOffset`), nên ai mở game cũng thấy đúng người thuê dù chưa ai ghi kết quả. Máy nào thấy phiên đã hết giờ thì ghi kết quả lên (`boothSettle`, giao dịch, 15 giây một lần). Luật Firebase chỉ nhận đúng kết quả đó nên ghi sớm, ghi sai người thắng hay sai giá đều bị từ chối.
+
+**Luật Firebase** nằm ở `tools/firebase/database.rules.json`, sinh bởi `tools/firebase/build_rules.py` (chỉ nhánh `booths` khác bản cũ). Một lần ghi vào `booths/{sự kiện}/{gian}` phải thuộc đúng một trong các loại: thuê gian trống (hoặc gian đã quá hạn đấu giá mà không ai trả), người thuê sửa tên/màu/đồ trang trí, trả giá trong 24 giờ đấu giá (cao hơn giá dẫn ít nhất 5%), ghi kết quả phiên đã hết giờ, xoá gian hết hạn không ai trả giá; quản trị ghi được mọi thứ. Luật không kiểm được số xu thật vì xu nằm trên máy người chơi (như trước nay). Thử luật ngoài máy: `cd tools/firebase && npm i targaryen && node test_rules.js` (69 phép thử). Đổi luật thì dán nội dung tệp vào Firebase console (Realtime Database → Rules) của dự án `quay-hang-da-lat`; **đưa luật lên trước, game sau** (bản game cũ vẫn thuê gian trống được với luật mới, nhưng bản game mới cần luật mới để trả giá).
+
+Bảng **Đấu Giá Gian Hàng** (`auctRender`, mở từ dải chữ chạy hoặc khi đứng trước gian đang đấu giá) cho xem phiên đang mở và tình trạng thuê của mọi gian trên bản đồ. Khung xem thử không có Firebase thì lưu gian trên máy (`BO.local`, `S.bown`).
+
 ## Giao diện Giáng sinh
 Tự bật từ 1/12 đến hết 1/1 theo ngày trên máy người chơi; thử ngoài mùa bằng `?xmas=1`, tắt bằng `?xmas=0`. Toàn bộ nằm trong `index.html` (`XMAS`, `XMAS_TREE`, `buildXmas`, `updateXmas`, CSS `body.xmas`), không đổi tệp dữ liệu. Mỗi map có một cây thông (đèn nháy, sao, hộp quà, người tuyết, bảng chữ; nông trại không có người tuyết và tuyết rơi): Quảng trường và Nông trại đặt tại toạ độ chọn sẵn, Chợ và Hồ tự tìm chỗ phẳng đi được gần sân khấu hoặc điểm xuất hiện, tránh quầy, cổng, điểm check-in, bến thuyền, điểm thuê xe và đường xe chạy (`WORLD.routes`). Cây là vật cản tròn thêm vào `PROPS` trước khi dựng lưới tìm đường. Cột đèn có vòng nguyệt quế, màn LED sân khấu hiện "Mừng Giáng Sinh", giao diện có mũ Noel trên khung nhân vật, viền tuyết trên các bảng và dải tin đỏ xanh.
 

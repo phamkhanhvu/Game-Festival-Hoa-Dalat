@@ -1077,7 +1077,7 @@ if (XMAS){ document.body.classList.add('xmas');
   h.innerHTML = '<svg viewBox="0 0 64 46"><path d="M9 33C9 15 21 5 36 6c13 1 22 11 24 25l-8 3c-2-9-6-14-12-16 3 5 4 10 4 15z" fill="#d8262c"/><path d="M36 6c13 1 22 11 24 25l-8 3c-2-9-6-14-12-16-1-5-2-9-4-12z" fill="#b01e26" opacity=".5"/><rect x="3" y="30" width="45" height="12" rx="6" fill="#fff"/><circle cx="57" cy="33" r="6.5" fill="#fff"/></svg>';
   const bp = $('btnProfile'); if (bp) bp.appendChild(h);
 }
-/* Lịch sự kiện theo mùa thật: khu gian hàng thương hiệu ở trung tâm chỉ được dựng trong sự kiện; hết sự kiện thì tháo, mùa sau mua lại từ đầu.
+/* Lịch sự kiện theo mùa thật: khu gian hàng thương hiệu ở trung tâm chỉ được dựng trong sự kiện; hết sự kiện thì tháo, mùa sau thuê lại từ đầu.
    Sửa ngày ở đây khi lịch thật thay đổi. Thử nhanh: thêm ?event=festival hoặc ?event=none vào địa chỉ. */
 const EVENTS = [
   { id:'festival', name:'Festival Hoa Đà Lạt', from:[11, 1], to:[1, 31] },
@@ -2453,7 +2453,7 @@ function spawnCustomer(list){
 }
 /* ================= Gian hàng thương hiệu ở trung tâm sân dưới & sân khấu chính =================
    "Từ xe đẩy thành thương hiệu Đà Lạt": gian thương hiệu chỉ được dựng khi có sự kiện theo mùa (CUR_EVENT).
-   Gian người chơi (p1..p8) là duy nhất trên máy chủ: ai đủ cấp thì mua, người sau muốn giành phải trả gấp rưỡi, người bị mua lại được hoàn 120%.
+   Gian người chơi (p1..p8) là duy nhất trên máy chủ: ai đủ cấp thì thuê 30 ngày; hết hạn thì đấu giá 24 giờ, ai trả cao nhất thuê tiếp (xem "thuê gian theo tháng" bên dưới).
    Gian nhà tài trợ (s1..s4) dành cho thương hiệu Đà Lạt thật. */
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 /* DANH SÁCH NHÀ TÀI TRỢ: điền theo thứ tự gian tài trợ 1..4, ví dụ
@@ -2472,7 +2472,7 @@ const BOOTH_TIER = {
    Càng đắt càng ít và càng gần trung tâm: 2 Kim Cương cạnh sân khấu, 2 Vàng sát hai bên lối vào, 4 Bạc kế tiếp ra ngoài. */
 const BOOTH_PLAN = ['kc', 'kc', 'bac', 'vang', 'vang', 'bac', 'bac', 'bac', 'tt', 'tt', 'tt', 'tt'];
 const BOOTH_KIOT = { bac:8, vang:9, kc:10 };   /* mẫu kiot của từng hạng gian (KIOT_DEF) */
-const BOOTH_BUYOUT = 1.5, BOOTH_REFUND = 1.2, STAGE_Z_SPLIT = -45;   /* gian ở hàng trước lối vào (phía nam) quay cửa về phía sân khấu */
+const STAGE_Z_SPLIT = -45;   /* gian ở hàng trước lối vào (phía nam) quay cửa về phía sân khấu */
 const BRANDS = !CUR_EVENT ? [] : (WORLD.booths || []).map((b, i) => {
   const kind = BOOTH_PLAN[i] || 'tt', face = b.face || (b.z > STAGE_Z_SPLIT ? -1 : 1), pre = MAP === 'lv' ? '' : MAP[0];
   if (kind === 'tt'){
@@ -2483,7 +2483,7 @@ const BRANDS = !CUR_EVENT ? [] : (WORLD.booths || []).map((b, i) => {
   return { id:'p' + pre + k, k, no:i + 1, tier:kind, T, name:'Gian ' + T.name + ' ' + k, tag:'Còn trống · cần cấp ' + T.lv, desc:'', color:'#8d96a3', x:b.x, y:b.y, z:b.z, face, nx:b.nx, nz:b.nz, group:null };
 });
 /* Ki-ốt cố định quanh Rạp Hòa Bình (WORLD.kiosks: vị trí chân tường từng ô cửa và hướng quay ra ngoài nx, nz).
-   Dùng chung cơ chế với gian thương hiệu: một chủ duy nhất trên máy chủ, mua lại giá gấp rưỡi, mỗi người một ki-ốt (ngoài một gian thương hiệu). */
+   Dùng chung cơ chế với gian thương hiệu: một người thuê duy nhất trên máy chủ, thuê 30 ngày rồi đấu giá; một người thuê được nhiều ki-ốt và nhiều gian. */
 if (CUR_EVENT) (WORLD.kiosks || []).forEach((k, i) => BRANDS.push({ id:'pk' + (i + 1), k:i + 1, no:100 + i, kiosk:true, tier:'ki', T:BOOTH_TIER.ki, name:'Ki-ốt Hòa Bình ' + (i + 1), tag:'Còn trống · cần cấp ' + BOOTH_TIER.ki.lv, desc:'', color:'#8d96a3', x:k.x, y:k.y, z:k.z, nx:k.nx, nz:k.nz, face:1, group:null }));
 const EXPO = BRANDS.filter(b => !b.kiosk);      /* các gian trưng bày tính vào nhiệm vụ tham quan */
 const BG = { floor:new THREE.BoxGeometry(5.2, 0.06, 3), back:new THREE.BoxGeometry(5.2, 3, 0.12), side:new THREE.BoxGeometry(0.12, 3, 1.7), post:new THREE.BoxGeometry(0.12, 3.5, 0.12), fascia:new THREE.BoxGeometry(5.4, 0.72, 0.16), face:new THREE.PlaneGeometry(5.3, 0.66), panel:new THREE.PlaneGeometry(2.6, 1.7), desk:new THREE.BoxGeometry(1.7, 1.0, 0.6), deskF:new THREE.PlaneGeometry(1.6, 0.9), shelf:new THREE.BoxGeometry(1.6, 0.08, 0.4), box:new THREE.BoxGeometry(0.3, 0.34, 0.26), star:new THREE.OctahedronGeometry(0.28) };
@@ -2506,7 +2506,7 @@ function boothView(b){
   if (b.sponsor) return b;
   const o = BOWN[b.id];
   if (o && boothHidden(b, o)){ b.name = (b.kiosk ? '' : 'Gian ') + b.T.name + ' ' + b.k; b.color = '#8d96a3'; b.tag = 'Đã có chủ · nội dung bị ẩn'; }
-  else if (o){ b.name = String(o.brand || 'Thương hiệu').slice(0, 24); b.color = /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : BRAND_COLORS[b.no % BRAND_COLORS.length]; b.tag = 'Chủ gian: ' + String(o.owner || 'Người chơi').slice(0, 16); }
+  else if (o){ b.name = String(o.brand || 'Thương hiệu').slice(0, 24); b.color = /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : BRAND_COLORS[b.no % BRAND_COLORS.length]; b.tag = o.st === 'auct' ? 'Hết hạn thuê · đang đấu giá' : 'Chủ gian: ' + String(o.owner || 'Người chơi').slice(0, 16); }
   else { b.name = (b.kiosk ? '' : 'Gian ') + b.T.name + ' ' + b.k; b.color = '#8d96a3'; b.tag = 'Còn trống · cần cấp ' + b.T.lv; }
   return b;
 }
@@ -2570,12 +2570,12 @@ function bdSync(){
   }); ctxKey = '';
 }
 function bdRender(){
-  const b = (nearBooth && myOwned().includes(nearBooth)) ? nearBooth : (myBooth() || myKiosk()); if (!b) return '<p>Bạn chưa có gian thương hiệu hay ki-ốt. Hãy mua một gian ở khu trung tâm hoặc một ki-ốt trong mùa sự kiện, rồi quay lại trang trí.</p>';
+  const b = (nearBooth && myOwned().includes(nearBooth)) ? nearBooth : (myBooth() || myKiosk()); if (!b) return '<p>Bạn chưa có gian thương hiệu hay ki-ốt. Hãy thuê một gian ở khu trung tâm hoặc một ki-ốt trong mùa sự kiện, rồi quay lại trang trí.</p>';
   const c = bdS(), n = bdMine().length;
   let h = `<p><b>${escH(b.name)}</b> · ${b.kiosk ? 'Ki-ốt' : 'Gian ' + b.T.name} ${b.k}. Đang bày <b>${n} món</b>: thu nhập <b>+${Math.round(boothBonus(b) * 100)}%</b> = <b>${fmt(boothIncomeOf(b))} xu/phút</b> (mỗi món +5%, tối đa +${BD_BONUS_MAX * 5}%).</p>`;
   BD_ITEMS.forEach(a => { const own = !!c.own[a.id], on = !!c.on[a.id], ok = a.gems ? S.gems >= a.gems : S.coins >= a.cost;
     h += row(a.name, a.sub, own ? `<button class="gbtn${on ? '' : ' green'}" data-act="bdtog:${a.id}">${on ? 'Cất đi' : 'Bày ra'}<small>${on ? 'Đang bày ✓' : 'Đã mua'}</small></button>` : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="bdbuy:${a.id}">Mua<small>${a.gems ? a.gems + ' kim cương' : fmt(a.cost) + ' xu'}</small></button>`); });
-  return h + '<button class="gbtn" data-act="bdname">Đổi tên và màu thương hiệu</button><p style="opacity:.75">Đồ trang trí là của bạn, bày ở mọi gian và ki-ốt bạn đang giữ: nếu bị giành, bạn vẫn giữ đồ và bày lại ở chỗ mới.</p>';
+  return h + '<button class="gbtn" data-act="bdname">Đổi tên và màu thương hiệu</button><p style="opacity:.75">Đồ trang trí là của bạn, bày ở mọi gian và ki-ốt bạn đang thuê: hết hạn thuê bạn vẫn giữ đồ và bày lại ở gian mới.</p>';
 }
 function bdAct(a, id){
   const it = BD_ITEMS.find(x => x.id === id), c = bdS(); if (!it || !myOwned().length) return;
@@ -2683,12 +2683,45 @@ function visitBooth(){
   if (brandsSeen() === EXPO.length) setTimeout(() => toast('Bạn đã ghé đủ khu gian hàng! Nhận thưởng ở bảng Thành Tựu.', 'gold'), 700);
   save();
 }
-/* ----- mua, giành, đổi tên gian thương hiệu ----- */
-const BO = { ref:null, local:false, uid:null, payRef:null, incomeT:0, mine:null };
+/* ----- thuê gian theo tháng, đấu giá khi hết hạn, đổi tên gian thương hiệu (25.12.2026; trước đó là mua đứt và giành lại với giá gấp rưỡi) -----
+   Mỗi gian thương hiệu và ki-ốt chỉ có một người thuê trên máy chủ (booths/{sự kiện}/{gian}); một người thuê được nhiều gian và nhiều ki-ốt (không giới hạn số gian,
+   chỉ cần đủ cấp và đủ xu cho từng gian; tên, màu thương hiệu và đồ trang trí dùng chung cho mọi gian của người đó, thu nhập cộng theo từng gian). Thuê gian trống: trả giá gốc của hạng gian, giữ gian LEASE_MS (30 ngày)
+   tính từ lúc thuê (trường s, giờ máy chủ). Trong kỳ thuê không ai lấy được gian. Hết hạn thì gian mở đấu giá AUCT_MS (24 giờ): ai đủ cấp đều trả giá được, kể cả người
+   vừa hết hạn; giá khởi điểm là giá gốc, mỗi lần trả phải cao hơn giá đang dẫn ít nhất 5% (làm tròn lên 10.000 xu). Xu bị giữ ngay khi trả giá; bị người khác vượt thì
+   được hoàn đủ qua payouts/{uid}. Hết giờ, người trả cao nhất thuê 30 ngày tiếp, tính từ lúc hết giờ đấu giá; không ai trả giá thì gian trở lại trống.
+   Bản ghi cũ không có s (mua theo luật cũ) coi như bắt đầu thuê lúc LEASE_LEGACY (0 giờ 26.12.2026 giờ Việt Nam), tức ai đang giữ gian đều được trọn 30 ngày.
+   Máy chủ chỉ là cơ sở dữ liệu, không có mã chạy riêng, nên việc chốt phiên do máy người chơi làm: BOWN luôn chứa bản ghi "có hiệu lực" suy ra từ bản ghi trên máy chủ
+   và giờ máy chủ (boothEff), còn máy nào thấy phiên đã hết giờ thì ghi kết quả lên (boothSettle). Luật Firebase chỉ nhận đúng kết quả đó: tools/firebase/database.rules.json. */
+const LEASE_MS = 30 * 86400000, AUCT_MS = 86400000, LEASE_LEGACY = Date.UTC(2026, 11, 25, 17, 0, 0), BID_STEP = 1.05, BID_ROUND = 10000;
+const BO = { ref:null, local:false, uid:null, payRef:null, incomeT:0, mine:null, raw:{}, next:Infinity, off:0, skew:0, stale:false };
+const srvNow = () => Date.now() + BO.off + BO.skew;      /* giờ máy chủ (BO.off từ .info/serverTimeOffset); BO.skew chỉ để thử nhanh trong máy */
+const leaseEnd = o => o.s + LEASE_MS, auctEnd = o => o.s + LEASE_MS + AUCT_MS;
+const boothSlot = b => (b.kiosk ? '' : 'Gian ') + b.T.name + ' ' + b.k;      /* tên cố định của ô gian, không phụ thuộc thương hiệu đang thuê */
+const boothSt = b => { const o = BOWN[b.id]; return !o ? 'free' : srvNow() < leaseEnd(o) ? 'lease' : 'auct'; };
+const minBid = b => { const o = BOWN[b.id]; return o && o.bid ? Math.ceil(o.bid.amt * BID_STEP / BID_ROUND) * BID_ROUND : b.T.price; };
+const dayMon = t => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1); };
+const leftTxt = ms => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 2880 ? Math.floor(m / 1440) + ' ngày' : m >= 60 ? Math.floor(m / 60) + ' giờ ' + (m % 60) + ' phút' : m + ' phút'; };
+const hms = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+/* ngày sự kiện kết thúc (khu gian tháo theo sự kiện, kể cả khi kỳ thuê chưa hết); 0 nếu không tính được */
+const EV_END = (() => { if (!CUR_EVENT || !CUR_EVENT.to) return 0; const y = +String(CUR_EVENT.key).split('-')[1]; if (!(y > 2000)) return 0;
+  const a = CUR_EVENT.from[0] * 100 + CUR_EVENT.from[1], b = CUR_EVENT.to[0] * 100 + CUR_EVENT.to[1]; return new Date(a > b ? y + 1 : y, CUR_EVENT.to[0] - 1, CUR_EVENT.to[1], 23, 59, 59).getTime(); })();
+/* bản ghi trên máy chủ -> bản ghi có hiệu lực lúc này: phiên đấu giá đã hết giờ thì coi như đã chốt (người trả cao nhất thuê tiếp, hoặc gian trống).
+   stale: bản ghi trên máy chủ cần được ghi lại; gone: gian trống */
+function boothEff(o, b){
+  if (!o || typeof o !== 'object' || !o.uid) return null;
+  const bd = o.bid && typeof o.bid === 'object' && o.bid.uid && +o.bid.amt > 0 ? { uid:String(o.bid.uid), name:String(o.bid.name || ''), brand:String(o.bid.brand || ''), color:String(o.bid.color || ''), amt:+o.bid.amt } : null;
+  let r = { uid:String(o.uid), owner:String(o.owner || ''), brand:String(o.brand || ''), color:String(o.color || ''), price:+o.price || b.T.price, dc:String(o.dc || '').slice(0, 80), mod:+o.mod || 0, s:+o.s || LEASE_LEGACY, bid:bd, stale:false };
+  if (srvNow() >= auctEnd(r)){
+    if (!bd) return { stale:true, gone:true };
+    r = { uid:bd.uid, owner:bd.name, brand:bd.brand, color:bd.color, price:bd.amt, dc:'', mod:0, s:auctEnd(r), bid:null, stale:true };
+    if (srvNow() >= auctEnd(r)) return { stale:true, gone:true };      /* kỳ của người thắng cũng đã qua mà chưa máy nào chốt */
+  }
+  return r;
+}
 const myUid = () => (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : (BO.local ? 'local' : null);
-const boothPrice = b => { const o = BOWN[b.id]; return o ? Math.ceil(o.price * BOOTH_BUYOUT / 10000) * 10000 : b.T.price; };
 const myOwned = () => { const u = myUid(); return u ? BRANDS.filter(b => BOWN[b.id] && BOWN[b.id].uid === u) : []; };
 const myBooth = () => myOwned().find(b => !b.kiosk) || null, myKiosk = () => myOwned().find(b => b.kiosk) || null;
+/* một người thuê được nhiều gian và nhiều ki-ốt: không giới hạn số gian, chỉ cần đủ cấp và đủ xu cho từng gian */
 /* ===== Báo cáo gian hàng và chặn người chơi =====
    Chặn: lưu trong tiến trình của mình (S.blocked), ẩn nhân vật, tên và gian của người đó trên máy mình.
    Báo cáo: ghi vào reports/{sự kiện}/{gian}/{uid người báo} trên máy chủ cho ban quản trị xem, đồng thời ẩn tên và đồ trang trí của gian trên máy mình. */
@@ -2747,35 +2780,69 @@ function playersRender(){
   return h;
 }
 function boothsApply(data){
-  const prevMine = BO.mine, u = myUid();
+  const prevMine = BO.mine, u = myUid(), t = srvNow(), ek = CUR_EVENT.key + '|'; BO.raw = data && typeof data === 'object' ? data : {}; BO.next = Infinity; BO.stale = false;
   BRANDS.forEach(b => {
     if (b.sponsor) return;
-    const o = data && data[b.id] && typeof data[b.id] === 'object' ? data[b.id] : null, old = BOWN[b.id];
-    const same = (!o && !old) || (o && old && o.uid === old.uid && o.brand === old.brand && o.color === old.color && o.price === old.price && String(o.dc || '') === String(old.dc || '') && (+o.mod || 0) === (old.mod || 0));
-    if (o) BOWN[b.id] = { uid:String(o.uid || ''), owner:String(o.owner || ''), brand:String(o.brand || ''), color:String(o.color || ''), price:+o.price || b.T.price, dc:String(o.dc || '').slice(0, 80), mod:+o.mod || 0 }; else delete BOWN[b.id];
+    const e = boothEff(BO.raw[b.id], b), o = e && !e.gone ? e : null, old = BOWN[b.id], st = !o ? 'free' : t < leaseEnd(o) ? 'lease' : 'auct';
+    if (e && e.stale) BO.stale = true;
+    const same = (!o && !old) || (o && old && o.uid === old.uid && o.brand === old.brand && o.color === old.color && o.dc === old.dc && o.mod === old.mod && st === old.st);
+    if (o){ o.st = st; BOWN[b.id] = o; BO.next = Math.min(BO.next, st === 'lease' ? leaseEnd(o) : auctEnd(o)); } else delete BOWN[b.id];
     if (!same) buildBooth(b);
   });
-  const now2 = myBooth(); BO.mine = now2 ? now2.id : null;
-  if (now2 && now2.id !== prevMine) buildBooth(now2);
-  if (now2 && !BO.local && BO.dcOk !== false && bdMine().join(',') !== String(BOWN[now2.id].dc || '')) setTimeout(bdSync, 400);   /* gian mới mua hoặc máy khác: đưa đồ đang bày lên máy chủ */
+  if (BO.local && BO.stale){      /* chơi thử trên máy: ghi luôn kết quả chốt vào bản lưu */
+    const m = S.bown[CUR_EVENT.key] = S.bown[CUR_EVENT.key] || {};
+    BRANDS.forEach(b => { if (b.sponsor) return; const o = BOWN[b.id]; if (o) m[b.id] = { uid:o.uid, owner:o.owner, brand:o.brand, color:o.color, price:o.price, s:o.s, dc:o.dc || null, bid:o.bid || null }; else delete m[b.id]; });
+    BO.raw = m; BO.stale = false;
+  }
+  const mine = myOwned(), was = ',' + (prevMine || '') + ',', dcNow = bdMine().join(','); BO.mine = mine.map(b => b.id).join(',');
+  mine.forEach(b => { if (was.indexOf(',' + b.id + ',') < 0) buildBooth(b); });      /* gian vừa thành của mình: bày đồ trang trí của mình */
+  if (mine.length && !BO.local && BO.dcOk !== false && mine.some(b => dcNow !== String(BOWN[b.id].dc || ''))) setTimeout(bdSync, 400);   /* gian mới thuê hoặc máy khác: đưa đồ đang bày lên máy chủ */
   const modMine = myOwned().find(b => BOWN[b.id].mod);
   if (modMine && u && u !== 'local' && BO.modSeen !== modMine.id + ':' + BOWN[modMine.id].mod){ BO.modSeen = modMine.id + ':' + BOWN[modMine.id].mod; S.brand = ''; toast('Ban quản trị đã đặt lại tên gian của bạn vì bị báo cáo không phù hợp. Hãy đặt một tên thương hiệu khác.', 'bad'); }
-  if (prevMine && prevMine !== BO.mine && u && BO.seen){ const b = BRANDS.find(x => x.id === prevMine), o = b && BOWN[b.id]; if (b && !o) toast(`Ban quản trị đã thu hồi ${b.kiosk ? '' : 'Gian '}${b.T.name} ${b.k} của bạn vì vi phạm quy định.`, 'bad'); }
-  BO.seen = true;
-  if (prevMine && prevMine !== BO.mine && u){ const b = BRANDS.find(x => x.id === prevMine), o = b && BOWN[b.id]; if (o && o.uid !== u) toast(`${o.owner || 'Một người chơi'} vừa mua lại ${'Gian ' + b.T.name + ' ' + b.k} của bạn. Bạn được hoàn tiền khi nhận thông báo.`, 'bad'); }
-  ctxKey = '';
+  if (u){
+    S.blease = S.blease || {}; S.mybid = S.mybid || {}; BO.auSeen = BO.auSeen || {}; let ch = false;
+    BRANDS.forEach(b => { if (b.sponsor) return; const o = BOWN[b.id], k = ek + b.id, had = S.blease[k], bidAmt = S.mybid[k];
+      if (o && o.uid === u){
+        if (had !== o.s){ if (bidAmt) toast(`Bạn thắng đấu giá ${boothSlot(b)}! Thuê 30 ngày, tới ngày ${dayMon(leaseEnd(o) - 1000)}.`, 'gold'); S.blease[k] = o.s; ch = true; }
+        if (bidAmt && o.st === 'lease'){ delete S.mybid[k]; ch = true; }
+        if (o.st === 'auct' && BO.auSeen[k] !== o.s){ BO.auSeen[k] = o.s; toast(`${boothSlot(b)} của bạn đã hết hạn thuê và đang đấu giá, còn ${leftTxt(auctEnd(o) - t)}. Trả giá để thuê tiếp.`, 'bad'); }
+      } else {
+        if (had){      /* gian mình từng thuê nay không còn là của mình */
+          if (BO.seen || BO.local){ if (o) toast(`${boothSlot(b)} đã hết hạn thuê. ${o.owner || 'Một người chơi'} thắng đấu giá và thuê tiếp.`, 'bad');
+            else if (t >= had + LEASE_MS + AUCT_MS - 5000) toast(`${boothSlot(b)} đã hết hạn thuê và không ai trả giá: gian trở lại trống.`, 'bad');
+            else toast(`Ban quản trị đã thu hồi ${boothSlot(b)} của bạn vì vi phạm quy định.`, 'bad'); }
+          delete S.blease[k]; ch = true; }
+        if (bidAmt && !(o && o.st === 'auct' && o.bid && o.bid.uid === u)){ delete S.mybid[k]; ch = true; }      /* bị trả giá cao hơn (xu hoàn qua payouts) hoặc phiên đã xong */
+      } });
+    if (ch) save();
+  }
+  BO.seen = true; ctxKey = '';
+  if (BO.stale) boothSettle();
+}
+/* ghi kết quả các phiên đấu giá đã hết giờ lên máy chủ: người trả cao nhất thành người thuê (kỳ mới tính từ lúc hết giờ), không ai trả giá thì xoá bản ghi.
+   Máy nào đang đăng nhập thấy phiên hết giờ cũng làm được; luật Firebase chỉ nhận đúng kết quả này. */
+function boothSettle(){
+  if (BO.local || !BO.ref || !myUid() || BO.settling || Date.now() - (BO.settleAt || 0) < 15000) return;
+  BO.settleAt = Date.now(); BO.settling = true;
+  const jobs = BRANDS.filter(b => !b.sponsor && BO.raw[b.id]).map(b => { const e = boothEff(BO.raw[b.id], b); if (!e || !e.stale) return null;
+    return BO.ref.child(b.id).transaction(c => { if (!c || !c.uid) return c; const close = (+c.s || LEASE_LEGACY) + LEASE_MS + AUCT_MS; if (srvNow() < close + 3000) return;
+      if (c.bid && c.bid.uid && +c.bid.amt > 0) return { uid:c.bid.uid, owner:c.bid.name, brand:c.bid.brand, color:c.bid.color, price:c.bid.amt, s:close, t:firebase.database.ServerValue.TIMESTAMP };
+      return null; }).catch(err => console.warn('chốt đấu giá', b.id, err && err.code)); }).filter(Boolean);
+  Promise.all(jobs).then(() => { BO.settling = false; }, () => { BO.settling = false; });
 }
 /* khởi động: trên kiot.dalatevent.com đọc chủ gian từ máy chủ (ai cũng xem được), trong bản xem thử thì lưu trên máy */
 function boothsStart(online){
   if (!CUR_EVENT || !BRANDS.length) return;
   if (online && typeof firebase !== 'undefined' && firebase.database){
     try { BO.ref = firebase.database().ref('booths/' + CUR_EVENT.key); } catch(e){ console.warn('booths', e); return; }
+    try { firebase.database().ref('.info/serverTimeOffset').on('value', s => { BO.off = +s.val() || 0; }); } catch(e){}
     BO.ref.on('value', s => boothsApply(s.val()), e => console.warn('booths đọc', e && e.code));
   } else {
     BO.local = true; S.bown = S.bown || {}; boothsApply(S.bown[CUR_EVENT.key] || {});
   }
 }
-/* tiền hoàn khi bị người khác mua lại gian: người mua ghi vào payouts/{uid cũ}, người cũ nhận khi đăng nhập */
+/* xu hoàn khi bị người khác trả giá cao hơn trong phiên đấu giá: người trả giá mới ghi vào payouts/{uid người bị vượt}, người đó nhận khi đăng nhập
+   (kind 'bid'; bản ghi không có kind là tiền hoàn theo luật mua lại cũ) */
 function payoutsStart(user){
   if (BO.payRef){ BO.payRef.off(); BO.payRef = null; }
   if (BO.banRef){ BO.banRef.off(); BO.banRef = null; } BO.ban = null;
@@ -2783,33 +2850,84 @@ function payoutsStart(user){
   BO.banRef = firebase.database().ref('bans/' + user.uid);
   BO.banRef.on('value', s => { const v = s.val(); BO.ban = v ? { why:String((v && v.why) || '').slice(0, 60) } : null; ctxKey = ''; }, () => {});
   BO.payRef = firebase.database().ref('payouts/' + user.uid);
-  BO.payRef.on('child_added', s => { const v = s.val() || {}, c = Math.max(0, Math.min(50000000, +v.coins || 0)); s.ref.remove().catch(() => {}); if (!c) return; give({ coins:c }); save(); updateHud(); toast(`${String(v.by || 'Một người chơi').slice(0, 16)} đã mua lại gian ${String(v.booth || '').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.`, 'gold'); }, e => console.warn('payouts', e && e.code));
+  BO.payRef.on('child_added', s => { const v = s.val() || {}, c = Math.max(0, Math.min(50000000, +v.coins || 0)); s.ref.remove().catch(() => {}); if (!c) return; give({ coins:c }); save(); updateHud(); toast(v.kind === 'bid' ? `${String(v.by || 'Một người chơi').slice(0, 16)} đã trả giá cao hơn cho ${String(v.booth || 'gian').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.` : `${String(v.by || 'Một người chơi').slice(0, 16)} đã mua lại gian ${String(v.booth || '').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.`, 'gold'); }, e => console.warn('payouts', e && e.code));
   if (BO.ref) BO.ref.once('value').then(s => boothsApply(s.val())).catch(() => {});
 }
-async function buyBooth(){
+async function rentBooth(){
   const b = nearBooth; if (!b || b.sponsor || !CUR_EVENT) return;
-  const T = b.T, u = myUid(), cur = BOWN[b.id];
-  if (!u){ toast('Đăng nhập để mua gian thương hiệu: mỗi gian là duy nhất, mọi người chơi đều thấy tên thương hiệu của bạn.', 'bad'); openModal('account'); return; }
-  if (cur && cur.uid === u) return;
-  if (BO.ban){ toast('Tài khoản của bạn đang bị ban quản trị tạm khoá mua và đặt tên gian' + (BO.ban.why ? ' (' + BO.ban.why + ')' : '') + '.', 'bad'); sfx('bad'); return; }
-  if (S.level < T.lv){ toast(`Gian ${T.name} cần cấp ${T.lv}.`, 'bad'); sfx('bad'); return; }
-  const mine = b.kiosk ? myKiosk() : myBooth(); if (mine){ toast(b.kiosk ? 'Mỗi người chỉ giữ một ki-ốt.' : 'Mỗi người chỉ giữ một gian thương hiệu trên mỗi bản đồ.', 'bad'); sfx('bad'); return; }
-  const price = boothPrice(b); if (S.coins < price){ toast(`Cần ${fmt(price)} xu.`, 'bad'); sfx('bad'); return; }
+  const T = b.T, u = myUid(), slot = boothSlot(b);
+  if (!u){ toast('Đăng nhập để thuê gian thương hiệu: mỗi gian chỉ có một người thuê, mọi người chơi đều thấy tên thương hiệu của bạn.', 'bad'); openModal('account'); return; }
+  if (BOWN[b.id]) return;      /* đang có người thuê hoặc đang đấu giá */
+  if (BO.ban){ toast('Tài khoản của bạn đang bị ban quản trị tạm khoá thuê và đặt tên gian' + (BO.ban.why ? ' (' + BO.ban.why + ')' : '') + '.', 'bad'); sfx('bad'); return; }
+  if (S.level < T.lv){ toast(`${slot} cần cấp ${T.lv}.`, 'bad'); sfx('bad'); return; }
+  const price = T.price; if (S.coins < price){ toast(`Cần ${fmt(price)} xu.`, 'bad'); sfx('bad'); return; }
   const brand = String(S.brand || ('Thương hiệu ' + S.name)).slice(0, 24), color = S.brandColor || BRAND_COLORS[b.no % BRAND_COLORS.length];
   const rec = { uid:u, owner:String(S.name).slice(0, 16), brand, color, price };
-  let prev = null;
-  if (BO.local){ prev = cur || null; S.bown[CUR_EVENT.key] = S.bown[CUR_EVENT.key] || {}; S.bown[CUR_EVENT.key][b.id] = rec; }
+  if (BO.local){ S.bown[CUR_EVENT.key] = S.bown[CUR_EVENT.key] || {}; S.bown[CUR_EVENT.key][b.id] = Object.assign({ s:srvNow() }, rec); }
   else {
     try {
-      const res = await BO.ref.child(b.id).transaction(c => { if (c && c.uid === u) return; if (c && price < c.price * BOOTH_BUYOUT) return; prev = c || null; return Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, rec); });
-      if (!res.committed){ toast('Có người vừa mua gian này trước bạn. Xem lại giá rồi thử lại.', 'bad'); return; }
-    } catch(e){ console.warn('mua gian', e); toast('Chưa mua được gian (' + ((e && (e.code || e.message)) || 'lỗi') + ').', 'bad'); return; }
-    if (prev && prev.uid && prev.uid !== u) firebase.database().ref('payouts/' + prev.uid).push({ coins:Math.round(prev.price * BOOTH_REFUND), booth:(b.kiosk ? '' : 'Gian ') + T.name + ' ' + b.k, by:String(S.name).slice(0, 16), t:firebase.database.ServerValue.TIMESTAMP }).catch(e => console.warn('hoàn tiền', e));
+      const TS = firebase.database.ServerValue.TIMESTAMP;
+      const res = await BO.ref.child(b.id).transaction(c => { if (c && c.uid){ if (srvNow() < (+c.s || LEASE_LEGACY) + LEASE_MS + AUCT_MS || (c.bid && c.bid.uid)) return; } return Object.assign({ s:TS, t:TS }, rec); });
+      if (!res.committed){ toast('Có người vừa thuê gian này trước bạn.', 'bad'); return; }
+    } catch(e){ console.warn('thuê gian', e); toast('Chưa thuê được gian (' + ((e && (e.code || e.message)) || 'lỗi') + ').', 'bad'); return; }
   }
   S.coins -= price; S.stats.booths = (S.stats.booths || 0) + 1;
   if (BO.local) boothsApply(S.bown[CUR_EVENT.key]);
-  toast(b.kiosk ? `Bạn đã sở hữu ${T.name} ${b.k}! Đặt tên thương hiệu để hiện trên biển ki-ốt.` : `Bạn đã sở hữu Gian ${T.name}! Đặt tên thương hiệu, rồi đứng trước gian để trang trí.`, 'gold'); sfx('level');
+  toast(`Bạn đã thuê ${slot} trong 30 ngày! Đặt tên thương hiệu${b.kiosk ? ' để hiện trên biển ki-ốt' : ', rồi đứng trước gian để trang trí'}.`, 'gold'); sfx('level');
   save(); updateHud(); openModal('brand');
+}
+/* trả giá trong phiên đấu giá của gian b: xu bị giữ ngay; người đang dẫn bị vượt thì được hoàn đủ qua payouts. Trả về true nếu đặt được giá */
+async function placeBid(b, amt){
+  if (!b || b.sponsor || !CUR_EVENT) return false;
+  const T = b.T, u = myUid(), o = BOWN[b.id], slot = boothSlot(b);
+  if (!u){ toast('Đăng nhập để đấu giá gian.', 'bad'); openModal('account'); return false; }
+  if (!o || boothSt(b) !== 'auct'){ toast(`${slot} hiện không mở đấu giá.`, 'bad'); return false; }
+  if (BO.ban){ toast('Tài khoản của bạn đang bị ban quản trị tạm khoá thuê và đặt tên gian' + (BO.ban.why ? ' (' + BO.ban.why + ')' : '') + '.', 'bad'); sfx('bad'); return false; }
+  if (S.level < T.lv){ toast(`${slot} cần cấp ${T.lv}.`, 'bad'); sfx('bad'); return false; }
+  amt = Math.floor(+amt || 0); const need = minBid(b);
+  if (amt < need){ toast(`Giá thấp nhất được trả lúc này: ${fmt(need)} xu.`, 'bad'); sfx('bad'); return false; }
+  const mineNow = o.bid && o.bid.uid === u ? o.bid.amt : 0;
+  if (S.coins < amt - mineNow){ toast(`Cần ${fmt(amt - mineNow)} xu.`, 'bad'); sfx('bad'); return false; }
+  const bid = { uid:u, name:String(S.name).slice(0, 16), brand:String(S.brand || ('Thương hiệu ' + S.name)).slice(0, 24), color:S.brandColor || BRAND_COLORS[b.no % BRAND_COLORS.length], amt };
+  let prev = null;
+  if (BO.local){ const r = S.bown[CUR_EVENT.key][b.id]; prev = r.bid || null; r.bid = Object.assign({ t:srvNow() }, bid); }
+  else {
+    try {
+      const res = await BO.ref.child(b.id).transaction(c => { if (!c || !c.uid) return; const s0 = +c.s || LEASE_LEGACY, t = srvNow(); if (t < s0 + LEASE_MS || t >= s0 + LEASE_MS + AUCT_MS) return;
+        const cur = c.bid && c.bid.uid ? c.bid : null; if (cur && amt < cur.amt * BID_STEP) return; prev = cur; c.bid = Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, bid); return c; });
+      if (!res.committed){ toast('Có người vừa trả giá cao hơn, hoặc phiên đấu giá đã hết giờ. Xem lại giá rồi thử lại.', 'bad'); return false; }
+    } catch(e){ console.warn('trả giá', e); toast('Chưa trả giá được (' + ((e && (e.code || e.message)) || 'lỗi') + ').', 'bad'); return false; }
+    if (prev && prev.uid && prev.uid !== u) firebase.database().ref('payouts/' + prev.uid).push({ coins:Math.round(+prev.amt || 0), booth:slot, by:String(S.name).slice(0, 16), kind:'bid', t:firebase.database.ServerValue.TIMESTAMP }).catch(e => console.warn('hoàn xu trả giá', e));
+  }
+  S.coins -= Math.max(0, amt - (prev && prev.uid === u ? (+prev.amt || 0) : 0));
+  S.mybid = S.mybid || {}; S.mybid[CUR_EVENT.key + '|' + b.id] = amt;
+  if (BO.local) boothsApply(S.bown[CUR_EVENT.key]);
+  toast(`Bạn đang dẫn đầu ${slot} với ${fmt(amt)} xu.`, 'gold'); sfx('coin'); save(); updateHud(); ctxKey = '';
+  return true;
+}
+/* bảng Đấu giá: phiên của gian đang chọn (BO.auId) và tình trạng thuê của mọi gian trên bản đồ */
+function auctRender(){
+  const u = myUid(), list = BRANDS.filter(b => !b.sponsor), t = srvNow(), up = v => Math.ceil(v / BID_ROUND) * BID_ROUND;
+  let b = list.find(x => x.id === BO.auId); if (!b || boothSt(b) !== 'auct') b = list.find(x => boothSt(x) === 'auct') || b; BO.auId = b ? b.id : null;
+  let h = '';
+  if (b && boothSt(b) === 'auct'){
+    const o = BOWN[b.id], need = minBid(b), top = !!(o.bid && o.bid.uid === u);
+    h += `<p><b>${escH(boothSlot(b))}</b> · cần cấp ${b.T.lv} · thu nhập +${fmt(b.T.income)} xu/phút trong sự kiện. Người thuê vừa hết hạn: ${boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')}.</p>`;
+    h += `<div class="kv"><span>Còn lại</span><b id="auLeft">${hms(auctEnd(o) - t)}</b><span>Giá đang dẫn</span><b>${o.bid ? fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá'}</b><span>Người dẫn đầu</span><b>${o.bid ? (top ? 'Bạn' : escH(o.bid.name || 'Người chơi')) : '—'}</b><span>Giá thấp nhất được trả</span><b>${fmt(need)} xu</b><span>Xu của bạn</span><b>${fmt(S.coins)}</b></div>`;
+    h += `<div class="field"><label for="optBid"><b>Giá bạn trả (xu)</b></label><input id="optBid" type="number" inputmode="numeric" min="${need}" step="${BID_ROUND}" value="${BO.bidDraft >= need ? BO.bidDraft : need}"></div>`;
+    h += `<div class="ctx-btns"><button class="gbtn blue" data-act="bidset:${need}">Thấp nhất</button><button class="gbtn blue" data-act="bidset:${up(need * 1.1)}">+10%</button><button class="gbtn blue" data-act="bidset:${up(need * 1.25)}">+25%</button></div>`;
+    h += `<button class="gbtn green" data-act="bidgo">${top ? 'Nâng giá của bạn' : 'Trả giá'}</button>`;
+    h += `<p style="opacity:.8">Xu bị giữ ngay khi trả giá. Có người trả cao hơn thì bạn được hoàn đủ. Hết giờ, người trả cao nhất thuê gian 30 ngày; không ai trả giá thì gian trở lại trống.${EV_END && EV_END < auctEnd(o) + LEASE_MS ? ` ${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện.` : ''}</p>`;
+  } else h += '<p>Hiện không có gian nào đang đấu giá. Gian hết hạn thuê sẽ mở đấu giá trong 24 giờ.</p>';
+  h += '<h3>Tình trạng các gian</h3>';
+  list.forEach(x => { const o = BOWN[x.id], st = boothSt(x), who = o ? (boothHidden(x, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')) : '';
+    const sub = st === 'free' ? `Còn trống · thuê 30 ngày: ${fmt(x.T.price)} xu · cần cấp ${x.T.lv}` : st === 'lease' ? `${o.uid === u ? 'Bạn' : who} thuê tới ngày ${dayMon(leaseEnd(o) - 1000)} (còn ${leftTxt(leaseEnd(o) - t)})` : `Đang đấu giá, còn ${leftTxt(auctEnd(o) - t)} · ${o.bid ? 'giá dẫn ' + fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá, khởi điểm ' + fmt(x.T.price) + ' xu'}`;
+    h += row(escH(boothSlot(x)) + (o && st === 'lease' && !boothHidden(x, o) ? ' · ' + escH(o.brand || '') : ''), sub, st === 'auct' && x !== b ? `<button class="gbtn" data-act="auctsel:${x.id}">Xem</button>` : ''); });
+  const key = b && BOWN[b.id] ? b.id + ':' + boothSt(b) + ':' + (BOWN[b.id].bid ? BOWN[b.id].bid.uid + BOWN[b.id].bid.amt : '') : 'none:' + list.map(x => boothSt(x)).join('');
+  modalTick = () => { const el = $('auLeft'), bb = BRANDS.find(x => x.id === BO.auId), oo = bb && BOWN[bb.id]; if (el && oo && boothSt(bb) === 'auct') el.textContent = hms(auctEnd(oo) - srvNow());
+    const k2 = bb && oo ? bb.id + ':' + boothSt(bb) + ':' + (oo.bid ? oo.bid.uid + oo.bid.amt : '') : 'none:' + list.map(x => boothSt(x)).join('');
+    if (k2 !== key){ const inp = $('optBid'); if (inp && document.activeElement === inp) BO.bidDraft = +inp.value || 0; renderModal(); } };
+  return h;
 }
 async function saveBrand(){
   const nm = (($('optBrand') || {}).value || '').trim().replace(/\s+/g, ' ').slice(0, 24), col = S.brandColor || BRAND_COLORS[0];
@@ -2825,18 +2943,21 @@ async function saveBrand(){
   toast('Đã đặt tên thương hiệu: ' + nm, 'gold'); save(); closeModal();
 }
 function brandRender(){
-  const b = myBooth(), cols = BRAND_COLORS.map(c => `<button class="swatch${(S.brandColor || BRAND_COLORS[0]) === c ? ' on' : ''}" data-act="brandcol:${c.slice(1)}" style="background:${c}" aria-label="màu ${c}"></button>`).join('');
-  let h = b ? `<p>Bạn đang sở hữu <b>Gian ${b.T.name} ${b.k}</b> trong ${escH(CUR_EVENT.name)}. Mọi người chơi đều thấy tên này trên biển gian.</p>` : '<p>Tên thương hiệu sẽ hiện trên gian khi bạn mua được một gian ở trung tâm quảng trường.</p>';
+  const own = myOwned(), cols = BRAND_COLORS.map(c => `<button class="swatch${(S.brandColor || BRAND_COLORS[0]) === c ? ' on' : ''}" data-act="brandcol:${c.slice(1)}" style="background:${c}" aria-label="màu ${c}"></button>`).join('');
+  let h = own.length ? `<p>Bạn đang thuê <b>${own.map(b => escH(boothSlot(b))).join(', ')}</b> trong ${escH(CUR_EVENT.name)}. Mọi người chơi đều thấy tên này trên biển các gian của bạn.</p>` : '<p>Tên thương hiệu sẽ hiện trên gian khi bạn thuê được gian. Một người thuê được nhiều gian và nhiều ki-ốt.</p>';
   h += `<div class="field"><label for="optBrand"><b>Tên thương hiệu</b></label><input id="optBrand" maxlength="24" value="${escH(BO.draft != null ? BO.draft : (S.brand || ('Thương hiệu ' + S.name)))}"></div>`;
   h += `<div class="field"><b>Màu thương hiệu</b><div class="swatches">${cols}</div></div>`;
   h += '<button class="gbtn green" data-act="brandsave">Lưu tên thương hiệu</button>';
-  if (b || myKiosk()) h += '<button class="gbtn" data-act="bdopen">Trang trí gian hàng, ki-ốt</button>';
-  if (b) h += `<p style="opacity:.75">Thu nhập gian: +${fmt(boothIncomeOf(b))} xu mỗi phút khi bạn đang chơi trong sự kiện. Người khác có thể giành gian với giá ${fmt(boothPrice(b))} xu; khi đó bạn được hoàn ${fmt(Math.round(BOWN[b.id].price * BOOTH_REFUND))} xu.</p>`;
+  if (own.length) h += '<button class="gbtn" data-act="bdopen">Trang trí gian hàng, ki-ốt</button>';
+  own.forEach(b => { const o = BOWN[b.id], st = boothSt(b); h += `<p style="opacity:.75"><b>${escH(boothSlot(b))}</b>: ${st === 'lease' ? `+${fmt(boothIncomeOf(b))} xu mỗi phút khi bạn đang chơi · thuê tới ngày ${dayMon(leaseEnd(o) - 1000)} (còn ${leftTxt(leaseEnd(o) - srvNow())})` : `đã hết hạn thuê, đang đấu giá, còn ${leftTxt(auctEnd(o) - srvNow())} · lúc đấu giá gian không có thu nhập`}.</p>`; });
+  if (own.length) h += '<p style="opacity:.75">Hết hạn thì gian mở đấu giá 24 giờ, ai trả cao nhất thuê 30 ngày tiếp.</p>';
   return h;
 }
 /* thu nhập gian của mình mỗi phút khi đang chơi */
 function boothIncome(dt){
-  const own = myOwned(); if (!own.length) { BO.incomeT = 0; return; }
+  if (BO.next < Infinity && srvNow() >= BO.next) boothsApply(BO.raw);      /* tới mốc hết hạn thuê hoặc hết giờ đấu giá: tính lại trạng thái các gian */
+  else if (BO.stale){ BO.stT = (BO.stT || 0) + dt; if (BO.stT > 20){ BO.stT = 0; boothSettle(); } }
+  const own = myOwned().filter(b => boothSt(b) === 'lease'); if (!own.length) { BO.incomeT = 0; return; }      /* gian đang đấu giá không có thu nhập */
   BO.incomeT += dt; if (BO.incomeT < 60) return; BO.incomeT = 0;
   let tot = 0, far = true; for (const b of own){ const inc = boothIncomeOf(b); tot += inc; const f = boothFront(b, 1.5); floatText(f.x, b.y + 3.4, f.z, '+' + fmt(inc) + ' xu', '#ffd84a'); if (Math.hypot(P.x - b.x, P.z - b.z) <= 30) far = false; }
   give({ coins:tot }); S.stats.earned += tot;
@@ -5606,6 +5727,9 @@ function updateHud(){
   setText('evTimer', eventOn() ? 'Đang diễn ra ' + mmss(S.eventEnd - t) : t < S.eventReady ? 'Hồi ' + mmss(S.eventReady - t) : 'Sẵn sàng');
   const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : MAP_NAME); if (XMAS) chips.push('Giáng sinh an lành'); if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
+  if (BRANDS.length){ const tS = srvNow(), au = BRANDS.filter(b => !b.sponsor && BOWN[b.id] && boothSt(b) === 'auct');
+    if (au.length) chips.push('<b data-open="auct" class="chip" style="cursor:pointer">Đang đấu giá ' + (au.length === 1 ? escH(boothSlot(au[0])) : au.length + ' gian') + '</b>');
+    myOwned().forEach(b => { const o = BOWN[b.id], left = leaseEnd(o) - tS; if (left > 0 && left < 3 * 86400000) chips.push(boothSlot(b) + ' của bạn còn ' + (left >= 86400000 ? Math.ceil(left / 86400000) + ' ngày' : Math.ceil(left / 3600000) + ' giờ') + ' thuê'); }); }
   if (CLOUD.status) chips.push(escH(CLOUD.status));
   /* nút tài khoản trong cột nút (trên Vé Số): chỉ hiện khi có Firebase; chưa đăng nhập ghi "Đăng nhập", đã đăng nhập ghi "Tài khoản" */
   { const ak = !fbAuth ? 'x' : fbAuth.currentUser ? 'in' : 'out'; if (hudCache.acct !== ak){ hudCache.acct = ak; const ab = $('btnAcct'); ab.hidden = !fbAuth; ab.classList.toggle('in', ak === 'in'); setText('acctLbl', ak === 'in' ? 'Tài khoản' : 'Đăng nhập'); } }
@@ -5619,20 +5743,27 @@ function updateCtx(){
     /* gian trưng bày thương hiệu hoặc sân khấu chính */
     el.hidden = false;
     if (nearBooth){
-      const b = nearBooth, seen = !!S.brands[b.id], o = BOWN[b.id], u = myUid(), mine = !!(o && u && o.uid === u), key = 'booth:' + b.id + ':' + seen + ':' + (o ? o.uid + o.brand + o.price : '') + ':' + S.level + ':' + (S.coins >= (b.T ? boothPrice(b) : 0)) + ':' + !!u + ':' + (b.T ? boothDc(b).join('') : '') + ':' + (o && boothHidden(b, o) ? 'h' : '');
+      const b = nearBooth, seen = !!S.brands[b.id], o = BOWN[b.id], u = myUid(), mine = !!(o && u && o.uid === u), st = b.sponsor ? '' : boothSt(b), tN = srvNow(),
+        key = 'booth:' + b.id + ':' + seen + ':' + (o ? o.uid + o.brand + o.s : '') + ':' + st + ':' + (o && o.bid ? o.bid.uid + o.bid.amt : '') + ':' + (o ? Math.ceil(((st === 'auct' ? auctEnd(o) : leaseEnd(o)) - tN) / 60000) : 0) + ':' + S.level + ':' + (b.T ? S.coins >= (st === 'auct' ? minBid(b) : b.T.price) : 0) + ':' + !!u + ':' + (b.T ? boothDc(b).join('') : '') + ':' + (o && boothHidden(b, o) ? 'h' : '');
       if (ctxKey !== key){ ctxKey = key; $('cName').textContent = b.name;
         const visit = (seen || b.kiosk) ? '' : '<button class="gbtn" data-act="boothvisit">Tham quan<small>+200 xu · +10 EXP</small></button>';
         if (b.sponsor){ $('cLv').textContent = 'Nhà tài trợ · ' + CUR_EVENT.name; $('cStats').innerHTML = '<b>' + escH(b.tag) + '</b><br>' + escH(b.desc); $('cBtns').innerHTML = visit || '<button class="gbtn" disabled>Đã tham quan ✓<small>Cảm ơn bạn đã ghé</small></button>'; }
         else {
-          const T = b.T, price = boothPrice(b);
+          const T = b.T, G = b.kiosk ? 'ki-ốt' : 'gian', who = o ? (boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')) : '';
           $('cLv').textContent = (b.kiosk ? 'Quầy cố định' : 'Gian ' + T.name) + ' · ' + CUR_EVENT.name;
-          $('cStats').innerHTML = mine ? `${b.kiosk ? 'Ki-ốt' : 'Gian'} của bạn · thu nhập <b>+${fmt(boothIncomeOf(b))} xu/phút</b> · trang trí ${boothDc(b).length}/${BD_ITEMS.length} món (+${Math.round(boothBonus(b) * 100)}%)<br>Người khác giành được với giá ${fmt(price)} xu (bạn được hoàn ${fmt(Math.round(o.price * BOOTH_REFUND))} xu)`
-            : o ? `Chủ gian: <b>${boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')}</b> · đã trả ${fmt(o.price)} xu<br>Giành lại gian: <b>${fmt(price)} xu</b> · cần cấp ${T.lv}`
-            : `Còn trống · cần <b>cấp ${T.lv}</b><br>Giá: <b>${fmt(price)} xu</b> · thu nhập +${fmt(T.income)} xu/phút trong sự kiện`;
-          const ok = S.level >= T.lv && S.coins >= price;
-          const buy = (mine && b.kiosk) ? '<button class="gbtn green" data-act="boothdeco">Trang trí ki-ốt<small>Mua đồ bày cho đẹp · +5% mỗi món</small></button><button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ki-ốt</small></button>' : mine ? '<button class="gbtn green" data-act="boothdeco">Trang trí gian<small>Mua đồ bày cho đẹp · +5% mỗi món</small></button><button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển gian</small></button>'
-            : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="boothbuy">${b.kiosk ? (o ? 'Mua lại ki-ốt' : 'Đăng ký mua ki-ốt') : (o ? 'Giành gian' : 'Mua gian')}<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : fmt(price) + ' xu'}</small></button>`;
-          $('cBtns').innerHTML = buy + visit + ((o && !mine && u && u !== 'local') ? '<button class="gbtn" data-act="boothmod">Báo cáo · Chặn<small>Tên hoặc trang trí không phù hợp</small></button>' : '');
+          let info, btn;
+          if (st === 'free'){ const ok = S.level >= T.lv && S.coins >= T.price;
+            info = `Còn trống · cần <b>cấp ${T.lv}</b><br>Thuê 30 ngày: <b>${fmt(T.price)} xu</b> · thu nhập +${fmt(T.income)} xu/phút trong sự kiện` + (EV_END && EV_END < tN + LEASE_MS ? `<br>${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện` : '');
+            btn = `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="boothbuy">Thuê ${G} 30 ngày<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : fmt(T.price) + ' xu'}</small></button>`; }
+          else if (st === 'lease'){ const left = leftTxt(leaseEnd(o) - tN), day = dayMon(leaseEnd(o) - 1000);
+            info = mine ? `${b.kiosk ? 'Ki-ốt' : 'Gian'} của bạn · thu nhập <b>+${fmt(boothIncomeOf(b))} xu/phút</b> · trang trí ${boothDc(b).length}/${BD_ITEMS.length} món (+${Math.round(boothBonus(b) * 100)}%)<br>Thuê tới ngày <b>${day}</b> (còn ${left}); hết hạn thì mở đấu giá 24 giờ`
+              : `Người thuê: <b>${who}</b> · tới ngày ${day} (còn ${left})<br>Hết hạn sẽ đấu giá 24 giờ · khởi điểm ${fmt(T.price)} xu · cần cấp ${T.lv}`;
+            btn = mine ? `<button class="gbtn green" data-act="boothdeco">Trang trí ${G}<small>Mua đồ bày cho đẹp · +5% mỗi món</small></button><button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ${G}</small></button>` : ''; }
+          else { const need = minBid(b), top = !!(o.bid && o.bid.uid === u), ok = S.level >= T.lv && S.coins >= need - (top ? o.bid.amt : 0);
+            info = `<b>Đang đấu giá</b> · còn ${leftTxt(auctEnd(o) - tN)}<br>${o.bid ? `Giá đang dẫn: <b>${fmt(o.bid.amt)} xu</b> (${top ? 'bạn' : escH(o.bid.name || 'Người chơi')})` : `Chưa ai trả giá · khởi điểm <b>${fmt(T.price)} xu</b>`}<br>${mine ? 'Gian của bạn đã hết hạn thuê' : 'Vừa hết hạn thuê: ' + who} · người trả cao nhất thuê 30 ngày`;
+            btn = `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="auctopen">${top ? 'Bạn đang dẫn đầu' : 'Trả giá'}<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : (top ? 'nâng giá từ ' : 'từ ') + fmt(need) + ' xu'}</small></button>` + (mine ? `<button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ${G}</small></button>` : ''); }
+          $('cStats').innerHTML = info;
+          $('cBtns').innerHTML = btn + visit + ((o && !mine && u && u !== 'local') ? '<button class="gbtn" data-act="boothmod">Báo cáo · Chặn<small>Tên hoặc trang trí không phù hợp</small></button>' : '');
         }
       }
     } else {
@@ -5692,7 +5823,7 @@ $('cBtns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
   if (a && a.indexOf('rd') === 0){ rideAct(a); updateHud(); updateCtx(); return; }
   if (FARM && !nearId && a && a.indexOf('fm') === 0){ farmCtxAct(a); updateHud(); updateCtx(); return; }
-  if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') buyBooth(); else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') openModal('bdeco'); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
+  if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') rentBooth(); else if (a === 'auctopen'){ BO.auId = nearBooth && nearBooth.id; BO.bidDraft = 0; openModal('auct'); } else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') openModal('bdeco'); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
   if (a === 'serve') serveNow(nearId); else if (a === 'restock') restock(nearId); else if (a === 'upgrade') upgrade(nearId); else if (a === 'buy') buyStall(nearId); else if (a === 'staff') hireStaff(nearId); else if (a === 'deco'){ decoId = nearId; dcDraft = null; openModal('deco'); }
   updateHud(); updateCtx();
 });
@@ -5708,7 +5839,7 @@ $('qGo').addEventListener('click', () => {
 
 /* ================= Hộp thoại ================= */
 let modalType = null, resetAsk = false;
-const TITLES = { look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
+const TITLES = { look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', auct:'Đấu Giá Gian Hàng', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
 function openModal(type){ modalType = type; resetAsk = false; $('mTitle').textContent = TITLES[type]; $('modal').hidden = false; renderModal(); }
 function closeModal(){ if (modalType === 'look') lookViewOff(); $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
 /* ===== Chọn ngoại hình nhân vật: trang phục, tóc, mũ, phụ kiện, màu. Xem thử bằng một khung 3D riêng trong bảng chọn ===== */
@@ -5829,7 +5960,7 @@ function renderModal(){
   } else if (modalType === 'account'){
     h += acctHtml(false) || '<p>Bản này không có đăng nhập: tiến trình lưu tự động trên trình duyệt này.</p>';
   } else if (modalType === 'hunt'){
-    h += CUR_EVENT ? row('Gian hàng thương hiệu · ' + CUR_EVENT.name, `12 gian ở trung tâm sân dưới: 2 gian Kim Cương cạnh sân khấu (cấp 20), 4 gian Vàng (cấp 15), 2 gian Bạc (cấp 12) và 4 gian nhà tài trợ. ${myBooth() ? 'Gian của bạn: <b>' + escH(myBooth().name) + '</b>.' : 'Bạn chưa có gian.'}`, '') : row('Gian hàng thương hiệu', 'Chỉ dựng khi có sự kiện. ' + (nextEvent() ? 'Sự kiện tới: <b>' + nextEvent().e.name + '</b> từ ' + nextEvent().date.toLocaleDateString('vi-VN') + '.' : ''), '');
+    h += CUR_EVENT ? row('Gian hàng thương hiệu · ' + CUR_EVENT.name, `12 gian ở trung tâm sân dưới: 2 gian Kim Cương cạnh sân khấu (cấp 20), 4 gian Vàng (cấp 15), 2 gian Bạc (cấp 12) và 4 gian nhà tài trợ. ${myOwned().length ? 'Gian của bạn: <b>' + myOwned().map(b => escH(boothSlot(b))).join(', ') + '</b>.' : 'Bạn chưa có gian.'} Một người thuê được nhiều gian.`, '') : row('Gian hàng thương hiệu', 'Chỉ dựng khi có sự kiện. ' + (nextEvent() ? 'Sự kiện tới: <b>' + nextEvent().e.name + '</b> từ ' + nextEvent().date.toLocaleDateString('vi-VN') + '.' : ''), '');
     h += row('Đố Vui Đà Lạt · ' + dvRank(dvKnown()), `5 thẻ nhỏ được giấu quanh quảng trường, nhặt xong sẽ có thẻ mới ở chỗ khác. Đã biết ${dvKnown()}/${DV_N} câu.<span class="pbar"><i style="width:${dvKnown() / DV_N * 100}%"></i></span>`, '');
     h += row(STAGE_NAME + ' · ' + STAGE_HOST, `${MAP === 'cho' ? 'Sân khấu trên quảng trường trước Rạp Hòa Bình (Khu Hòa Bình).' : MAP === 'ho' ? 'Sân khấu trên Quảng trường Lâm Viên, giữa Nụ Atisô và Hoa Dã Quỳ.' : 'Sân khấu chính giữa sân dưới, trước cầu thang lớn.'} Đang diễn: ${curSong().title}. Đã cổ vũ ${S.stats.cheers || 0} tiết mục.`, '');
     h += '<p>Đi khắp quảng trường để nhặt vật phẩm phát sáng. Chúng hiện thành chấm màu trên bản đồ nhỏ, vòng trắng chỉ vật phẩm gần nhất của nhiệm vụ đang theo. Hoa, quả thông, atiso và hộp quà sẽ mọc lại sau một lúc.</p>';
@@ -5866,6 +5997,8 @@ function renderModal(){
     h += dcRender();
   } else if (modalType === 'brand'){
     h += brandRender();
+  } else if (modalType === 'auct'){
+    h += auctRender();
   } else if (modalType === 'mod'){
     h += modRender();
   } else if (modalType === 'players'){
@@ -5929,6 +6062,9 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'bdname'){ openModal('brand'); return; }
   else if (a === 'bdopen'){ BO.draft = null; openModal('bdeco'); return; }
   else if (a === 'brandsave'){ saveBrand(); return; }
+  else if (a === 'auctsel'){ BO.auId = id; BO.bidDraft = 0; }
+  else if (a === 'bidset'){ BO.bidDraft = +id || 0; }
+  else if (a === 'bidgo'){ const bb = BRANDS.find(x => x.id === BO.auId), v = +(($('optBid') || {}).value || 0); BO.bidDraft = v; placeBid(bb, v).then(ok => { if (ok) BO.bidDraft = 0; if (modalType === 'auct') renderModal(); updateCtx(); }); return; }
   else if (a === 'rep'){ reportBooth(+id); return; }
   else if (a === 'repundo'){ const mb = BRANDS.find(x => x.id === BO.modId), mo = mb && BOWN[mb.id]; if (mo){ delete S.reported[repKey(mb, mo)]; modRefresh(mo.uid); } }
   else if (a === 'modblk'){ const mb = BRANDS.find(x => x.id === BO.modId), mo = mb && BOWN[mb.id]; if (mo) blockPlayer(mo.uid, mo.owner); }
@@ -6035,7 +6171,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 Object.assign(window.__game, { danceStart, DANCE, where:() => ({ x:P.x, y:P.y, z:P.z, h:P.h }), RIG, RIG_P, RIG_NPC, rigMake, rigSpot, SK, SK_P, stageFx, skDeck, LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
