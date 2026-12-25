@@ -47,6 +47,10 @@ _fm=B.rast(unary_union([LV.fp,LV.front_zone])); _dp=ndimage.distance_transform_e
 LV.L0=L0; LV.yoff=L0+0.10-0.84                          # sân dưới của mô hình (0,84) ngang mặt vỉa hè map hồ
 log('cao độ mặt đường trước quảng trường %.2f; nâng mô hình %.2f'%(L0,LV.yoff))
 R=B.regions(Hl,first=[('lvbase',LV.fp)],extra_ped=[LV.apron]); log('vùng',len(R))
+# cầu Ông Đạo (cau.py): R, G, LR… vẫn là các vùng cũ, dùng cho mọi bước bố trí vật để phần còn lại của bản đồ không đổi;
+# R2, G2 là mặt đất có cầu (nước sát vỉa hè phía hồ, bể tiêu năng phía hạ lưu), dùng để ghi tệp và chặn đi lại
+import cau
+CAU=cau.plan(); R2=B.regions(Hl,first=[('lvbase',LV.fp)],extra_ped=[LV.apron]+CAU['links'],extra_water=CAU['water'],cut_ped=CAU['cut'])
 noise=np.clip(ndimage.gaussian_filter(rng.normal(size=(B.NZ,B.NX)),6)*9+ndimage.gaussian_filter(rng.normal(size=(B.NZ,B.NX)),1.2)*1.2,-1.6,1.6)
 G,kb,info=M.ground(Hl,R,noise); TV,TT,labt=info['TV'],info['TT'],info['lab']; log('mặt đất',info['nv'],'đỉnh',info['nt'],'tam giác; bó vỉa',info['kerb'],'kè',info['shore'])
 LABS=sorted(set(labt)); LID={l:i+1 for i,l in enumerate(LABS)}
@@ -54,6 +58,11 @@ lr=Image.new('L',(B.NX,B.NZ),0); dr=ImageDraw.Draw(lr)
 for t in range(len(TT)): dr.polygon([(TV[v,0]-B.X0,TV[v,1]-B.Z0) for v in TT[t]],fill=LID[labt[t]])
 LR=np.array(lr); isl=lambda *ls: np.isin(LR,[LID[l] for l in ls if l in LID])
 def lab_at(x,z): i=int(round(x-B.X0)); j=int(round(z-B.Z0)); return LABS[LR[j,i]-1] if 0<=i<B.NX and 0<=j<B.NZ and LR[j,i] else ''
+M.WLEV=[(CAU['basin'],cau.BASIN_Y)]; G2,kb2,info2=M.ground(Hl,R2,noise)
+_l2=Image.new('L',(B.NX,B.NZ),0); _d2=ImageDraw.Draw(_l2); _I2={l:i+1 for i,l in enumerate(sorted(set(info2['lab'])))}
+for t in range(len(info2['TT'])): _d2.polygon([(info2['TV'][v,0]-B.X0,info2['TV'][v,1]-B.Z0) for v in info2['TT'][t]],fill=_I2[info2['lab'][t]])
+CAUW=(np.array(_l2)==_I2['water'])&~isl('water')&B.rast(CAU['zone'].buffer(3))      # ô lưới nay là nước (chỉ xét quanh cầu)
+log('cầu Ông Đạo: lý trình tim cầu %.1f m trên đoạn dài %.0f m; mặt đất mới %d tam giác; %d ô thành nước'%(CAU['s0'],CAU['L'],info2['nt'],CAUW.sum()))
 from matplotlib.tri import Triangulation, LinearTriInterpolator
 _it=LinearTriInterpolator(Triangulation(TV[:,0],TV[:,1],TT),B.bil(Hl,TV[:,0],TV[:,1]))
 _gx,_gz=np.meshgrid(B.X0+np.arange(B.NX,dtype=float),B.Z0+np.arange(B.NZ,dtype=float)); _hb=_it(_gx,_gz); HB=np.where(np.ma.getmaskarray(_hb),Hl,np.ma.filled(_hb,0.0)); del _gx,_gz,_hb
@@ -189,19 +198,7 @@ for r in B.ROADS:
             a=rng.uniform(0,6.28); rr=rad*math.sqrt(rng.random()); q=(c3[0]+rr*math.cos(a),c3[1]+rr*math.sin(a))
             if lab_at(*q) not in ('carr','walk',''): flowers[FK[int(rr/rad*2.99+k%2)%6]].append([round(q[0],2),round(hy(*q),2),round(q[1],2),round(rng.uniform(0,6.28),2),round(rng.uniform(0.45,0.62),2)])
         add_lamp(c3)
-nrail=0
-for r in B.ROADS:
-    if r['c']=='s' and not r['rb'] and r['ls'].within(box(-840,538,-742,628)):
-        L=r['ls'].length
-        for sg in (-1,1):
-            prev=None
-            for s_ in np.arange(0,L+0.01,2.5):
-                p=np.array(r['ls'].interpolate(min(s_,L)).coords[0]); q=np.array(r['ls'].interpolate(min(s_+0.5,L)).coords[0]); t=q-p
-                if np.hypot(*t)<1e-6: q=np.array(r['ls'].interpolate(max(s_-0.5,0)).coords[0]); t=p-q
-                t/=np.hypot(*t); n=np.array([-t[1],t[0]])*sg; m_=march(p,n,('walk',),maxd=14.0); e=None if m_ is None else p+n*(m_[1]-0.45)
-                if prev is not None and e is not None and np.hypot(*(e-prev))<4.5: U.parapet(buf(*e),prev,e,hy(*prev),hy(*e),n,h=1.0); nrail+=1
-                prev=e
-log('lan can cầu Ông Đạo',nrail)
+ncau,CAU_RAILS=cau.build(CAU,buf,buf2,hy); log('cầu Ông Đạo: %d nhịp lan can, %d đoạn chặn'%(ncau,len(CAU_RAILS)))
 chk('ongdao','Cầu Ông Đạo','Cây cầu kiêm đập giữ nước tạo nên hồ Xuân Hương, nối khu Chợ Đà Lạt với đường quanh hồ.',-779,571)
 chk('doicu','Đồi Cù','Đồi cỏ thoai thoải bên bờ bắc hồ, nay là sân golf Đà Lạt.',-60,330)
 chk('yersin','Công viên Yersin','Công viên bên bờ nam hồ, mang tên bác sĩ Alexandre Yersin.',215,640)
@@ -286,7 +283,7 @@ _t1=tufts('grass',_gr&~_golf&(dl<60),1/14,0.35,0.6,9000)
 _t2=tufts('bush',_gr&~_golf&(dl>2)&(dl<60),1/150,0.7,1.2,1600)
 _t3=tufts('plant',_gr&~_golf&(dl>2)&(dl<40),1/260,0.5,0.9,900)
 log('cỏ %d, bụi %d, cây bụi lá %d'%(_t1,_t2,_t3))
-blk=isl('water')|(LR==0)|tall
+blk=isl('water')|(LR==0)|tall|CAUW
 # quảng trường: không đi vào được trong map hồ, trừ dải sân sát mép trước (bước qua vạch ZIN là game chuyển sang map Quảng trường)
 _gx,_gz=np.meshgrid(B.X0+np.arange(B.NX,dtype=float),B.Z0+np.arange(B.NZ,dtype=float)); inb=isl('lvbase')
 _hv,_lx,_lz=lvx.sample(LV,LV.h,LV.walk,_gx[inb],_gz[inb]); _tv,_,_=lvx.sample(LV,LV.top,LV.tok,_gx[inb],_gz[inb])
@@ -325,6 +322,9 @@ def reach_from(okm,hc,sj,si):
     return (lab==lab[idx[sj,si]]).reshape(okm.shape)&okm
 # cao độ lưu thưa 2 m: ô bị chặn lấy cao độ ô đi được gần nhất để nội suy không kéo mép đường, mép cầu xuống đáy hồ
 _,(nj,ni)=ndimage.distance_transform_edt(blk,return_indices=True); hfill=hw_[nj,ni]
+# mặt hồ trước cầu Ông Đạo: game coi ô chặn có cao độ <= 1,42 m liền với bến là mặt hồ thuyền chạy được. Ô nước lấy cao độ ô đi được gần nhất,
+# nay là vỉa hè cầu (1,46 m) thay cho bờ cỏ cũ (1,38–1,41 m), nên ghi thấp xuống để thuyền vẫn vào được gần cầu như trước
+_ci=(CAUW|isl('water'))&B.rast(CAU['lakeside']); hfill[_ci]=np.minimum(hfill[_ci],1.38)
 h2=np.round(hfill[::2,::2]*100).astype('<i2')
 def up2(a,nz,nx):                                       # đúng phép nội suy mà game dùng khi nạp
     a=a.astype(np.float64); fj=np.arange(nz)/2; fi=np.arange(nx)/2; j0=np.minimum(a.shape[0]-1,fj.astype(int)); j1=np.minimum(a.shape[0]-1,j0+1); i0=np.minimum(a.shape[1]-1,fi.astype(int)); i1=np.minimum(a.shape[1]-1,i0+1)
@@ -401,6 +401,8 @@ def _spot(id_,x,z):
     if id_=='h_thuyta' and reach[j-2:j+3,i-2:i+3].all(): TAKEN.append((x,z)); return (x,z)
     return open_spot(x,z,CKL,half=3,rmax=160)
 for id_,name,desc,x,z in CHKREQ: q=_spot(id_,x,z); CHK.append(dict(x=round(float(q[0]),1),z=round(float(q[1]),1),y=0.0,id=id_,name=name,desc=desc))
+for c_ in CHK:
+    if c_['id']=='h_ongdao': c_['x'],c_['z']=round(float(CAU['check'][0]),1),round(float(CAU['check'][1]),1)      # điểm check-in đứng trên vỉa hè giữa cầu, phía hồ
 W['spawn']=P3(sp); pq=open_spot(sp[0]+13,sp[1],half=3); W['portal']=P3(pq)
 W['audience']=[]; W['booths']=[]                       # sân khấu và gian thương hiệu nằm ở map Quảng trường
 vg=[c_ for c_ in CHK if c_['id']=='h_vuonhoa']
@@ -465,6 +467,14 @@ for r in B.ROADS:
         if L>e[2]: e[2]=L; e[1]=r['ls'].interpolate(L/2).coords[0]
 W['streets']=[dict(n=k,x=round(v[1][0]),z=round(v[1][1])) for k,v in sorted(sl.items(),key=lambda t:-t[1][0])[:16] if v[0]>=180]
 log('tên đường',[d_['n'] for d_ in W['streets']])
+# cầu Ông Đạo: bỏ cây, đèn, cỏ, bụi, thông nằm ở chỗ nay là nước
+_cz=CAU['zone'].buffer(1.2); _czb=_cz.bounds
+def _inz(x,z): return _czb[0]<=x<=_czb[2] and _czb[1]<=z<=_czb[3] and _cz.contains(Point(x,z))
+_n0=(len(trees),len(pines),sum(len(v_) for v_ in W['flowers'].values()))
+trees[:]=[t_ for t_ in trees if not _inz(t_['x'],t_['z'])]; lamps[:]=[l_ for l_ in lamps if not CAU['zone'].contains(Point(l_['x'],l_['z']))]; pines[:]=[p_ for p_ in pines if not _inz(p_[0],p_[1])]
+for k_ in list(W['flowers']): W['flowers'][k_]=[f_ for f_ in W['flowers'][k_] if not _inz(f_[0],f_[2])]
+tall&=~CAUW
+log('cầu Ông Đạo: bỏ %d cây, %d thông, %d cỏ/bụi/hoa nằm trong vùng nước mới'%(_n0[0]-len(trees),_n0[1]-len(pines),_n0[2]-sum(len(v_) for v_ in W['flowers'].values())))
 W['pines']=[v for p_ in pines for v in p_]
 # ---------- băng ghế ven hồ (bố trí lại 21.12.2026) ----------
 # Trước đây ghế đặt trên dải vỉa hè đầu tiên gặp được khi đi từ vòng hồ ra phía nước. Ở nửa chu vi, dải đó là vỉa hè phía trong (bên kia lòng đường),
@@ -500,7 +510,10 @@ def _lake_edge(p,n):
 # chỗ ghế phải tránh: cây, thông, đèn, bụi; điểm check-in, quầy, chỗ xuất hiện, cổng; công trình; bến thuyền và điểm thuê xe (benthuyen.py chọn sau bước này, đây là kết quả hiện tại)
 _BT=[(-396,597),(-624,341),(23,527),(89,233),(520,-482),(-330,676),(-45,613),(-654,341),(-92,269),(518,-523),
      (-813,528),(-598,594),(240,499),(372,229),(512,-79),(670,-375),(798,-645),(292,-376),(308,-124),(174,144),(-384,373)]      # 5 bến, 5 điểm thuê xe đầu, 11 điểm thuê xe thêm 21.12.2026
-_KEEP=[(x_,z_,10.0) for x_,z_ in _BT]+[(c_['x'],c_['z'],6.0) for c_ in CHK]+[(v_['x'],v_['z'],7.0) for v_ in W['stalls'].values()]+[(W['spawn']['x'],W['spawn']['z'],8.0),(W['portal']['x'],W['portal']['z'],8.0),(W['balloon']['x'],W['balloon']['z'],3.0),(W['man']['x'],W['man']['z'],3.0)]
+# quầy h_xedap: trước khi có cầu Ông Đạo bước trên đặt nó ở (-790.3, 570.7), nay chỗ đó là nước nên nó dời đi; vị trí quầy trong game do tools/kiot/dat_quay.py
+# quyết định, ở đây chỉ dùng để tránh ghế, nên giữ điểm cũ để ghế ngoài khu cầu không đổi chỗ
+_STK=dict(W['stalls']); _STK['h_xedap']=dict(x=-790.3,z=570.7)
+_KEEP=[(x_,z_,10.0) for x_,z_ in _BT]+[(c_['x'],c_['z'],6.0) for c_ in CHK]+[(v_['x'],v_['z'],7.0) for v_ in _STK.values()]+[(W['spawn']['x'],W['spawn']['z'],8.0),(W['portal']['x'],W['portal']['z'],8.0),(W['balloon']['x'],W['balloon']['z'],3.0),(W['man']['x'],W['man']['z'],3.0)]
 _TR=np.array([[t_['x'],t_['z']] for t_ in trees]); _PN=np.array([[p_[0],p_[1]] for p_ in pines]); _LM=np.array([[l_['x'],l_['z']] for l_ in lamps]); _SM=np.array([[f_[0],f_[2]] for k_ in ('bush','plant') for f_ in W['flowers'].get(k_,[])]+[[1e9,1e9]])
 _SOLID=unary_union(list(SOL)+[LV.fp])
 def _near(A,x,z,r): return bool((np.hypot(A[:,0]-x,A[:,1]-z)<r).any())
@@ -515,6 +528,7 @@ def _bench_at(s_):
     ax=pts[1]-pts[0]; ax=ax/np.hypot(*ax); fc=np.array([-ax[1],ax[0]])
     if np.dot(fc,n)<0: fc=-fc
     c=(pts[0]+pts[1])/2+fc*off
+    if _inz(c[0],c[1]): return None                    # chỗ nay là nước dưới cầu Ông Đạo
     if any(_lab_pt(*(c+ax*u_+fc*v_)) not in _SOFT for u_ in (-0.92,0.0,0.92) for v_ in (-0.26,0.3)): return None     # cả thân ghế nằm trên cỏ
     if _near(_TR,c[0],c[1],1.9) or _near(_PN,c[0],c[1],2.2) or _near(_LM,c[0],c[1],1.6) or _near(_SM,c[0],c[1],1.1): return None
     if any(math.hypot(c[0]-x_,c[1]-z_)<r_ for x_,z_,r_ in _KEEP) or _SOLID.distance(Point(*c))<2.0: return None
@@ -527,6 +541,7 @@ for i_,s in enumerate(np.arange(0,RING.length,8.0)):
         if got and all(math.hypot(got[0][0]-b_[0],got[0][1]-b_[1])>24 for b_ in benches):
             c,ax,fc=got; ax=ax if (-ax[1]*fc[0]+ax[0]*fc[1])<0 else -ax      # U.bench đặt tựa lưng về phía (-ax_z, ax_x): chọn chiều ax để tựa lưng quay về lối đi, mặt quay ra hồ
             U.bench(buf(c[0],c[1]),c[0],c[1],hy(c[0],c[1]),ax); benches.append((float(c[0]),float(c[1]),float(ax[0]),float(ax[1]))); break
+W['rails']=CAU_RAILS                                  # lan can cầu Ông Đạo và quanh bể: game chặn bằng chuỗi vòng tròn dọc từng đoạn
 W['benches']=[[round(v_,2) for v_ in b_] for b_ in benches]      # game dùng để chặn đi xuyên qua ghế
 log('băng ghế ven hồ',len(benches))
 W.update(nx=B.NX,nz=B.NZ,x0=B.X0,z0=B.Z0,step=1.0,h2=base64.b64encode(h2.tobytes()).decode(),h2nx=int(h2.shape[1]),h2nz=int(h2.shape[0]),blk=rle(blk),bld=rle(tall))
@@ -535,7 +550,7 @@ MC={'water':(86,150,214),'carr':(124,126,132),'walk':(214,206,190),'ped':(226,21
 mini=np.zeros((B.NZ,B.NX,3),np.uint8)+np.array([134,176,104],np.uint8)
 for l,cc in MC.items():
     if l in LID: mini[LR==LID[l]]=cc
-mini[np.array(sm)>0]=(196,150,120)
+mini[np.array(sm)>0]=(196,150,120); mini[CAUW]=MC['water']
 if 'lvbase' in LID:
     mini[LR==LID['lvbase']]=(226,216,196); _mi=Image.fromarray(mini); _d=ImageDraw.Draw(_mi)
     for (cx_,cz_),r_,col_ in ((lvx.DQ,21,(236,190,40)),(lvx.AT,11,(70,150,170))):
@@ -545,6 +560,7 @@ mi=Image.fromarray(mini).resize((B.NX//2,B.NZ//2),Image.BOX).quantize(32,method=
 open(os.path.join(OUT,'world_ho.js'),'w',encoding='utf-8').write('window.WORLD='+json.dumps(W,ensure_ascii=False,separators=(',',':'))+';')
 mi.convert('RGB').save('/tmp/ho_mini.png')
 # ---------- GLB ----------
+G,kb=G2,kb2                                            # mặt đất, bó vỉa và kè ghi ra tệp: bản có cầu Ông Đạo
 uv0=tile_uv(PLAIN,.5,.5); meshes=[]; g=G['ground']; cen=g['P'][g['I']].mean(1); ch=M.chunk_of(cen[:,0],cen[:,2])
 for c_ in np.unique(ch):
     I=g['I'][ch==c_]; uq,inv=np.unique(I,return_inverse=True); meshes.append(dict(name=f'ground_{c_}',mat=1,P=g['P'][uq],N=g['N'][uq],UV=np.tile(uv0,(len(uq),1)),C=g['C'][uq],I=inv.reshape(-1,3)))

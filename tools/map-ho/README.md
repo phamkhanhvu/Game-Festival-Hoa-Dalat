@@ -45,7 +45,7 @@ Dựng theo ảnh chụp thật (7 ảnh, tháng 11/2026), kích thước ước
 ## Các bước trong `gen_ho.py`
 1. `ho_base.build_height`: mặt cao độ liên tục; `ho_base.regions`: chia mặt bằng thành các vùng có nhãn (nước, lòng đường, vỉa hè, lối đi, nhà, công viên, sân golf…).
 2. `ho_mesh.ground`: tam giác hoá có ràng buộc theo ranh vùng; mọi vùng không phải lòng đường cao hơn mặt nhựa 10 cm (có mặt bó vỉa); mép nước có kè đá.
-3. Nhà OSM + nhà lấp (`ho_build`), đèn, cây hoa, vạch đường, lan can, công trình mốc, thiên nga đạp nước, thông, bồn hoa; băng ghế đặt sau cùng (xem mục "Băng ghế ven hồ").
+3. Nhà OSM + nhà lấp (`ho_build`), đèn, cây hoa, vạch đường, lan can, cầu Ông Đạo (`cau.py`, xem mục cuối), công trình mốc, thiên nga đạp nước, thông, bồn hoa; băng ghế đặt sau cùng (xem mục "Băng ghế ven hồ").
 4. Lưới đi lại 1 m: cao độ nội suy từ đúng lưới tam giác mặt đất, lưu thưa 2 m (`h2`), ô chặn và ô có vật cao lưu dạng độ dài loạt (`blk`, `bld`).
    Kiểm tra loang từ điểm xuất phát với bậc tối đa 52 cm như trong game.
 5. Ghi `ho.glb` (mặt đất chia 4×4 ô, vật thể chia 4×4 ô, mặt nước, dải đất nối ra chân trời) và `world_ho.js`.
@@ -106,3 +106,28 @@ Anh Vũ báo: đang thuê xe, thoát ra vào lại thì mất xe, đi bộ giữ
 
 Đã thử trong máy: thuê xe máy ở điểm Công viên Yersin bằng nút trên bảng (trừ 800 xu), tải lại trang vẫn ngồi xe đúng chỗ cũ và không bị trừ tiền lần nữa; sang map Chợ vẫn có xe; sang Quảng trường thì đi bộ,
 quay lại Chợ có xe; bấm Trả xe rồi tải lại thì đi bộ. Có đường từ chỗ xuất hiện tới cả 16 điểm.
+
+## Cầu Ông Đạo (dựng lại 25.12.2026, `cau.py`)
+
+Trước đây đoạn Trần Quốc Toản giữa hai bùng binh chỉ là đường đắp: hai bên có tường thấp chạy dích dắc theo mép vỉa hè (dò theo lưới nhãn 1 m nên gãy khúc), người đi xuyên qua được,
+sau tường phía hồ còn một dải cỏ có cây, ghế và điểm check-in rồi mới tới nước, nên không ra hình cây cầu. Nay:
+
+- **Vị trí và kích thước**: cầu dài 40 m, tim cầu ở chỗ đoạn suối chui cống trong OSM cắt qua tim đường (lý trình 58,2 m trên đoạn dài 117 m, khoảng (-791, 583)).
+  Bề ngang giữ nguyên mặt đường 12 m và hai vỉa hè 3,5 m. Vị trí lấy theo OSM; hình dáng cầu (lan can con tiện, vòm cống, bể) là dựng ước lượng, không đo từ cầu thật.
+- **Phía hồ**: mặt hồ ăn vào sát mép vỉa hè suốt chiều dài cầu (`plan()['inlet']`, loe thêm 7 m mỗi bên khi ra tới mặt hồ), bỏ đoạn lối dạo ven hồ nằm trong đó.
+- **Phía hạ lưu**: bể tiêu năng 40 m × 13,5 m thấp hơn mặt hồ 1,2 m (`plan()['basin']`, `ho_mesh.WLEV`), vách kè đá, lan can trắng ba phía, cửa cống ở vách cuối.
+  Lối lát song song bị bể cắt ngang, hai đầu có đoạn lát nối lối đó lên vỉa hè (`plan()['links']`).
+- **Trên cầu**: lan can con tiện hai bên (8 nhịp mỗi bên, trụ lớn cách nhịp có đèn lồng), gờ mặt cầu, bốn trụ pin và ba vòm cống mỗi mặt đập, ba dòng tràn đổ xuống bể.
+- **Cách ghép vào `gen_ho.py`**: mọi bước bố trí vật (đèn, cây, cỏ, ghế, điểm mốc) vẫn chạy trên các vùng cũ `R`, nên ngoài khu cầu không vật nào đổi chỗ. Riêng mặt đất ghi ra tệp
+  dùng các vùng mới `R2` (`ho_base.regions(..., extra_water, cut_ped)`); ô lưới nay là nước (`CAUW`, 794 ô) bị chặn; cuối cùng bỏ 9 cây, 41 khóm cỏ/bụi và 1 băng ghế nằm trong vùng nước mới.
+  Điểm check-in `h_ongdao` dời lên vỉa hè giữa cầu phía hồ (-787,1; 577,6).
+- **Chặn đi lại**: `world_ho.js` có thêm `rails` (5 đoạn `[x0, z0, x1, z1]`: hai lan can cầu, ba cạnh lan can quanh bể); `index.html` rải vòng chặn bán kính 0,22 m mỗi 0,4 m dọc từng đoạn.
+- **Thuyền**: game coi ô chặn có cao độ ≤ 1,42 m liền với bến là mặt hồ thuyền chạy được, mà ô nước lấy cao độ ô đi được gần nhất (nay là vỉa hè cầu 1,46 m thay cho bờ cỏ 1,38–1,41 m).
+  Vì vậy ô nước trước cầu (`plan()['lakeside']`) được ghi không quá 1,38 m; thuyền vào được tới cách lan can chừng 3–5 m như với các bờ khác, không vào bể.
+- **Băng ghế**: bước đặt quầy trong `gen_ho.py` nay dời quầy `h_xedap` khỏi chỗ đã thành nước; vị trí quầy trong game do `tools/kiot/dat_quay.py` quyết định, nên phần tránh ghế vẫn dùng điểm cũ
+  (`_STK`) để 93 băng ghế còn lại không đổi chỗ.
+- **Sinh lại**: `python3 decode.py`, `python3 gen_ho.py <thư mục ra>`, `python3 benthuyen.py world_ho.js world_ho.js`, rồi giữ nguyên mục `stalls` của tệp trong kho (ba quầy `h_cafe`, `h_xedap`, `h_hong`
+  đã dời bằng `dat_quay.py`), cuối cùng `python3 tools/build_v.py`. Đã chạy lại đúng thứ tự này: 5 bến và 16 điểm thuê xe ra đúng như tệp trong kho.
+
+Đã thử trong máy (Chromium, không phải điện thoại): đẩy người vào lan can ở 10 chỗ, người dừng cách tim lan can 0,6 m và không lọt ra nước; chạm để tự đi dọc vỉa hè qua hết cầu, băng sang vỉa hè bên kia,
+tới điểm check-in và qua hai đoạn lát nối đều tới nơi; trong cửa nước và trong bể không đứng được; bản lưu cũ đứng ở chỗ nay là nước thì vào game ở điểm xuất phát; số ô thuyền chạy được 383.451.

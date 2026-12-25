@@ -525,10 +525,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=9ae99b8b"></script>
+<script src="nv.js?v=b79b3714"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '9ae99b8b'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'b79b3714'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1712,6 +1712,7 @@ WORLD.trees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.45 }));
 WORLD.utrees.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.5 }));
 WORLD.lamps.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.3 }));
 (WORLD.benches || []).forEach(b => [-0.45, 0.45].forEach(s => PROPS.push({ x:b[0] + b[2] * s, z:b[1] + b[3] * s, r:0.45 })));   /* băng ghế ven hồ [x, z, trục x, trục z]: hai vòng chặn dọc thân ghế */
+(WORLD.rails || []).forEach(s => { const n = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 0.4)); for (let i = 0; i <= n; i++) PROPS.push({ x:s[0] + (s[2] - s[0]) * i / n, z:s[1] + (s[3] - s[1]) * i / n, r:0.22 }); });   /* lan can cầu Ông Đạo [x0, z0, x1, z1]: chuỗi vòng chặn dọc lan can */
 PROPS.push({ x:WORLD.balloon.x, z:WORLD.balloon.z, r:0.7 }, { x:WORLD.man.x, z:WORLD.man.z, r:0.5 });
 if (festOn()){ WORLD.pots.forEach(t => PROPS.push({ x:t.x, z:t.z, r:0.6 })); [-2.6, 2.6].forEach(dx => PROPS.push({ x:WORLD.gate.x + dx, z:WORLD.gate.z, r:0.3 })); }
 /* Sân khấu mẫu 3D ở Quảng trường Lâm Viên (sankhau1…4.glb, dựng bằng tools/mau3d/build_sankhau.mjs): mỗi ngày một mẫu, xoay vòng 4 mẫu theo ngày trên máy người chơi.
@@ -5281,14 +5282,15 @@ function rigSpawn(){
     RIG.all.push({ id, g, rig:g.userData.rig, npc:true, x:q.x, y:q.y, z:q.z, hx:q.x, hz:q.z, ang, lines, li:Math.floor(rand(0, lines.length)), lbl, sayT:0, cd:0, was:false, roads, path:null, tx:q.x, tz:q.z, wait:rand(1.5, 6), hold:0, w:0, sp:rand(1.0, 1.25) }); });
 }
 /* đi dạo: chọn một đường ngẫu nhiên dài chừng 8–26 m trên lưới đi lại, không cắt qua đường xe chạy; đi xa chỗ gốc quá 28 m thì quay về.
+   Đường về ngắn nhất mà cắt qua đường xe (đường xe uốn cong, người đang ở phía ngoài khúc cua) thì không đi: chọn đường dạo nào đưa về gần chỗ gốc hơn.
    Không tìm được đường hợp lệ thì đứng thêm một lúc rồi thử lại */
 function rigRoam(r){
   const onRoad = (x, z) => { for (const q of r.roads){ const t = Math.max(0, Math.min(1, ((x - q[0]) * q[2] + (z - q[1]) * q[3]) / (q[2] * q[2] + q[3] * q[3] || 1))); if (Math.hypot(x - q[0] - t * q[2], z - q[1] - t * q[3]) < q[4]) return true; } return false; };
   const clear = path => { let ax = r.x, az = r.z; for (const n of path){ const d = Math.hypot(n.x - ax, n.z - az), k = Math.max(1, Math.ceil(d / 1.5)); for (let i = 1; i <= k; i++) if (onRoad(ax + (n.x - ax) * i / k, az + (n.z - az) * i / k)) return false; ax = n.x; az = n.z; } return true; };
-  const home = Math.hypot(r.x - r.hx, r.z - r.hz) > 28;
-  for (let k = 0; k < 5; k++){ const path = home && k < 2 ? NAV.path(r.x, r.z, r.hx, r.hz) : NAV.wander(r.x, r.z, k < 3 ? 4 : 2, k < 3 ? 13 : 7, false);
-    if (!path || !path.length || path.length > 60) continue; if (!(home && k < 2) && !clear(path)) continue;
-    if (!home && Math.hypot(path[path.length - 1].x - r.hx, path[path.length - 1].z - r.hz) > 34) continue;
+  const far = Math.hypot(r.x - r.hx, r.z - r.hz), home = far > 28;
+  for (let k = 0; k < 6; k++){ const back = home && k < 1, path = back ? NAV.path(r.x, r.z, r.hx, r.hz) : NAV.wander(r.x, r.z, k < 3 ? 4 : 2, k < 3 ? 13 : 7, false);
+    if (!path || !path.length || path.length > 60 || !clear(path)) continue;
+    if (!back && Math.hypot(path[path.length - 1].x - r.hx, path[path.length - 1].z - r.hz) > (home ? far - 1 : 34)) continue;
     r.path = path; const n = r.path.shift(); r.tx = n.x; r.tz = n.z; return true; }
   r.path = null; r.wait = rand(3, 7); return false;
 }

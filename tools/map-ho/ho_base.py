@@ -61,12 +61,14 @@ def build_height():
     Hr=hc[jj,ii]; R=rc[jj,ii]; wr=1-smooth(0,1,(dist-R)/np.where(R>4,12.0,5.0))
     H=wr*Hr+(1-wr)*H
     return H,lake,dl,WL                                   # H liên tục cả dưới mặt hồ (theo mặt bờ); mặt nước dựng riêng ở y = 0
-def regions(H,first=(),extra_ped=()):
-    """chia mặt đất thành các vùng không chồng nhau: [(nhãn, Polygon)]; first: các vùng ưu tiên trên hết; extra_ped: mảng lát thêm"""
+def regions(H,first=(),extra_ped=(),extra_water=(),cut_ped=None):
+    """chia mặt đất thành các vùng không chồng nhau: [(nhãn, Polygon)]; first: các vùng ưu tiên trên hết; extra_ped: mảng lát thêm;
+    extra_water: mặt nước thêm (cửa nước và bể dưới cầu Ông Đạo); cut_ped: vùng bỏ lối lát (lối đi bộ OSM nằm trong chỗ nay là nước)"""
     Q=dict(quad_segs=2)
     carr=unary_union([r['ls'].buffer(RW[r['c']]/2,**Q) for r in ROADS if r['c'] in CAR])
     walk=unary_union([r['ls'].buffer(RW[r['c']]/2+SW[r['c']],**Q) for r in ROADS if SW[r['c']]>0])
     ped=unary_union([r['ls'].buffer((max(RW[r['c']],6.0) if r['bridge'] else RW[r['c']])/2,**Q) for r in ROADS if r['c'] in 'dfx']+[poly(a['p']) for a in D['areas'] if a['t']=='z']+list(extra_ped))     # 'z': quảng trường lát
+    if cut_ped is not None: ped=ped.difference(cut_ped)
     dirt=unary_union([r['ls'].buffer(RW[r['c']]/2,**Q) for r in ROADS if r['c']=='a'])
     A={}
     for a in D['areas']:
@@ -75,7 +77,7 @@ def regions(H,first=(),extra_ped=()):
     U=lambda k: unary_union(A.get(k,[])) if A.get(k) else Polygon()
     decks=unary_union([U('e').buffer(1.2),U('j').buffer(1.5)])
     ponds=U('w').difference(LAKE.buffer(2)); fount=U('u')
-    water=unary_union([LAKE,ponds,fount]).difference(unary_union([carr,walk,ped,decks]).buffer(0.01))
+    water=unary_union([LAKE,ponds,fount]+list(extra_water)).difference(unary_union([carr,walk,ped,decks]).buffer(0.01))
     blds=unary_union([poly(b['p']) for b in D['buildings']]).difference(unary_union([carr,walk]).buffer(0.01))
     bunk=unary_union([Point(x,z).buffer(max(2.5,r*0.75),quad_segs=3) for x,z,r in D['bunkers']])
     bank=LAKE.buffer(55).difference(LAKE)

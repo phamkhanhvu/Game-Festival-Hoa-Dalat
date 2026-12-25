@@ -21,6 +21,7 @@ GCOL={'carr':'#5b5e64','walk':'#c6beae','ped':'#cdc3b0','deck':'#8a6a48','park_k
 GNOISE={'carr':0.05,'walk':0.05,'ped':0.05,'deck':0.06,'park_k':0.05}
 OFF=lambda lab: 0.0 if lab in ('carr','park_k') else (-0.30 if lab=='lvbase' else 0.10)      # lvbase: nền dưới mô hình Quảng trường đặt vào, hạ thấp cho khuất dưới đế mô hình;                      # mọi mặt không phải mặt đường cao hơn mặt đường 10 cm (bó vỉa)
 CH=(4,4)
+WLEV=[]                                                # [(Polygon, mực nước)]: mực nước riêng cho vùng nước nằm gọn trong đa giác (bể dưới cầu Ông Đạo)
 def chunk_of(x,z):
     i=np.clip(((np.asarray(x)-B.X0)/(B.X1-B.X0)*CH[0]).astype(int),0,CH[0]-1); j=np.clip(((np.asarray(z)-B.Z0)/(B.Z1-B.Z0)*CH[1]).astype(int),0,CH[1]-1); return j*CH[0]+i
 class Buf:
@@ -110,7 +111,9 @@ def ground(Hl,R,noise):
     wlev={}
     for k,(l,g) in enumerate(R):
         if l=='water':
-            if g.intersects(B.LAKE.buffer(-1)): wlev[k]=0.0
+            ov=[y_ for q_,y_ in WLEV if q_.buffer(0.5).contains(g)]
+            if ov: wlev[k]=ov[0]
+            elif g.intersects(B.LAKE.buffer(-1)): wlev[k]=0.0
             else:
                 c=np.array(g.exterior.coords); wlev[k]=float(B.bil(Hl,c[:,0],c[:,1]).min())-0.3
     hv=B.bil(Hl,TV[:,0],TV[:,1]); nz=B.bil(noise,TV[:,0],TV[:,1])
