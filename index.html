@@ -2687,12 +2687,13 @@ function visitBooth(){
    Mỗi gian thương hiệu và ki-ốt chỉ có một người thuê trên máy chủ (booths/{sự kiện}/{gian}); một người thuê được nhiều gian và nhiều ki-ốt (không giới hạn số gian,
    chỉ cần đủ cấp và đủ xu cho từng gian; tên, màu thương hiệu và đồ trang trí dùng chung cho mọi gian của người đó, thu nhập cộng theo từng gian). Thuê gian trống: trả giá gốc của hạng gian, giữ gian LEASE_MS (30 ngày)
    tính từ lúc thuê (trường s, giờ máy chủ). Trong kỳ thuê không ai lấy được gian. Hết hạn thì gian mở đấu giá AUCT_MS (24 giờ): ai đủ cấp đều trả giá được, kể cả người
-   vừa hết hạn; giá khởi điểm là giá gốc, mỗi lần trả phải cao hơn giá đang dẫn ít nhất 5% (làm tròn lên 10.000 xu). Xu bị giữ ngay khi trả giá; bị người khác vượt thì
-   được hoàn đủ qua payouts/{uid}. Hết giờ, người trả cao nhất thuê 30 ngày tiếp, tính từ lúc hết giờ đấu giá; không ai trả giá thì gian trở lại trống.
+   vừa hết hạn; giá khởi điểm là giá gốc, mỗi lần trả phải cao hơn giá đang dẫn ít nhất 5% (làm tròn lên 10.000 xu). Trả giá phải có đủ xu và xu bị giữ ngay;
+   bị người khác vượt thì xu VẪN bị giữ tới hết phiên (trả giá lại cho cùng phiên chỉ trừ thêm phần chênh). Hết giờ, người trả cao nhất thuê 30 ngày tiếp, tính từ lúc
+   hết giờ đấu giá; người không thắng được hoàn số xu đang giữ, trừ BID_FEE (10%) phí (bidHoldsResolve); không ai trả giá thì gian trở lại trống.
    Bản ghi cũ không có s (mua theo luật cũ) coi như bắt đầu thuê lúc LEASE_LEGACY (0 giờ 26.12.2026 giờ Việt Nam), tức ai đang giữ gian đều được trọn 30 ngày.
    Máy chủ chỉ là cơ sở dữ liệu, không có mã chạy riêng, nên việc chốt phiên do máy người chơi làm: BOWN luôn chứa bản ghi "có hiệu lực" suy ra từ bản ghi trên máy chủ
    và giờ máy chủ (boothEff), còn máy nào thấy phiên đã hết giờ thì ghi kết quả lên (boothSettle). Luật Firebase chỉ nhận đúng kết quả đó: tools/firebase/database.rules.json. */
-const LEASE_MS = 30 * 86400000, AUCT_MS = 86400000, LEASE_LEGACY = Date.UTC(2026, 11, 25, 17, 0, 0), BID_STEP = 1.05, BID_ROUND = 10000;
+const LEASE_MS = 30 * 86400000, AUCT_MS = 86400000, LEASE_LEGACY = Date.UTC(2026, 11, 25, 17, 0, 0), BID_STEP = 1.05, BID_ROUND = 10000, BID_FEE = 0.10;
 const BO = { ref:null, local:false, uid:null, payRef:null, incomeT:0, mine:null, raw:{}, next:Infinity, off:0, skew:0, stale:false };
 const srvNow = () => Date.now() + BO.off + BO.skew;      /* giờ máy chủ (BO.off từ .info/serverTimeOffset); BO.skew chỉ để thử nhanh trong máy */
 const leaseEnd = o => o.s + LEASE_MS, auctEnd = o => o.s + LEASE_MS + AUCT_MS;
@@ -2800,11 +2801,10 @@ function boothsApply(data){
   const modMine = myOwned().find(b => BOWN[b.id].mod);
   if (modMine && u && u !== 'local' && BO.modSeen !== modMine.id + ':' + BOWN[modMine.id].mod){ BO.modSeen = modMine.id + ':' + BOWN[modMine.id].mod; S.brand = ''; toast('Ban quản trị đã đặt lại tên gian của bạn vì bị báo cáo không phù hợp. Hãy đặt một tên thương hiệu khác.', 'bad'); }
   if (u){
-    S.blease = S.blease || {}; S.mybid = S.mybid || {}; BO.auSeen = BO.auSeen || {}; let ch = false;
-    BRANDS.forEach(b => { if (b.sponsor) return; const o = BOWN[b.id], k = ek + b.id, had = S.blease[k], bidAmt = S.mybid[k];
+    S.blease = S.blease || {}; BO.auSeen = BO.auSeen || {}; let ch = false; if (S.mybid){ delete S.mybid; ch = true; }
+    BRANDS.forEach(b => { if (b.sponsor) return; const o = BOWN[b.id], k = ek + b.id, had = S.blease[k];
       if (o && o.uid === u){
-        if (had !== o.s){ if (bidAmt) toast(`Bạn thắng đấu giá ${boothSlot(b)}! Thuê 30 ngày, tới ngày ${dayMon(leaseEnd(o) - 1000)}.`, 'gold'); S.blease[k] = o.s; ch = true; }
-        if (bidAmt && o.st === 'lease'){ delete S.mybid[k]; ch = true; }
+        if (had !== o.s){ S.blease[k] = o.s; ch = true; }
         if (o.st === 'auct' && BO.auSeen[k] !== o.s){ BO.auSeen[k] = o.s; toast(`${boothSlot(b)} của bạn đã hết hạn thuê và đang đấu giá, còn ${leftTxt(auctEnd(o) - t)}. Trả giá để thuê tiếp.`, 'bad'); }
       } else {
         if (had){      /* gian mình từng thuê nay không còn là của mình */
@@ -2812,11 +2812,11 @@ function boothsApply(data){
             else if (t >= had + LEASE_MS + AUCT_MS - 5000) toast(`${boothSlot(b)} đã hết hạn thuê và không ai trả giá: gian trở lại trống.`, 'bad');
             else toast(`Ban quản trị đã thu hồi ${boothSlot(b)} của bạn vì vi phạm quy định.`, 'bad'); }
           delete S.blease[k]; ch = true; }
-        if (bidAmt && !(o && o.st === 'auct' && o.bid && o.bid.uid === u)){ delete S.mybid[k]; ch = true; }      /* bị trả giá cao hơn (xu hoàn qua payouts) hoặc phiên đã xong */
       } });
     if (ch) save();
   }
   BO.seen = true; ctxKey = '';
+  bidHoldsResolve();
   if (BO.stale) boothSettle();
 }
 /* ghi kết quả các phiên đấu giá đã hết giờ lên máy chủ: người trả cao nhất thành người thuê (kỳ mới tính từ lúc hết giờ), không ai trả giá thì xoá bản ghi.
@@ -2832,10 +2832,12 @@ function boothSettle(){
 }
 /* khởi động: trên kiot.dalatevent.com đọc chủ gian từ máy chủ (ai cũng xem được), trong bản xem thử thì lưu trên máy */
 function boothsStart(online){
-  if (!CUR_EVENT || !BRANDS.length) return;
+  /* bản đồ không có gian (hồ, nông trại): chỉ nghe dữ liệu gian khi người chơi còn xu đấu giá đang bị giữ, để chốt và hoàn đúng (bidHoldsResolve) */
+  if (!CUR_EVENT || (!BRANDS.length && !(S.bidHold && Object.keys(S.bidHold).length))) return;
   if (online && typeof firebase !== 'undefined' && firebase.database){
     try { BO.ref = firebase.database().ref('booths/' + CUR_EVENT.key); } catch(e){ console.warn('booths', e); return; }
     try { firebase.database().ref('.info/serverTimeOffset').on('value', s => { BO.off = +s.val() || 0; }); } catch(e){}
+    try { firebase.database().ref('.info/connected').on('value', s => { BO.conn = s.val() === true; BO.connAt = Date.now(); }); } catch(e){}      /* đang nối máy chủ hay không: xem bidHoldsResolve */
     BO.ref.on('value', s => boothsApply(s.val()), e => console.warn('booths đọc', e && e.code));
   } else {
     BO.local = true; S.bown = S.bown || {}; boothsApply(S.bown[CUR_EVENT.key] || {});
@@ -2850,7 +2852,9 @@ function payoutsStart(user){
   BO.banRef = firebase.database().ref('bans/' + user.uid);
   BO.banRef.on('value', s => { const v = s.val(); BO.ban = v ? { why:String((v && v.why) || '').slice(0, 60) } : null; ctxKey = ''; }, () => {});
   BO.payRef = firebase.database().ref('payouts/' + user.uid);
-  BO.payRef.on('child_added', s => { const v = s.val() || {}, c = Math.max(0, Math.min(50000000, +v.coins || 0)); s.ref.remove().catch(() => {}); if (!c) return; give({ coins:c }); save(); updateHud(); toast(v.kind === 'bid' ? `${String(v.by || 'Một người chơi').slice(0, 16)} đã trả giá cao hơn cho ${String(v.booth || 'gian').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.` : `${String(v.by || 'Một người chơi').slice(0, 16)} đã mua lại gian ${String(v.booth || '').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.`, 'gold'); }, e => console.warn('payouts', e && e.code));
+  BO.payRef.on('child_added', s => { const v = s.val() || {}, c = Math.max(0, Math.min(50000000, +v.coins || 0)); s.ref.remove().catch(() => {}); if (!c) return;
+    if (v.kind === 'bid' && Object.values(S.bidHold || {}).some(x => x && x.slot === String(v.booth || ''))) return;      /* khoản hoàn đủ kiểu cũ (máy còn chạy bản cũ vượt giá mình): bỏ qua, xu đang giữ được hoàn lúc hết phiên, trừ 10% phí */
+    give({ coins:c }); save(); updateHud(); toast(v.kind === 'bid' ? `${String(v.by || 'Một người chơi').slice(0, 16)} đã trả giá cao hơn cho ${String(v.booth || 'gian').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.` : `${String(v.by || 'Một người chơi').slice(0, 16)} đã mua lại gian ${String(v.booth || '').slice(0, 24)}. Bạn được hoàn ${fmt(c)} xu.`, 'gold'); }, e => console.warn('payouts', e && e.code));
   if (BO.ref) BO.ref.once('value').then(s => boothsApply(s.val())).catch(() => {});
 }
 async function rentBooth(){
@@ -2876,7 +2880,44 @@ async function rentBooth(){
   toast(`Bạn đã thuê ${slot} trong 30 ngày! Đặt tên thương hiệu${b.kiosk ? ' để hiện trên biển ki-ốt' : ', rồi đứng trước gian để trang trí'}.`, 'gold'); sfx('level');
   save(); updateHud(); openModal('brand');
 }
-/* trả giá trong phiên đấu giá của gian b: xu bị giữ ngay; người đang dẫn bị vượt thì được hoàn đủ qua payouts. Trả về true nếu đặt được giá */
+/* ----- xu trả giá bị giữ tới hết phiên (27.12.2026; trước đó bị vượt là được hoàn đủ ngay) -----
+   Trả giá phải có đủ xu, xu bị trừ ngay. Bị người khác vượt, xu vẫn bị giữ; trả giá lại cho cùng phiên chỉ trừ thêm phần chênh. Hết giờ mới biết ai thắng:
+   người thắng không được hoàn (xu đang giữ là tiền thuê), người không thắng được hoàn số đang giữ trừ BID_FEE (10%) phí. Phiên bị huỷ trước giờ chốt
+   (ban quản trị gỡ gian, sự kiện đổi) thì hoàn đủ. Không còn tìm ra kết quả phiên (lâu quá mới vào lại, bản ghi đã sang kỳ khác) thì coi như không thắng.
+   S.bidHold[sự kiện|gian] = { amt, at (giờ hết phiên), slot, id, ev, lead (lần cuối thấy mình còn dẫn đầu), told (giá đã báo là vượt mình), cut (sự kiện kết thúc
+   trước giờ chốt) }: nằm chung với
+   S.coins nên khoản giữ và số xu luôn khớp nhau (lưu máy, lưu mây), không cần máy người khác ghi khoản hoàn như trước. */
+function bidHoldsResolve(){
+  const u = myUid(); if (!u || !S.bidHold || (CUR_EVENT && !BO.local && !BO.seen)) return;      /* đang có sự kiện thì chờ dữ liệu gian; bản đồ không có gian và không còn khoản giữ lúc mở thì chờ tới lần mở sau */
+  const H = S.bidHold, t = srvNow(), ev = CUR_EVENT ? CUR_EVENT.key : '', src = BO.local ? ((S.bown || {})[ev] || {}) : (BO.raw || {}); let ch = false;
+  for (const k of Object.keys(H)){ const hd = H[k]; if (!hd || !(hd.amt > 0)){ delete H[k]; ch = true; continue; }
+    const r = hd.ev === ev ? src[hd.id] : null, s0 = r && r.uid ? (+r.s || LEASE_LEGACY) : 0, same = !!s0 && s0 + LEASE_MS + AUCT_MS === hd.at;
+    if (hd.cut && (hd.ev !== ev || t >= hd.at)){      /* sự kiện của phiên kết thúc trước giờ chốt: phiên không hoàn tất, hoàn đủ */
+      give({ coins:hd.amt }); toast(`Phiên đấu giá ${hd.slot} dừng vì sự kiện đã kết thúc. Hoàn đủ ${fmt(hd.amt)} xu.`, 'gold'); delete H[k]; ch = true; continue; }
+    if (t < hd.at){
+      if (same){ const lead = !!(r.bid && r.bid.uid === u);
+        if (lead !== !!hd.lead){ hd.lead = lead; ch = true; }
+        if (lead && hd.told){ delete hd.told; ch = true; }
+        if (!lead && r.bid && hd.told !== +r.bid.amt){ hd.told = +r.bid.amt; ch = true;
+          toast(`${String(r.bid.name || 'Một người chơi').slice(0, 16)} đã trả ${fmt(+r.bid.amt)} xu cho ${hd.slot}, cao hơn giá của bạn. ${fmt(hd.amt)} xu của bạn vẫn bị giữ tới hết phiên: trả giá lại chỉ trừ thêm phần chênh; không thắng thì hoàn lại, trừ 10% phí.`, 'bad'); }
+        continue; }
+      give({ coins:hd.amt }); toast(`Phiên đấu giá ${hd.slot} đã bị huỷ. Hoàn đủ ${fmt(hd.amt)} xu.`, 'gold'); delete H[k]; ch = true; continue; }
+    let win = null;      /* đã hết giờ: ai thắng */
+    if (r && r.uid && +r.s === hd.at) win = String(r.uid);                       /* đã có máy ghi kết quả */
+    else if (same){ win = r.bid && r.bid.uid ? String(r.bid.uid) : '';           /* chưa máy nào ghi: người đang dẫn là người thắng */
+      /* theo dữ liệu đang có thì mình thắng, nhưng dữ liệu có thể cũ nếu vừa mất mạng (có người trả cao hơn mà máy này chưa nhận): chỉ tin khi đang nối máy chủ
+         được vài giây và đã qua giờ chốt vài giây; chưa thì giữ nguyên, lần sau xét lại. Kết luận "không thắng" thì không cần chờ. */
+      if (win === u && !BO.local && !(BO.conn === true && Date.now() - BO.connAt > 4000 && t >= hd.at + 4000)) continue; }
+    if (win === u) toast(`Bạn thắng đấu giá ${hd.slot} với ${fmt(hd.amt)} xu! Thuê 30 ngày, tới ngày ${dayMon(hd.at + LEASE_MS - 1000)}.`, 'gold');
+    else { const fee = Math.round(hd.amt * BID_FEE), back = hd.amt - fee; give({ coins:back }); sfx('coin');
+      toast(`Phiên đấu giá ${hd.slot} đã kết thúc, bạn không thắng. Hoàn ${fmt(back)} xu (đã trừ 10% phí: ${fmt(fee)} xu).`, 'gold'); }
+    delete H[k]; ch = true; }
+  if (ch){ save(); updateHud(); ctxKey = ''; }
+}
+/* số xu của mình đang bị giữ ở phiên hiện tại của gian b (0 nếu chưa trả giá) */
+function bidHeld(b){ const o = BOWN[b.id], u = myUid(); if (!o || !u || !CUR_EVENT) return 0; const hd = (S.bidHold || {})[CUR_EVENT.key + '|' + b.id];
+  return Math.max(o.bid && o.bid.uid === u ? +o.bid.amt || 0 : 0, hd && hd.at === auctEnd(o) ? +hd.amt || 0 : 0); }
+/* trả giá trong phiên đấu giá của gian b: phải có đủ xu, xu bị giữ ngay và giữ tới hết phiên (bidHoldsResolve). Trả về true nếu đặt được giá */
 async function placeBid(b, amt){
   if (!b || b.sponsor || !CUR_EVENT) return false;
   const T = b.T, u = myUid(), o = BOWN[b.id], slot = boothSlot(b);
@@ -2886,23 +2927,25 @@ async function placeBid(b, amt){
   if (S.level < T.lv){ toast(`${slot} cần cấp ${T.lv}.`, 'bad'); sfx('bad'); return false; }
   amt = Math.floor(+amt || 0); const need = minBid(b);
   if (amt < need){ toast(`Giá thấp nhất được trả lúc này: ${fmt(need)} xu.`, 'bad'); sfx('bad'); return false; }
-  const mineNow = o.bid && o.bid.uid === u ? o.bid.amt : 0;
-  if (S.coins < amt - mineNow){ toast(`Cần ${fmt(amt - mineNow)} xu.`, 'bad'); sfx('bad'); return false; }
+  bidHoldsResolve();
+  const held = bidHeld(b);      /* đã bị giữ ở phiên này (đang dẫn đầu hoặc đã bị vượt): chỉ trừ thêm phần chênh */
+  if (S.coins < amt - held){ toast(`Cần ${fmt(amt - held)} xu` + (held ? ` (đã giữ ${fmt(held)} xu ở phiên này).` : '.'), 'bad'); sfx('bad'); return false; }
   const bid = { uid:u, name:String(S.name).slice(0, 16), brand:String(S.brand || ('Thương hiệu ' + S.name)).slice(0, 24), color:S.brandColor || BRAND_COLORS[b.no % BRAND_COLORS.length], amt };
-  let prev = null;
-  if (BO.local){ const r = S.bown[CUR_EVENT.key][b.id]; prev = r.bid || null; r.bid = Object.assign({ t:srvNow() }, bid); }
+  let close = auctEnd(o);
+  if (BO.local){ const r = S.bown[CUR_EVENT.key][b.id]; r.bid = Object.assign({ t:srvNow() }, bid); }
   else {
     try {
       const res = await BO.ref.child(b.id).transaction(c => { if (!c || !c.uid) return; const s0 = +c.s || LEASE_LEGACY, t = srvNow(); if (t < s0 + LEASE_MS || t >= s0 + LEASE_MS + AUCT_MS) return;
-        const cur = c.bid && c.bid.uid ? c.bid : null; if (cur && amt < cur.amt * BID_STEP) return; prev = cur; c.bid = Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, bid); return c; });
+        const cur = c.bid && c.bid.uid ? c.bid : null; if (cur && amt < cur.amt * BID_STEP) return; close = s0 + LEASE_MS + AUCT_MS; c.bid = Object.assign({ t:firebase.database.ServerValue.TIMESTAMP }, bid); return c; });
       if (!res.committed){ toast('Có người vừa trả giá cao hơn, hoặc phiên đấu giá đã hết giờ. Xem lại giá rồi thử lại.', 'bad'); return false; }
     } catch(e){ console.warn('trả giá', e); toast('Chưa trả giá được (' + ((e && (e.code || e.message)) || 'lỗi') + ').', 'bad'); return false; }
-    if (prev && prev.uid && prev.uid !== u) firebase.database().ref('payouts/' + prev.uid).push({ coins:Math.round(+prev.amt || 0), booth:slot, by:String(S.name).slice(0, 16), kind:'bid', t:firebase.database.ServerValue.TIMESTAMP }).catch(e => console.warn('hoàn xu trả giá', e));
+    /* không ghi khoản hoàn cho người bị vượt nữa: xu của họ bị giữ tới hết phiên, máy của họ tự hoàn (bidHoldsResolve) */
   }
-  S.coins -= Math.max(0, amt - (prev && prev.uid === u ? (+prev.amt || 0) : 0));
-  S.mybid = S.mybid || {}; S.mybid[CUR_EVENT.key + '|' + b.id] = amt;
+  S.coins -= Math.max(0, amt - held);
+  S.bidHold = S.bidHold || {}; S.bidHold[CUR_EVENT.key + '|' + b.id] = { amt, at:close, slot, id:b.id, ev:CUR_EVENT.key, lead:true };
+  if (EV_END && EV_END < close) S.bidHold[CUR_EVENT.key + '|' + b.id].cut = 1;      /* sự kiện kết thúc trước giờ chốt: phiên sẽ không hoàn tất, hoàn đủ */
   if (BO.local) boothsApply(S.bown[CUR_EVENT.key]);
-  toast(`Bạn đang dẫn đầu ${slot} với ${fmt(amt)} xu.`, 'gold'); sfx('coin'); save(); updateHud(); ctxKey = '';
+  toast(`Bạn đang dẫn đầu ${slot} với ${fmt(amt)} xu. Xu bị giữ tới hết phiên.`, 'gold'); sfx('coin'); save(); updateHud(); ctxKey = '';
   return true;
 }
 /* bảng Đấu giá: phiên của gian đang chọn (BO.auId) và tình trạng thuê của mọi gian trên bản đồ */
@@ -2911,14 +2954,18 @@ function auctRender(){
   let b = list.find(x => x.id === BO.auId); if (!b || boothSt(b) !== 'auct') b = list.find(x => boothSt(x) === 'auct') || b; BO.auId = b ? b.id : null;
   let h = '';
   if (b && boothSt(b) === 'auct'){
-    const o = BOWN[b.id], need = minBid(b), top = !!(o.bid && o.bid.uid === u);
+    const o = BOWN[b.id], need = minBid(b), top = !!(o.bid && o.bid.uid === u), held = bidHeld(b);
     h += `<p><b>${escH(boothSlot(b))}</b> · cần cấp ${b.T.lv} · thu nhập +${fmt(b.T.income)} xu/phút trong sự kiện. Người thuê vừa hết hạn: ${boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')}.</p>`;
-    h += `<div class="kv"><span>Còn lại</span><b id="auLeft">${hms(auctEnd(o) - t)}</b><span>Giá đang dẫn</span><b>${o.bid ? fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá'}</b><span>Người dẫn đầu</span><b>${o.bid ? (top ? 'Bạn' : escH(o.bid.name || 'Người chơi')) : '—'}</b><span>Giá thấp nhất được trả</span><b>${fmt(need)} xu</b><span>Xu của bạn</span><b>${fmt(S.coins)}</b></div>`;
+    h += `<div class="kv"><span>Còn lại</span><b id="auLeft">${hms(auctEnd(o) - t)}</b><span>Giá đang dẫn</span><b>${o.bid ? fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá'}</b><span>Người dẫn đầu</span><b>${o.bid ? (top ? 'Bạn' : escH(o.bid.name || 'Người chơi')) : '—'}</b><span>Giá thấp nhất được trả</span><b>${fmt(need)} xu</b>${held ? `<span>Xu của bạn đang bị giữ ở phiên này</span><b>${fmt(held)}</b>` : ''}<span>Xu của bạn</span><b>${fmt(S.coins)}</b></div>`;
     h += `<div class="field"><label for="optBid"><b>Giá bạn trả (xu)</b></label><input id="optBid" type="number" inputmode="numeric" min="${need}" step="${BID_ROUND}" value="${BO.bidDraft >= need ? BO.bidDraft : need}"></div>`;
     h += `<div class="ctx-btns"><button class="gbtn blue" data-act="bidset:${need}">Thấp nhất</button><button class="gbtn blue" data-act="bidset:${up(need * 1.1)}">+10%</button><button class="gbtn blue" data-act="bidset:${up(need * 1.25)}">+25%</button></div>`;
-    h += `<button class="gbtn green" data-act="bidgo">${top ? 'Nâng giá của bạn' : 'Trả giá'}</button>`;
-    h += `<p style="opacity:.8">Xu bị giữ ngay khi trả giá. Có người trả cao hơn thì bạn được hoàn đủ. Hết giờ, người trả cao nhất thuê gian 30 ngày; không ai trả giá thì gian trở lại trống.${EV_END && EV_END < auctEnd(o) + LEASE_MS ? ` ${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện.` : ''}</p>`;
+    h += `<button class="gbtn green" data-act="bidgo">${top ? 'Nâng giá của bạn' : held ? 'Trả giá lại' : 'Trả giá'}</button>`;
+    if (held) h += `<p style="opacity:.8">Bạn đã có ${fmt(held)} xu bị giữ ở phiên này: ${top ? 'nâng giá' : 'trả giá lại'} chỉ trừ thêm phần chênh.</p>`;
+    h += `<p style="opacity:.8">Trả giá phải có đủ xu, xu bị giữ ngay và giữ tới hết phiên, kể cả khi có người trả cao hơn. Hết giờ, người trả cao nhất thuê gian 30 ngày; người không thắng được hoàn số xu đang giữ, <b>trừ 10% phí</b>. Không ai trả giá thì gian trở lại trống.${EV_END && EV_END < auctEnd(o) + LEASE_MS ? ` ${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện.` : ''}</p>`;
   } else h += '<p>Hiện không có gian nào đang đấu giá. Gian hết hạn thuê sẽ mở đấu giá trong 24 giờ.</p>';
+  const HL = Object.values(S.bidHold || {}).filter(x => x && x.amt > 0);
+  if (HL.length){ h += '<h3>Xu đấu giá đang bị giữ</h3>'; HL.forEach(x => { const fee = Math.round(x.amt * BID_FEE);
+    h += row(escH(String(x.slot || 'Gian')), `${fmt(x.amt)} xu · ${x.lead ? 'bạn đang dẫn đầu' : 'đã có người trả cao hơn'} · hết phiên sau ${leftTxt(x.at - t)}<br>Không thắng: hoàn ${fmt(x.amt - fee)} xu (phí ${fmt(fee)} xu)`, ''); }); }
   h += '<h3>Tình trạng các gian</h3>';
   list.forEach(x => { const o = BOWN[x.id], st = boothSt(x), who = o ? (boothHidden(x, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')) : '';
     const sub = st === 'free' ? `Còn trống · thuê 30 ngày: ${fmt(x.T.price)} xu · cần cấp ${x.T.lv}` : st === 'lease' ? `${o.uid === u ? 'Bạn' : who} thuê tới ngày ${dayMon(leaseEnd(o) - 1000)} (còn ${leftTxt(leaseEnd(o) - t)})` : `Đang đấu giá, còn ${leftTxt(auctEnd(o) - t)} · ${o.bid ? 'giá dẫn ' + fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá, khởi điểm ' + fmt(x.T.price) + ' xu'}`;
@@ -2955,6 +3002,7 @@ function brandRender(){
 }
 /* thu nhập gian của mình mỗi phút khi đang chơi */
 function boothIncome(dt){
+  BO.holdT = (BO.holdT || 0) + dt; if (BO.holdT > 3){ BO.holdT = 0; if (S.bidHold && Object.keys(S.bidHold).length) bidHoldsResolve(); }
   if (BO.next < Infinity && srvNow() >= BO.next) boothsApply(BO.raw);      /* tới mốc hết hạn thuê hoặc hết giờ đấu giá: tính lại trạng thái các gian */
   else if (BO.stale){ BO.stT = (BO.stT || 0) + dt; if (BO.stT > 20){ BO.stT = 0; boothSettle(); } }
   const own = myOwned().filter(b => boothSt(b) === 'lease'); if (!own.length) { BO.incomeT = 0; return; }      /* gian đang đấu giá không có thu nhập */
@@ -5729,6 +5777,7 @@ function updateHud(){
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
   if (BRANDS.length){ const tS = srvNow(), au = BRANDS.filter(b => !b.sponsor && BOWN[b.id] && boothSt(b) === 'auct');
     if (au.length) chips.push('<b data-open="auct" class="chip" style="cursor:pointer">Đang đấu giá ' + (au.length === 1 ? escH(boothSlot(au[0])) : au.length + ' gian') + '</b>');
+    const hT = Object.values(S.bidHold || {}).reduce((a, x) => a + (x && x.amt > 0 ? x.amt : 0), 0); if (hT) chips.push('<b data-open="auct" class="chip" style="cursor:pointer">Đang giữ ' + fmt(hT) + ' xu đấu giá</b>');
     myOwned().forEach(b => { const o = BOWN[b.id], left = leaseEnd(o) - tS; if (left > 0 && left < 3 * 86400000) chips.push(boothSlot(b) + ' của bạn còn ' + (left >= 86400000 ? Math.ceil(left / 86400000) + ' ngày' : Math.ceil(left / 3600000) + ' giờ') + ' thuê'); }); }
   if (CLOUD.status) chips.push(escH(CLOUD.status));
   /* nút tài khoản trong cột nút (trên Vé Số): chỉ hiện khi có Firebase; chưa đăng nhập ghi "Đăng nhập", đã đăng nhập ghi "Tài khoản" */
@@ -5759,9 +5808,9 @@ function updateCtx(){
             info = mine ? `${b.kiosk ? 'Ki-ốt' : 'Gian'} của bạn · thu nhập <b>+${fmt(boothIncomeOf(b))} xu/phút</b> · trang trí ${boothDc(b).length}/${BD_ITEMS.length} món (+${Math.round(boothBonus(b) * 100)}%)<br>Thuê tới ngày <b>${day}</b> (còn ${left}); hết hạn thì mở đấu giá 24 giờ`
               : `Người thuê: <b>${who}</b> · tới ngày ${day} (còn ${left})<br>Hết hạn sẽ đấu giá 24 giờ · khởi điểm ${fmt(T.price)} xu · cần cấp ${T.lv}`;
             btn = mine ? `<button class="gbtn green" data-act="boothdeco">Trang trí ${G}<small>Mua đồ bày cho đẹp · +5% mỗi món</small></button><button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ${G}</small></button>` : ''; }
-          else { const need = minBid(b), top = !!(o.bid && o.bid.uid === u), ok = S.level >= T.lv && S.coins >= need - (top ? o.bid.amt : 0);
-            info = `<b>Đang đấu giá</b> · còn ${leftTxt(auctEnd(o) - tN)}<br>${o.bid ? `Giá đang dẫn: <b>${fmt(o.bid.amt)} xu</b> (${top ? 'bạn' : escH(o.bid.name || 'Người chơi')})` : `Chưa ai trả giá · khởi điểm <b>${fmt(T.price)} xu</b>`}<br>${mine ? 'Gian của bạn đã hết hạn thuê' : 'Vừa hết hạn thuê: ' + who} · người trả cao nhất thuê 30 ngày`;
-            btn = `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="auctopen">${top ? 'Bạn đang dẫn đầu' : 'Trả giá'}<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : (top ? 'nâng giá từ ' : 'từ ') + fmt(need) + ' xu'}</small></button>` + (mine ? `<button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ${G}</small></button>` : ''); }
+          else { const need = minBid(b), top = !!(o.bid && o.bid.uid === u), held = bidHeld(b), ok = S.level >= T.lv && S.coins >= need - held;
+            info = `<b>Đang đấu giá</b> · còn ${leftTxt(auctEnd(o) - tN)}<br>${o.bid ? `Giá đang dẫn: <b>${fmt(o.bid.amt)} xu</b> (${top ? 'bạn' : escH(o.bid.name || 'Người chơi')})` : `Chưa ai trả giá · khởi điểm <b>${fmt(T.price)} xu</b>`}<br>${mine ? 'Gian của bạn đã hết hạn thuê' : 'Vừa hết hạn thuê: ' + who} · người trả cao nhất thuê 30 ngày${held && !top ? `<br>Bạn đang bị giữ <b>${fmt(held)} xu</b> ở phiên này` : ''}`;
+            btn = `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="auctopen">${top ? 'Bạn đang dẫn đầu' : held ? 'Trả giá lại' : 'Trả giá'}<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : (top ? 'nâng giá từ ' : 'từ ') + fmt(need) + ' xu'}</small></button>` + (mine ? `<button class="gbtn blue" data-act="boothname">Đổi tên thương hiệu<small>Tên và màu trên biển ${G}</small></button>` : ''); }
           $('cStats').innerHTML = info;
           $('cBtns').innerHTML = btn + visit + ((o && !mine && u && u !== 'local') ? '<button class="gbtn" data-act="boothmod">Báo cáo · Chặn<small>Tên hoặc trang trí không phù hợp</small></button>' : '');
         }
@@ -6171,7 +6220,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, bidHoldsResolve, bidHeld, BID_FEE, boothsStart, boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 Object.assign(window.__game, { danceStart, DANCE, where:() => ({ x:P.x, y:P.y, z:P.z, h:P.h }), RIG, RIG_P, RIG_NPC, rigMake, rigSpot, SK, SK_P, stageFx, skDeck, LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
