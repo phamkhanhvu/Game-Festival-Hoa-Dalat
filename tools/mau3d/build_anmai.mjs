@@ -1,7 +1,7 @@
 // build_anmai.mjs — nén An và Mai (src/anmai/{An,Mai}_{1,2,3}.glb, mỗi mẫu 50–65 nghìn tam giác) thành anmai.bin cho nv.js (NV.loadAM).
 // Chạy:  cd tools/mau3d && node build_anmai.mjs [tệp ra, mặc định ../../anmai.bin]
 // Gói gốc của chủ dự án (27.12.2026, "KIOT DALATEVENT • AN VÀ MAI • ĐỨNG NGHỈ VÀ ĐI BỘ"): khung 17 xương, 4 đoạn Idle, Start, Walk, Stop lấy mẫu 60 Hz, mặt quay +Z, chân ở Y = 0.
-// Bản nén: mỗi bộ đồ gộp thành một lưới; bớt mặt theo phần (BUDGET), giữ nguyên đỉnh, pháp tuyến, màu, xương của đỉnh còn lại; mọi cỡ nhân SCALE cho hông ngang bộ nhân vật cũ (để ngồi xe, thuyền vừa chỗ).
+// Bản nén: mỗi bộ đồ một khối dữ liệu, ghi rõ khoảng đỉnh của từng món (tóc, áo, quần váy, giày, phụ kiện) để ghép rời; bớt mặt theo phần (BUDGET), giữ nguyên đỉnh, pháp tuyến, màu, xương của đỉnh còn lại; mọi cỡ nhân SCALE cho hông ngang bộ nhân vật cũ (để ngồi xe, thuyền vừa chỗ).
 //   Giữ hai đoạn Idle (15 khung/giây) và Walk (30 khung/giây); Start, Stop không dùng vì game trộn Idle và Walk trong 0,16 giây như bản HTML xem thử. Váy dài của Mai_1 giữ morph (delta 16 bit).
 import fs from 'fs';
 import path from 'path';
@@ -21,8 +21,9 @@ function samp(T, V, n, t){ let i = 0; while (i < T.length - 2 && T[i + 1] <= t) 
   for (let c = 0; c < n; c++) o.push(V[i * n + c] * (1 - k) + sg * V[(i + 1) * n + c] * k); if (n === 4){ const l = Math.hypot(...o); return o.map(v => v / l); } return o; }
 for (const who of ['An', 'Mai']) for (const no of [1, 2, 3]){
   const g = readGlb(path.join(HERE, 'src', 'anmai', who + '_' + no + '.glb')), J = g.json, sk = J.skins[0], NJ = sk.joints.length;
-  const P = [], N = [], C = [], Ji = [], Jw = [], Ji2 = [], Jw2 = [], I = [], D = []; let src = 0, morph = false; const st = [];
-  for (const nd of J.nodes){ if (nd.mesh === undefined) continue; const pr = J.meshes[nd.mesh].primitives[0], A = pr.attributes;
+  const P = [], N = [], C = [], Ji = [], Jw = [], Ji2 = [], Jw2 = [], I = [], D = []; let src = 0, morph = false; const st = [], pieces = [];
+  for (const nd of J.nodes){ if (nd.mesh === undefined) continue; if (no > 1 && nd.name.startsWith('Base_')) continue;   /* đầu, tay, cổ giống nhau ở ba bộ: chỉ cất một lần */
+    const v0 = P.length / 3, i0 = I.length; const pr = J.meshes[nd.mesh].primitives[0], A = pr.attributes;
     const pos = Float32Array.from(accessor(g, A.POSITION)), nrm = accessor(g, A.NORMAL), col = accessor(g, A.COLOR_0, true), ji = accessor(g, A.JOINTS_0), jw = accessor(g, A.WEIGHTS_0, true), idx = Uint32Array.from(accessor(g, pr.indices)), dl = pr.targets ? accessor(g, pr.targets[0].POSITION) : null, n = pos.length / 3, cc = col.length / n;
     const part = nd.name.startsWith('Base_') ? (nd.name === 'Base_Hair' ? 'Base_Hair' : nd.name.slice(5)) : nd.name.split('_')[0], lim = Math.min(idx.length / 3, dl ? 2000 : BUDGET[part] || 400); src += idx.length / 3;
     const ext = { pos:Array.from(pos), nrm:Array.from(nrm), col:Array.from(col), ji:Array.from(ji), jw:Array.from(jw), dl:dl ? Array.from(dl) : null };
@@ -38,6 +39,7 @@ for (const who of ['An', 'Mai']) for (const no of [1, 2, 3]){
     if (part === 'Legs' || (SKIRT[who + no] || []).includes(part)) out = split(out);
     st.push(part + ' ' + idx.length / 3 + '→' + out.length / 3);
     const map = new Map(); for (const v of out){ let m = map.get(v); if (m === undefined){ m = P.length / 3; map.set(v, m); for (let c = 0; c < 3; c++){ P.push(ext.pos[v * 3 + c] * SCALE); N.push(ext.nrm[v * 3 + c]); C.push(ext.col[v * cc + c]); D.push(dl ? ext.dl[v * 3 + c] * SCALE : 0); } for (let c = 0; c < 4; c++){ Ji.push(ext.ji[v * 4 + c]); Jw.push(ext.jw[v * 4 + c]); } skirt(part, ext.pos[v * 3], ext.pos[v * 3 + 1], ext.ji, ext.jw, v, Ji2, Jw2); if (part === 'Legs') for (let c = 4; c; c--){ Ji[Ji.length - c] = Ji2[Ji2.length - c]; Jw[Jw.length - c] = Jw2[Jw2.length - c]; } } I.push(m); }
+    pieces.push([nd.name.startsWith('Base_') ? 'base' : { Hair:'hair', Top:'top', Sleeve:'top', Bottom:'bottom', Legs:'bottom', Shoes:'shoes', Acc:'acc' }[part], v0, P.length / 3, i0, I.length]);
     if (dl) morph = true; }
   /* bộ trọng số thứ hai cho váy, tạp dề: vạt dưới hông bám theo đùi và ống chân, dùng khi chạy, nhảy, ngồi xe (Idle, Walk vẫn dùng trọng số gốc) */
   function skirt(part, x, y, ji, jw, v, A, B){
@@ -50,6 +52,7 @@ for (const who of ['An', 'Mai']) for (const no of [1, 2, 3]){
   const n = P.length / 3, mn = [0, 1, 2].map(c => { let m = 1e9; for (let i = c; i < P.length; i += 3) m = Math.min(m, P[i]); return m; }), sz = [0, 1, 2].map(c => { let m = -1e9; for (let i = c; i < P.length; i += 3) m = Math.max(m, P[i]); return m - mn[c]; });
   const wq = Jw => { const w8 = new Uint8Array(n * 4); for (let i = 0; i < n; i++){ const s = Jw[i * 4] + Jw[i * 4 + 1] + Jw[i * 4 + 2] + Jw[i * 4 + 3], a = [0, 1, 2, 3].map(c => Math.round(Jw[i * 4 + c] / s * 255)); a[a.indexOf(Math.max(...a))] += 255 - (a[0] + a[1] + a[2] + a[3]); w8.set(a, i * 4); } return w8; };
   const M = { id:who.toLowerCase() + no, who, n, tri:I.length / 3, min:mn, size:sz, pos:put(Uint16Array.from(P, (v, i) => Math.round((v - mn[i % 3]) / sz[i % 3] * 65535))), nrm:put(Int8Array.from(N, v => Math.max(-127, Math.min(127, Math.round(v * 127))))), col:put(Uint16Array.from(C, v => Math.max(0, Math.min(65535, Math.round(v * 65535))))), ji:put(Uint8Array.from(Ji)), jw:put(wq(Jw)), idx:put(Uint16Array.from(I)) };
+  M.pieces = pieces;   /* món rời: [ô, đỉnh đầu, đỉnh cuối, chỉ số đầu, chỉ số cuối]; nv.js ghép tuỳ ý giữa ba bộ */
   if (who + no === 'An1') M.fit = 1;   /* tạp dề: đi bộ cũng dùng trọng số thứ hai, không thì đùi đâm xuyên vạt trước */
   { M.ji2 = put(Uint8Array.from(Ji2)); M.jw2 = put(wq(Jw2)); }
   if (morph){ let m = 0; for (const v of D) m = Math.max(m, Math.abs(v)); M.dk = m; M.delta = put(Int16Array.from(D, v => Math.round(v / m * 32767))); }

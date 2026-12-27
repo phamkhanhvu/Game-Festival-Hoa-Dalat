@@ -546,8 +546,9 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 body.kdeco-on #hud > :not(.toasts):not(.flash){display:none!important}
 body.kdeco-on #labels{display:none}
 body.kdeco-on .toasts{top:calc(env(safe-area-inset-top,0px) + 6.6rem);bottom:auto;flex-direction:column;z-index:5}
-.kc-note{margin:auto;padding:.4em 1em;max-width:34em;text-align:center;font:600 1.15em/1.4 var(--font-body);color:inherit;white-space:normal}
+.kc-note{margin:auto;padding:0 .6em;max-width:100%;text-align:center;font:600 .92em/1.3 var(--font-body);color:inherit;white-space:normal}
 #kcName.lg{font-size:.76em;padding:.25em .6em .32em;max-width:none}
+@media (orientation:portrait){.kc-th.pt{width:calc((100% - 1.6em)/3)}}
 /* ---- màn hình chính theo mẫu: bảng xanh lá đậm viền vàng, chữ kem; nút gỗ; ô xu xanh đậm có nút cộng xanh; bốn nút chính ở mép dưới ----
    Đổi qua các biến màu sẵn có nên bố cục chốt ngày 25.12 (thông báo, nhiệm vụ, sự kiện, cột nút phải, nút tài khoản trên Vé Số) giữ nguyên;
    nông trại vẫn dùng bộ kính nâu riêng của nó (body.farm đặt lại --panel). */
@@ -958,10 +959,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=ac6a2336"></script>
+<script src="nv.js?v=afe5b6f8"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'ac6a2336'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'afe5b6f8'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -1926,7 +1927,7 @@ function buildFlags(){
   im.instanceMatrix.needsUpdate = true; scene.add(im);
 }
 /* bộ nhân vật (nv.bin) nạp song song với mô hình bản đồ; xong thì thay các hình người tạm bằng nhân vật thật */
-const NV_P = (window.NV ? Promise.all([loadBin('nv.bin', f => LOAD.part('nv', f * 0.42), 1.3e6), loadBin('anmai.bin', f => LOAD.part('nv', 0.42 + f * 0.58), 2.1e6).catch(e => { console.warn('anmai', e); return null; })]).then(([b, am]) => { NV.load(b); if (am) try { NV.loadAM(am); } catch (e) { console.warn('anmai', e); } }) : Promise.reject(new Error('thiếu nv.js')));
+const NV_P = (window.NV ? Promise.all([loadBin('nv.bin', f => LOAD.part('nv', f * 0.42), 1.3e6), loadBin('anmai.bin', f => LOAD.part('nv', 0.42 + f * 0.58), 1.6e6).catch(e => { console.warn('anmai', e); return null; })]).then(([b, am]) => { NV.load(b); if (am) try { NV.loadAM(am); } catch (e) { console.warn('anmai', e); } }) : Promise.reject(new Error('thiếu nv.js')));
 NV_P.then(() => { nvUpgrade(); LOAD.done('nv'); }).catch(e => { console.warn('nv', e); LOAD.done('nv', false); LOAD.then(() => toast('Không tải được bộ nhân vật. Hãy tải lại trang.')); });
 const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('không tải được ' + url)); im.src = url + '?v=' + (window.BUILD_V || ''); });
 /* Vế bậc thang dựng thêm (WORLD.steps): các vế bậc nâu ở bậc thềm trong mô hình gốc chỉ có vài bậc rồi đụng tường, nên dựng vế đủ cao phủ lên.
@@ -4531,7 +4532,7 @@ function rdScooterGeo(){
   rdBox(g, 0.13, 0.05, 0.03, Rd, 0, 0.62, -0.95); rdBox(g, 0.1, 0.17, 0.3, Gy, 0.13, 0.3, -0.55);        /* đèn hậu, máy */
   return rdBake(g);
 }
-function rdBikeGeo(col){
+function rdBikeGeo(col, ride){
   const g = new THREE.Group(), F = pm(col || '#9fc4ea'), G2 = pm('#7c7f86'), D = pm('#4a4d55'), B = pm('#c98f5a'), PT = pm('#d67c52'), L = pm('#8fcf5a');
   rdTube(g, [0, 0.84, 0.4], [0, 0.36, -0.02], 0.05, F); rdTube(g, [0, 0.36, -0.02], [0, 0.84, -0.22], 0.045, F);       /* gióng chính, cọc yên */
   rdTube(g, [0, 0.36, -0.02], [0, 0.345, -0.5], 0.035, F); rdTube(g, [0, 0.74, -0.2], [0, 0.345, -0.5], 0.03, F);      /* càng sau */
@@ -4539,7 +4540,8 @@ function rdBikeGeo(col){
   rdTube(g, [0, 0.84, 0.4], [0, 1.08, 0.34], 0.03, G2); rdTube(g, [-0.27, 1.08, 0.34], [0.27, 1.08, 0.34], 0.022, G2); /* cổ lái, ghi đông */
   rdTube(g, [-0.3, 1.08, 0.34], [-0.2, 1.08, 0.34], 0.032, D); rdTube(g, [0.2, 1.08, 0.34], [0.3, 1.08, 0.34], 0.032, D);
   rdBall(g, 1, G2, 0, 0.9, -0.25, 0.13, 0.045, 0.21);                                                                  /* yên */
-  rdBox(g, 0.09, 0.03, 0.14, D, 0.13, 0.26, 0.04); rdBox(g, 0.09, 0.03, 0.14, D, -0.13, 0.46, -0.08); rdTube(g, [-0.1, 0.36, -0.02], [0.1, 0.36, -0.02], 0.02, G2);   /* bàn đạp */
+  if (!ride){ rdBox(g, 0.09, 0.03, 0.14, D, 0.13, 0.26, 0.04); rdBox(g, 0.09, 0.03, 0.14, D, -0.13, 0.46, -0.08); }   /* xe đang đạp: bàn đạp dựng rời để quay */
+  rdTube(g, [-0.1, 0.36, -0.02], [0.1, 0.36, -0.02], 0.02, G2);   /* bàn đạp */
   rdBox(g, 0.32, 0.2, 0.26, B, 0, 0.9, 0.66); rdBox(g, 0.34, 0.03, 0.28, pm('#a8713f'), 0, 1.0, 0.66);                 /* giỏ mây */
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.13, 8), PT); pot.position.set(0, 1.08, 0.66); g.add(pot);  /* chậu cây con trong giỏ */
   rdBall(g, 1, L, 0.06, 1.24, 0.66, 0.07, 0.03, 0.045).rotation.z = 0.7; rdBall(g, 1, L, -0.06, 1.22, 0.66, 0.07, 0.03, 0.045).rotation.z = -0.7; rdTube(g, [0, 1.12, 0.66], [0, 1.22, 0.66], 0.01, L);
@@ -4589,6 +4591,7 @@ function rdBuildDocks(){
 /* ---- dựng các điểm thuê xe ---- */
 function rdBuildRents(){
   const bikeG = rdBikeGeo(), wheelG = rdWheelGeo(), scG = rdScooterGeo(), scW = rdWheelGeo(0.2, 0.06, '#1c1d20', '#3a3d44', 0.03), bikes = [], scoots = [];
+  { const pg = new THREE.Group(); rdBox(pg, 0.09, 0.03, 0.14, pm('#4a4d55'), 0, 0, 0); RIDE.pedalG = rdBake(pg); RIDE.bikeR = rdBikeGeo(null, true); }
   RIDE.geo = { bike:bikeG, wheel:wheelG, scooter:scG, swheel:scW };
   (WORLD.rents || []).forEach((r, ri) => {
     const g = new THREE.Group(), b = new THREE.Group(), teal = pm('#2f8f8a'), woodT = pm('#b98a5a'), post = pm('#5d6470'), s1 = pm('#f08a3c'), s2 = pm('#fbf6ea');
@@ -4683,7 +4686,7 @@ function rideMesh(kind){
   if (!P0[kind]){
     let m;
     if (kind === 'boat'){ m = new THREE.Mesh(rdSwanGeo('#d7ff6b'), RD_MAT); m.castShadow = true; }
-    else if (kind === 'bike'){ m = new THREE.Group(); const f = new THREE.Mesh(RIDE.geo.bike, RD_MAT); f.castShadow = true; m.add(f); m.userData.wheels = [0.55, -0.5].map(z => { const w = new THREE.Mesh(RIDE.geo.wheel, RD_MAT); w.position.set(0, 0.345, z); w.castShadow = true; m.add(w); return w; }); }
+    else if (kind === 'bike'){ m = new THREE.Group(); const f = new THREE.Mesh(RIDE.bikeR, RD_MAT); f.castShadow = true; m.add(f); m.userData.pedals = [0, 1].map(() => { const q = new THREE.Mesh(RIDE.pedalG, RD_MAT); m.add(q); return q; }); m.userData.wheels = [0.55, -0.5].map(z => { const w = new THREE.Mesh(RIDE.geo.wheel, RD_MAT); w.position.set(0, 0.345, z); w.castShadow = true; m.add(w); return w; }); }
     else { m = new THREE.Group(); const f = new THREE.Mesh(RIDE.geo.scooter, RD_MAT); f.castShadow = true; m.add(f); m.userData.wheels = [0.62, -0.6].map(z => { const w = new THREE.Mesh(RIDE.geo.swheel, RD_MAT); w.position.set(0, 0.26, z); w.castShadow = true; m.add(w); return w; }); m.userData.wr = 0.26; }
     P0[kind] = m; RIDE.g.add(m);
   }
@@ -4733,6 +4736,14 @@ function ridePose(){
   const over = R.kind === 'bike' ? { 'UpperLeg.L':[-1.12 - 0.36 * sn, 0, 0.1], 'UpperLeg.R':[-1.12 + 0.36 * sn, 0, -0.1], 'LowerLeg.L':[1.2 + 0.38 * sn, 0, 0], 'LowerLeg.R':[1.2 - 0.38 * sn, 0, 0], 'UpperArm.L':[-1.05, 0, 0.12], 'UpperArm.R':[-1.05, 0, -0.12] }
     : R.kind === 'moto' ? { 'UpperLeg.L':[-1.3, 0, 0.07], 'UpperLeg.R':[-1.3, 0, -0.07], 'LowerLeg.L':[1.4, 0, 0], 'LowerLeg.R':[1.4, 0, 0], 'UpperArm.L':[-1.0, 0, 0.12], 'UpperArm.R':[-1.0, 0, -0.12] }   /* tay ga: hai chân để trên sàn xe */
     : { 'UpperLeg.L':[-1.3 - 0.18 * sn, 0, 0.12], 'UpperLeg.R':[-1.3 + 0.18 * sn, 0, -0.12], 'LowerLeg.L':[1.05 + 0.2 * sn, 0, 0], 'LowerLeg.R':[1.05 - 0.2 * sn, 0, 0], 'UpperArm.L':[-0.5, 0, 0.1], 'UpperArm.R':[-0.5, 0, -0.1] };
+  /* bàn đạp quay theo nhịp đạp; [trái, phải] theo gốc xe */
+  const ped = [1, -1].map(q => [0.13 * q, 0.36 - 0.13 * q * Math.cos(a), -0.02 - 0.13 * q * sn]); if (R.kind === 'bike' && m && m.userData.pedals) m.userData.pedals.forEach((q, i) => q.position.set(ped[i][0], ped[i][1], ped[i][2]));
+  if (u.nv && u.nv.rig){   /* An, Mai: hông cao hơn bộ cũ nên có chỗ ngồi riêng; tay chân tính theo tay lái, bàn đạp, sàn xe */
+    const q = { bike:[0.135, -0.13, 0.6], moto:[0.05, -0.12, 0.42], boat:[-0.19, -0.32, 0.12] }[R.kind], z = NV_SC, y0 = q[0], z0 = q[1], L = p => [p[0] / z, (p[1] - y0) / z, (p[2] - z0) / z];
+    const ft = R.kind === 'bike' ? ped.map(e => [e[0] * 0.85, e[1] + 0.15, e[2] - 0.05]) : R.kind === 'moto' ? [[0.1, 0.5, 0.1], [-0.1, 0.5, 0.1]] : [[0.1, 0.59, 0.26 + 0.07 * sn], [-0.1, 0.59, 0.26 - 0.07 * sn]];
+    const hd = R.kind === 'bike' ? [[0.23, 1.12, 0.29], [-0.23, 1.12, 0.29]] : R.kind === 'moto' ? [[0.27, 1.16, 0.28], [-0.27, 1.16, 0.28]] : [[0.13, 0.86, 0], [-0.13, 0.86, 0]];
+    playerMesh.position.set(P.x + s * z0, base + y0, P.z + c * z0); u.nv.seat({ lean:q[2], foot:ft.map(L), hand:hd.map(L) }); return;
+  }
   if (u.nv){ u.nv.sample('Idle', 0, 1); u.nv.setOver(over); u.nv.write(); }
   else if (u.legL && u.legR){ u.legL.rotation.x = over['UpperLeg.L'][0]; u.legR.rotation.x = over['UpperLeg.R'][0]; if (u.armL && u.armR){ u.armL.rotation.x = u.armR.rotation.x = -1.05; } }
 }
@@ -6885,9 +6896,14 @@ if (!KUI_NC && kuiSess('kiotIn') !== '1') ksShow();      /* hiện ngay dưới 
 const KC_TABS = [['body', 'Trang phục'], ['hair', 'Tóc'], ['hat', 'Mũ'], ['acc', 'Phụ kiện'], ['color', 'Màu']];
 /* An và Mai (trọn bộ, không ghép tóc, mũ, màu) đứng đầu danh sách; chưa tải được thì không hiện */
 const kcBodies = () => NV.LIST.body.filter(b => NV.isAM(b.id) && NV.AM.ok).concat(NV.LIST.body.filter(b => !NV.isAM(b.id)));
+/* An, Mai: ba bộ đồ tháo rời, ghép món nào với món nào cũng được */
+const KC_AMTABS = [['body', 'Trang phục'], ['hair', 'Tóc'], ['top', 'Áo'], ['bottom', 'Quần'], ['shoes', 'Giày'], ['acc', 'Phụ kiện']];
+const kcAm = () => NV.AM.ok && NV.isAM(KC.look.b);
+/* đổi thân: từ An, Mai sang bộ cũ (hoặc ngược lại) thì không mang theo số món của bên kia */
+function kcBody(L, id){ const R = Object.assign({}, L, { b:id }); if (NV.isAM(id)) Object.assign(R, { h:'', hat:'', acc:[], ci:{} }); else if (NV.isAM(L.b)) Object.assign(R, KC.keep || { h:'ngan', hat:'', acc:[], ci:{} }); return R; }
 function kcOpen(from){
   if (!NV.ready){ toast('Bộ nhân vật đang tải, mở lại sau vài giây.'); if (from === 'first') ksClose(); return; }
-  KC.from = from; KC.on = true; KC.look = NV.decode(playerLook()); if (from === 'first' && !S.flags.look && NV.AM.ok) KC.look.b = NV.AM_LIST[0][0]; KC.tab = 'body'; KC.thKey = ''; KC.yaw = 0.35;
+  KC.from = from; KC.on = true; KC.look = NV.decode(playerLook()); if (from === 'first' && !S.flags.look && NV.AM.ok) KC.look = kcBody(KC.look, NV.AM_LIST[0][0]); KC.keep = null; KC.tab = 'body'; KC.thKey = ''; KC.yaw = 0.35;
   const el = $('kchar'); kuiImg(el); el.hidden = false; el.classList.remove('out'); kcView(); kcThumbs(); kcPaint();
 }
 function kcClose(){
@@ -6924,20 +6940,24 @@ function kcView(){
 }
 /* ảnh chân dung của từng bộ trang phục (với tóc, mũ, màu đang chọn): vẽ bằng chính khung 3D của màn này */
 function kcThumbs(){
-  if (!KC.r || !KC.ch) return; const L = KC.look, key = [L.h, L.hat, (L.acc || []).join('+'), JSON.stringify(L.ci || {})].join('|'); if (KC.thKey === key) return; KC.thKey = key;
+  if (!KC.r || !KC.ch) return; const L = KC.look, am = kcAm() && KC.tab !== 'body', key = [am ? KC.tab + L.b : '', L.h, L.hat, (L.acc || []).join('+'), JSON.stringify(L.ci || {})].join('|'); if (KC.thKey === key) return; KC.thKey = key;
   const r = KC.r, cam = KC.cam, sz = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), asp = cam.aspect;
-  r.setPixelRatio(1); r.setSize(120, 120, false); cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(0, 1.3, 3.15); cam.lookAt(0, 1.22, 0); KC.ch.group.rotation.y = 0.36;
-  kcBodies().forEach(b => { KC.ch.setLook(NV.encode(Object.assign({}, L, { b:b.id }))); KC.ch.tick('Idle', 0); r.render(KC.sc, cam); try { KC.th[b.id] = r.domElement.toDataURL('image/png'); } catch (e) { KC.th[b.id] = ''; } });
+  const view = !am ? [1.3, 3.15, 1.22] : { hair:[1.5, 2.1, 1.44], acc:[1.55, 2.2, 1.48], top:[1.1, 2.0, 1.02], bottom:[0.62, 2.3, 0.6], shoes:[0.35, 1.3, 0.12] }[KC.tab];
+  r.setPixelRatio(1); r.setSize(120, 120, false); cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(0, view[0], view[1]); cam.lookAt(0, view[2], 0); KC.ch.group.rotation.y = 0.36;
+  const shot = (id, look) => { KC.ch.setLook(NV.encode(look)); KC.ch.tick('Idle', 0); r.render(KC.sc, cam); try { KC.th[id] = r.domElement.toDataURL('image/png'); } catch (e) { KC.th[id] = ''; } };
+  if (am) for (let i = 1; i <= (KC.tab === 'acc' ? 4 : 3); i++) shot('p' + i, Object.assign({}, L, { ci:Object.assign({}, L.ci, { [NV.AM_SLOT[KC.tab]]:i }) }));
+  else kcBodies().forEach(b => shot(b.id, b.id === L.b ? L : kcBody(L, b.id)));
   KC.ch.setLook(NV.encode(L)); r.setPixelRatio(pr); r.setSize(sz.x, sz.y, false); cam.aspect = asp; cam.updateProjectionMatrix();
 }
 function kcPaint(){
   const L = KC.look, B = NV.LIST, cur = B.body.find(x => x.id === L.b) || B.body[0], am = NV.isAM(cur.id), o = $('kcOpts');
-  $('kcTabs').innerHTML = KC_TABS.map(([k, t]) => `<button class="kc-tab${KC.tab === k ? ' on' : ''}" data-kc="tab:${k}" role="tab" aria-selected="${KC.tab === k}">${t}</button>`).join('');
-  $('kcName').textContent = cur.name; $('kcName').classList.toggle('lg', am); $('kcOk').querySelector('span').textContent = 'Chọn';
+  $('kcTabs').innerHTML = (am ? KC_AMTABS : KC_TABS).map(([k, t]) => `<button class="kc-tab${KC.tab === k ? ' on' : ''}" data-kc="tab:${k}" role="tab" aria-selected="${KC.tab === k}">${am && k === 'bottom' && cur.id[0] === 'm' ? 'Quần, váy' : t}</button>`).join('');
+  $('kcName').textContent = am && KC.tab !== 'body' ? (x => NV.AM_PART[x.who][KC.tab][x[KC.tab] - 1] || 'Không đeo')(NV.amWear(L)) : cur.name; $('kcName').classList.toggle('lg', am); $('kcOk').querySelector('span').textContent = 'Chọn';
   const chip = (on, act, t, s) => `<button class="kc-chip${on ? ' on' : ''}${s ? ' s' : ''}" data-kc="${act}">${t}</button>`; let h = '';
   o.classList.toggle('col', KC.tab === 'color' && !am);
   if (KC.tab === 'body') h = kcBodies().map(x => `<button class="kc-th${L.b === x.id ? ' on' : ''}" data-kc="b:${x.id}" aria-label="${escH(x.name)}" title="${escH(x.name)}">${KC.th[x.id] ? `<img src="${KC.th[x.id]}" alt="">` : ''}</button>`).join('');
-  else if (am) h = `<p class="kc-note">${cur.name.split(' ')[0]} mặc trọn bộ, không ghép thêm tóc, mũ, phụ kiện hay màu. Muốn tự phối thì chọn các trang phục còn lại ở mục Trang phục.</p>`;
+  else if (am){ const w = NV.amWear(L), nm = NV.AM_PART[w.who][KC.tab].concat(KC.tab === 'acc' ? ['Không đeo'] : []);
+    h = nm.map((t, i) => `<button class="kc-th pt${w[KC.tab] === i + 1 ? ' on' : ''}" data-kc="p:${i + 1}" aria-label="${escH(t)}" title="${escH(t)}">${KC.th['p' + (i + 1)] ? `<img src="${KC.th['p' + (i + 1)]}" alt="">` : ''}</button>`).join(''); }
   else if (KC.tab === 'hair') h = chip(!L.h, 'h:', 'Trọc') + B.hair.map(x => chip(L.h === x.id, 'h:' + x.id, x.name)).join('');
   else if (KC.tab === 'hat') h = chip(!L.hat, 't:', 'Không đội') + B.hat.map(x => chip(L.hat === x.id, 't:' + x.id, x.name)).join('');
   else if (KC.tab === 'acc') h = B.acc.map(x => chip(L.acc.includes(x.id), 'a:' + x.id, x.name)).join('');
@@ -6951,13 +6971,16 @@ function kcPaint(){
 }
 function kcAct(a, id){
   const L = KC.look; if (!L) return;
-  if (a === 'tab'){ KC.tab = id; if (id === 'body') kcThumbs(); kcPaint(); return; }
+  if (a === 'tab'){ KC.tab = id; if (id === 'body' || kcAm()) kcThumbs(); kcPaint(); return; }
   if (a === 'ct'){ KC.ctab = id; kcPaint(); return; }
-  if (a === 'b') L.b = id; else if (a === 'h') L.h = id; else if (a === 't') L.hat = id;
+  if (a === 'b'){ if (NV.isAM(id) && !NV.isAM(L.b)) KC.keep = { h:L.h, hat:L.hat, acc:L.acc.slice(), ci:Object.assign({}, L.ci) }; Object.assign(L, kcBody(L, id)); if (!(kcAm() ? KC_AMTABS : KC_TABS).some(t => t[0] === KC.tab)) KC.tab = 'body'; }
+  else if (a === 'p'){ L.ci[NV.AM_SLOT[KC.tab]] = +id; }
+  else if (a === 'rand' && kcAm()){ const r = n => 1 + Math.floor(Math.random() * n); L.ci = { hair:r(3), top:r(3), bottom:r(3), shoes:r(3), hat:r(4) }; }
+  else if (a === 'h') L.h = id; else if (a === 't') L.hat = id;
   else if (a === 'a'){ const i = L.acc.indexOf(id); if (i >= 0) L.acc.splice(i, 1); else L.acc.push(id); }
   else if (a === 'c'){ L.ci = L.ci || {}; if (+id) L.ci[KC.ctab] = +id; else delete L.ci[KC.ctab]; }
   else if (a === 'rand'){ const R = NV.random(); Object.assign(L, { b:R.b, h:R.h, hat:R.hat, acc:R.acc, ci:R.ci }); }
-  if (KC.ch) KC.ch.setLook(NV.encode(L)); if (KC.tab === 'body') kcThumbs(); kcPaint();
+  if (KC.ch) KC.ch.setLook(NV.encode(L)); if (KC.tab === 'body' || kcAm()) kcThumbs(); kcPaint();
 }
 function kcStep(d){ const B = kcBodies(), i = Math.max(0, B.findIndex(x => x.id === KC.look.b)); kcAct('b', B[(i + d + B.length) % B.length].id); }
 function kcOk(){

@@ -73,17 +73,35 @@ NV.loadAM = function(buf){
     /* váy dài: bước chạy, bước bê đồ ngắn lại một nửa để vải không bị kéo rách */
     const V = AM.rig[who + 'V'] = Object.assign({}, R, { clips:Object.assign({}, R.clips) }), qa = new T.Quaternion(), qb = new T.Quaternion();
     ['Run', 'Run_Carry', 'Walk_Carry'].forEach(k => { const e = V.clips[k] = Object.assign({}, R.clips[k]); e.q = e.q.slice(); c.bones.forEach((n, b) => { if (!/^(Thigh|Shin|Foot)/.test(n)) return; qb.fromArray(R.clips.Idle.q, b * 4); for (let f = 0; f < e.n; f++) qa.fromArray(e.q, (f * nb + b) * 4).slerp(qb, 0.5).toArray(e.q, (f * nb + b) * 4); }); }); }
-  A.models.forEach(M => { const n = M.n, q = new Uint16Array(D, M.pos, n * 3), pos = new Float32Array(n * 3), g = new T.BufferGeometry(); for (let i = 0; i < n * 3; i++) pos[i] = M.min[i % 3] + q[i] / 65535 * M.size[i % 3];
-    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(D, M.nrm, n * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(new Uint16Array(D, M.col, n * 3), 3, true));
-    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(D, M.ji, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(D, M.jw, n * 4), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(D, M.idx, M.tri * 3), 1));
-    /* váy dài của Mai: vải đưa theo nhịp chân bằng morph */
-    if (M.delta !== undefined){ const d = new Int16Array(D, M.delta, n * 3), f = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) f[i] = d[i] / 32767 * M.dk; g.morphAttributes.position = [new T.BufferAttribute(f, 3)]; g.morphTargetsRelative = true; }
-    /* váy, tạp dề: lưới thứ hai chỉ khác trọng số xương, vạt váy bám theo chân; dùng khi chạy, nhảy, cúi, ngồi xe */
-    let g2 = null; if (M.ji2 !== undefined){ g2 = new T.BufferGeometry(); ['position', 'normal', 'color'].forEach(k => g2.setAttribute(k, g.attributes[k])); g2.setIndex(g.index); g2.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(D, M.ji2, n * 4), 4)); g2.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(D, M.jw2, n * 4), 4, true)); g2.boundingSphere = SPH; g2.boundingBox = BOX; }
-    g.boundingSphere = SPH; g.boundingBox = BOX; AM.body[M.id] = { g, g2, rig:AM.rig[M.who + (M.mo ? 'V' : '')], mo:M.mo || null, fit:M.fit, tri:M.tri }; });
+  A.models.forEach(M => { const n = M.n, q = new Uint16Array(D, M.pos, n * 3), pos = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pos[i] = M.min[i % 3] + q[i] / 65535 * M.size[i % 3];
+    let dl = null; if (M.delta !== undefined){ const d = new Int16Array(D, M.delta, n * 3); dl = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) dl[i] = d[i] / 32767 * M.dk; }
+    AM.body[M.id] = { who:M.who, no:+M.id.slice(-1), pieces:M.pieces, pos, dl, mo:M.mo || null, fit:M.fit, nrm:new Int8Array(D, M.nrm, n * 3), col:new Uint16Array(D, M.col, n * 3), ji:new Uint8Array(D, M.ji, n * 4), jw:new Uint8Array(D, M.jw, n * 4), ji2:new Uint8Array(D, M.ji2, n * 4), jw2:new Uint8Array(D, M.jw2, n * 4), idx:new Uint16Array(D, M.idx, M.tri * 3) }; });
   AM.mat = new T.MeshLambertMaterial({ vertexColors:true, skinning:true, side:T.DoubleSide }); AM.matMo = AM.mat.clone(); AM.matMo.morphTargets = true;
   AM.ok = true; return NV;
 };
+
+/* món đang mặc của An, Mai: mã ngoại hình dùng lại năm ô màu (tóc, áo, quần váy, giày, mũ = phụ kiện): 0 = theo bộ, 1–3 = lấy của bộ thứ mấy, phụ kiện 4 = không đeo */
+const AM_SLOT = { hair:'hair', top:'top', bottom:'bottom', shoes:'shoes', acc:'hat' };
+NV.AM_SLOT = AM_SLOT;
+NV.AM_PART = { An:{ hair:['Rẽ ngôi', 'Gợn nhẹ', 'Vuốt lệch'], top:['Pha chế', 'Khoác', 'Hoodie'], bottom:['Jeans', 'Kaki', 'Quần ngắn'], shoes:['Bốt da', 'Giày xanh', 'Giày cam'], acc:['Mũ xanh', 'Kính', 'Tai nghe'] }, Mai:{ hair:['Bob', 'Búi cao', 'Hai bên'], top:['Viền thêu', 'Len tím', 'Sơ mi'], bottom:['Váy dài', 'Xếp ly', 'Jeans'], shoes:['Bốt da', 'Thể thao', 'Đỏ'], acc:['Hoa vàng', 'Mũ nồi', 'Nơ đỏ'] } };
+NV.amWear = function(L){ const no = +L.b.slice(-1), o = { who:L.b[0] === 'a' ? 'An' : 'Mai' }; for (const k in AM_SLOT){ const v = (L.ci && L.ci[AM_SLOT[k]]) | 0; o[k] = v >= 1 && v <= 3 ? v : k === 'acc' && v === 4 ? 4 : no; } return o; };
+/* ghép lưới từ các món; người cùng cách phối dùng chung một lưới (đếm số người dùng) */
+const AM_TPL = new Map();
+function amGet(L){
+  const w = NV.amWear(L), low = w.who.toLowerCase(), key = low + w.hair + w.top + w.bottom + w.shoes + w.acc; let t = AM_TPL.get(key); if (t) return t;
+  const use = [['base', 1], ['hair', w.hair], ['top', w.top], ['bottom', w.bottom], ['shoes', w.shoes]]; if (w.acc < 4) use.push(['acc', w.acc]);
+  const sel = []; let n = 0, ni = 0; use.forEach(([slot, no]) => { const S = AM.body[low + no]; S.pieces.forEach(p => { if (p[0] === slot){ sel.push([S, p]); n += p[2] - p[1]; ni += p[4] - p[3]; } }); });
+  const pos = new Float32Array(n * 3), nrm = new Int8Array(n * 3), col = new Uint16Array(n * 3), ji = new Uint8Array(n * 4), jw = new Uint8Array(n * 4), ji2 = new Uint8Array(n * 4), jw2 = new Uint8Array(n * 4), idx = new Uint16Array(ni), mb = AM.body[low + w.bottom], dl = mb.dl ? new Float32Array(n * 3) : null; let v = 0, q = 0;
+  sel.forEach(([S, [, a, b, i0, i1]]) => { pos.set(S.pos.subarray(a * 3, b * 3), v * 3); nrm.set(S.nrm.subarray(a * 3, b * 3), v * 3); col.set(S.col.subarray(a * 3, b * 3), v * 3); ji.set(S.ji.subarray(a * 4, b * 4), v * 4); jw.set(S.jw.subarray(a * 4, b * 4), v * 4); ji2.set(S.ji2.subarray(a * 4, b * 4), v * 4); jw2.set(S.jw2.subarray(a * 4, b * 4), v * 4);
+    if (dl && S.dl) dl.set(S.dl.subarray(a * 3, b * 3), v * 3); for (let i = i0; i < i1; i++) idx[q++] = S.idx[i] - a + v; v += b - a; });
+  const g = new T.BufferGeometry(), g2 = new T.BufferGeometry(), at = { position:new T.BufferAttribute(pos, 3), normal:new T.BufferAttribute(nrm, 3, true), color:new T.BufferAttribute(col, 3, true) }, ix = new T.BufferAttribute(idx, 1);
+  [[g, ji, jw], [g2, ji2, jw2]].forEach(([e, a, b]) => { for (const k in at) e.setAttribute(k, at[k]); e.setAttribute('skinIndex', new T.BufferAttribute(a, 4)); e.setAttribute('skinWeight', new T.BufferAttribute(b, 4, true)); e.setIndex(ix); e.boundingSphere = SPH; e.boundingBox = BOX; });
+  /* váy dài của Mai: vải đưa theo nhịp chân bằng morph. g2: vạt váy, tạp dề bám theo chân, dùng khi chạy, nhảy, cúi, ngồi xe */
+  if (dl){ g.morphAttributes.position = [new T.BufferAttribute(dl, 3)]; g.morphTargetsRelative = true; }
+  t = { key, ref:0, g, g2, rig:AM.rig[w.who + (dl ? 'V' : '')], mo:dl ? mb.mo : null, fit:AM.body[low + w.top].fit, tri:ni / 3 }; AM_TPL.set(key, t); return t;
+}
+function amFree(t){ if (t && --t.ref <= 0){ AM_TPL.delete(t.key); t.g.dispose(); t.g2.dispose(); } }
+NV.amStats = () => AM_TPL.size;
 
 /* ---- mã ngoại hình: 'N' + thân + tóc + mũ + phụ kiện (mặt nạ bit) + 8 ký tự màu ---- */
 const b36 = n => (n | 0).toString(36), u36 = c => { const v = parseInt(c, 36); return v === v ? v : 0; };
@@ -103,7 +121,8 @@ NV.decode = function(code){
 NV.valid = code => NV.ready && typeof code === 'string' && /^N[0-9a-z]{4,12}$/.test(code) && !!NV.decode(code);
 NV.colorsOf = function(L){
   const c = Object.assign({}, DEF), body = PART.body[L.b] || H.body[0];
-  Object.assign(c, AM_COL[L.b] || body.col || {}); if (AM_COL[L.b]) return c;
+  if (AM_COL[L.b]){ const w = NV.amWear(L), k = w.who.toLowerCase(); c.top = AM_COL[k + w.top].top; c.hair = AM_COL[k + w.hair].hair; return c; }
+  Object.assign(c, body.col || {});
   if (L.hat && PART.hat[L.hat]) Object.assign(c, PART.hat[L.hat].col || {});
   (L.acc || []).forEach(a => { if (PART.acc[a]) Object.assign(c, PART.acc[a].col || {}); });
   const ci = L.ci || {};
@@ -198,11 +217,12 @@ function release(g, t){
 }
 Char.prototype.setLook = function(look){
   const L = typeof look === 'string' ? (NV.decode(look) || NV.decode('N0100')) : look; this.look = L;
-  const A = AM.ok ? AM.body[L.b] : null, was = this.rig; this.rig = A ? A.rig : null; this.mo = A ? A.mo : null; this.am = A;
+  const A = AM.ok && AM_ID[L.b] ? amGet(L) : null, was = this.rig, old = this.am; if (A) A.ref++; this.rig = A ? A.rig : null; this.mo = A ? A.mo : null; this.am = A;
   if (was !== this.rig){ this.over = null; this.w = 1; if (this.mesh) this.sample(this.st, this.tt, 1); }
+  if (!A && old && this.mesh) this.amOld = old;
   if (A){
     if (this.tpl){ release(this.mesh.geometry, this.tpl); this.tpl = null; }
-    if (!this.mesh) this.newMesh(A.g, AM.mat); this.mesh.geometry = A.g; this.mesh.material = A.mo ? AM.matMo : AM.mat; this.mesh.morphTargetInfluences = undefined; this.mesh.updateMorphTargets(); if (was !== this.rig) this.write(); return;
+    if (!this.mesh) this.newMesh(A.g, AM.mat); this.mesh.geometry = A.g; this.mesh.material = A.mo ? AM.matMo : AM.mat; this.mesh.morphTargetInfluences = undefined; this.mesh.updateMorphTargets(); if (old) amFree(old); if (was || this.mesh) this.write(); return;
   }
   const t = template(L);
   if (this.tpl === t){ const a = this.mesh.geometry.attributes.color; paint(t, L, a.array); a.needsUpdate = true; return; }   /* cùng hình dáng: chỉ tô lại màu */
@@ -210,7 +230,7 @@ Char.prototype.setLook = function(look){
   g.setAttribute('position', t.pos); g.setAttribute('normal', t.nrm); g.setAttribute('skinIndex', t.ji); g.setAttribute('skinWeight', t.jw); g.setIndex(t.index);
   const col = new Uint16Array(t.n * 3); paint(t, L, col);
   g.setAttribute('color', new T.BufferAttribute(col, 3, true)); g.boundingSphere = SPH; g.boundingBox = BOX; t.ref++;
-  if (this.mesh){ if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = t; this.mesh.geometry = g; this.mesh.material = MAT; this.mesh.morphTargetInfluences = undefined; if (was !== this.rig) this.write(); return; }
+  if (this.mesh){ if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = t; this.mesh.geometry = g; this.mesh.material = MAT; this.mesh.morphTargetInfluences = undefined; if (this.amOld){ amFree(this.amOld); this.amOld = null; } if (was !== this.rig) this.write(); return; }
   this.tpl = t; this.newMesh(g, MAT);
 };
 Char.prototype.newMesh = function(g, mat){
@@ -220,7 +240,7 @@ Char.prototype.newMesh = function(g, mat){
   const m = this.mesh = new T.SkinnedMesh(g, mat); m.bindMode = 'detached'; m.bind(sk, IDENT); m.castShadow = this.shadow; m.receiveShadow = false;
   this.group.add(m);
 };
-Char.prototype.dispose = function(){ if (!this.mesh) return; if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = null; if (this.mesh.skeleton.boneTexture) this.mesh.skeleton.boneTexture.dispose(); };
+Char.prototype.dispose = function(){ if (!this.mesh) return; if (this.am){ amFree(this.am); this.am = null; } if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = null; if (this.mesh.skeleton.boneTexture) this.mesh.skeleton.boneTexture.dispose(); };
 /* đưa nhân vật về trạng thái đứng yên (khi lấy lại từ kho để dùng cho người khác) */
 Char.prototype.reset = function(){ this.em = null; this.over = null; this.st = 'Idle'; this.w = 1; this.last = 0; this.tt = Math.random() * 4; };
 /* lấy mẫu một đoạn chuyển động tại thời điểm tt (giây) rồi trộn vào tư thế hiện tại với trọng số w (1 = thay hẳn) */
@@ -306,6 +326,23 @@ Char.prototype.setOver = function(o){
   const ov = this.over || (this.over = []); ov.length = 0;
   const bi = this.rig ? this.rig.bi : BI;
   for (const k in o){ const b = bi[k]; if (b === undefined) continue; const r = o[k]; Q.setFromEuler(E.set(r[0] || 0, r[1] || 0, r[2] || 0, 'ZYX')); ov[b] = [Q.x, Q.y, Q.z, Q.w]; }
+};
+/* tư thế ngồi xe của An, Mai: tính góc gập gối, khuỷu để cổ chân và cổ tay tới đúng chỗ (bàn đạp, sàn xe, tay lái).
+   p: { lean: độ ngả người (rad), foot:[[x, y, z] trái, phải], hand:[[x, y, z] trái, phải] }, toạ độ theo nhân vật khi chưa phóng to */
+const SV = () => new T.Vector3(), QF = (a, b) => new T.Quaternion().setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
+function limb(ov, jo, qp, hip, a, b, c, target, pole, end){
+  const u = jo(b).sub(jo(a)), l = jo(c).sub(jo(b)), lu = u.length(), ll = l.length(), d = target.clone().sub(hip), L = Math.min(d.length(), (lu + ll) * 0.995); d.normalize();
+  const x = (lu * lu - ll * ll + L * L) / (2 * L), h = Math.sqrt(Math.max(0, lu * lu - x * x)), n = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(), nu = d.clone().multiplyScalar(x).addScaledVector(n, h), nl = d.clone().multiplyScalar(L).sub(nu);
+  const q1 = QF(u.applyQuaternion(qp), nu), q12 = q1.clone().multiply(qp), q2 = QF(l.applyQuaternion(q12), nl); ov[a] = q1.toArray(); ov[b] = q2.toArray(); if (end) ov[c] = q2.clone().multiply(q12).invert().toArray();
+}
+Char.prototype.seat = function(p){
+  const R = this.rig; if (!R) return; this.over = null; this.sample('Idle', 0, 1); this.write();
+  const w = WP.slice(), bi = R.bi, jo = i => new T.Vector3(w[i * 3], w[i * 3 + 1], w[i * 3 + 2]), ov = [], to = bi.Torso, qt = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), p.lean), I = new T.Quaternion(), V = a => new T.Vector3(a[0], a[1], a[2]);
+  ov[to] = qt.toArray(); ov[bi.Neck] = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -p.lean * 0.85).toArray();
+  ['.L', '.R'].forEach((k, i) => { const sx = i ? -1 : 1, th = bi['UpperLeg' + k], ar = bi['UpperArm' + k];
+    limb(ov, jo, I, jo(th), th, bi['LowerLeg' + k], bi['Foot' + k], V(p.foot[i]), new T.Vector3(sx * 0.12, 0.5, 1), true);
+    limb(ov, jo, qt, jo(ar).sub(jo(to)).applyQuaternion(qt).add(jo(to)), ar, bi['LowerArm' + k], bi['Fist' + k], V(p.hand[i]), new T.Vector3(sx * 0.7, -1, -0.3), false); });
+  this.over = ov; this.write();
 };
 NV.make = (look, o) => new Char(look, o);
 NV.Char = Char;

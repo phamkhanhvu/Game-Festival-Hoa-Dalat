@@ -80,7 +80,9 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 Chủ dự án gửi gói "AN VÀ MAI • ĐỨNG NGHỈ VÀ ĐI BỘ" (2 nhân vật × 3 bộ đồ Cà phê, Đồi thông, Dạo phố; khung 17 xương; đoạn Idle, Start, Walk, Stop). Sáu bộ này đứng đầu màn Chọn nhân vật; người mới được chọn sẵn An · Cà phê; ngoại hình người chơi cũ giữ nguyên.
 
 - `anmai.bin` dựng bằng `tools/mau3d/build_anmai.mjs` (mẫu gốc 50–65 nghìn tam giác, bản game 14–17 nghìn). Tệp GLB gốc (13 MB) không đưa vào kho; muốn dựng lại thì chép vào `tools/mau3d/src/anmai/`.
-- `nv.js` (`NV.loadAM`, `NV.AM`): mỗi bộ là một "thân" nối vào cuối `NV.LIST.body`, nên mã ngoại hình cũ không đổi và người chơi khác thấy được qua mạng như thường. Trọn bộ, không ghép tóc, mũ, phụ kiện, màu.
+- `nv.js` (`NV.loadAM`, `NV.AM`): mỗi bộ là một "thân" nối vào cuối `NV.LIST.body`, nên mã ngoại hình cũ không đổi và người chơi khác thấy được qua mạng như thường.
+- **Đổi đồ**: màn Chọn nhân vật có mục Tóc, Áo, Quần/váy, Giày, Phụ kiện; mỗi mục lấy món của một trong ba bộ (phụ kiện có thêm Không đeo). `anmai.bin` ghi khoảng đỉnh của từng món (`pieces`), `amGet` ghép lưới theo cách phối. Mã ngoại hình dùng lại ô màu tóc, áo, quần, giày, mũ (`AM_SLOT`): 0 = theo bộ, 1–3 = món của bộ thứ mấy, phụ kiện 4 = không đeo.
+- **Ngồi xe** (`Char.seat`, `ridePose`): hông đặt đúng yên, tay chân tính theo tay lái, bàn đạp, sàn xe; bàn đạp xe đạp quay thật theo nhịp đạp.
 - Idle và Walk là chuyển động gốc. Gói không có chạy, nhảy, bê đồ, reo mừng, cúi, nên các đoạn đó được chuyển từ bộ nhân vật chung sang khung 17 xương lúc nạp. Start, Stop không dùng: game trộn Idle và Walk như hướng dẫn trong gói.
 - Váy, tạp dề, ống quần có bộ trọng số thứ hai (vạt bám theo chân, gối gập) dùng khi chạy, nhảy, ngồi xe. Váy dài của Mai · Cà phê giữ morph của gói khi đứng, đi; bước chạy ngắn lại một nửa.
 - `animPerson`: An, Mai đi thường dùng Walk, bấm nút Chạy mới dùng Run, đẩy cần nhẹ thì bước chậm. Tốc độ di chuyển trong game không đổi. Nhân vật cũ như trước.
