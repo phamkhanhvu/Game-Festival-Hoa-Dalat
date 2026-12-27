@@ -46,3 +46,16 @@ Riêng từng bản đồ:
 - Quảng trường: không đặt trong khu trung tâm sân dưới (`cartHot`: dành cho sân khấu và gian thương hiệu), không đặt trên cỏ hay bồn cây.
 - Chợ: ưu tiên nền lát (hẻm, phố đi bộ, sân chợ); mặt nhựa chỉ dùng ở mép đường không có xe chạy. Quầy Ném Lon (`minigame.js`) bám theo vị trí `c_nuong`.
 - Hồ: thân quầy nằm trên bãi cỏ, mặt tiền quay ra lối đi lát; không đặt trong vùng bước vào Quảng trường Lâm Viên (`WORLD.lvx`), không đặt sau lan can cầu Ông Đạo.
+
+## Đồ trang trí quầy (`kiotdeco.glb`, `ui/kiotdeco.webp`)
+
+20 mẫu đồ trang trí của chủ dự án (12.2026) nằm ở `trangtri/` (GLB tô màu theo đỉnh, mỗi tam giác một màu; `Danh_muc.csv` ghi món nào gốc toạ độ ở đáy, món nào ở đỉnh để treo).
+
+- `build_trangtri.mjs`: gộp thành `kiotdeco.glb` ở gốc kho. Mỗi món là một nút `d01`…`d20`; phần tự sáng của ba món đèn (theo màu, bảng `GLOW`) tách thành lưới thứ hai; bỏ bớt tam giác theo từng khối rời cùng màu, giữ pháp tuyến gốc.
+
+      cd tools/kiot && npm i && node build_trangtri.mjs
+      cd ../.. && python3 tools/build_v.py
+
+- `make_icons.py <thư mục Icon của gói>`: ghép 20 ảnh biểu tượng thành `ui/kiotdeco.webp` (chạy với `python3 -I`; ảnh gốc 5 MB không để trong kho).
+- `do_trangtri.py [kiot.glb] [mẫu] [trần đo]`: in bệ dưới chân và bản đồ độ cao mặt quầy của từng mẫu kiot, để chọn chỗ đặt đồ (bảng `DC_K` trong `index.html`).
+- Trong `index.html`: khối giữa hai mốc `KIOT-DECO-BEGIN` và `KIOT-DECO-END` (`DC_ACC`, `DC_K`, `decoInit`, `decoBake`, `dcPlan`, `dcBuild`).

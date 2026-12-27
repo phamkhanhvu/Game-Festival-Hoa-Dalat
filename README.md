@@ -11,6 +11,7 @@ Game 3D chạy trên trình duyệt: kinh doanh quầy hàng trên Quảng trư�
 - `sankhau1.glb` … `sankhau4.glb`: 4 mẫu sân khấu ở Quảng trường Lâm Viên (Cung điện hoa Victorian, Bản giao hưởng rừng thông, Pha lê ngàn hoa, Dã quỳ bừng sáng). Mỗi ngày game dùng một mẫu, xoay vòng theo ngày, và chỉ tải mẫu của hôm đó; thêm `?sk=1…4` vào địa chỉ để xem từng mẫu, `?sk=0` để dùng sân khấu dựng bằng mã như trước. Màn LED do game vẽ (tên nhạc hội, bài đang diễn, tên mẫu sân khấu). Cách nén ở `tools/mau3d/README.md`
 - `nhanvat.glb`: 10 nhân vật Đà Lạt có khung xương (chủ quán cà phê, cô gái bán hoa, nông dân trồng dâu, du khách, nghệ sĩ acoustic, cô bán bánh mì, anh giao hàng, nữ họa sĩ, hướng dẫn viên, MC Festival Hoa). Họ đi dạo quanh các điểm quen trên từng bản đồ (lại gần thì đứng lại quay ra chào), còn MC và nghệ sĩ acoustic đứng trên sân khấu; bộ nhân vật tuỳ biến `nv.bin` vẫn dùng cho người chơi, người đi đường, người bán. Cách nén và bảng vị trí ở `tools/mau3d/README.md`
 - `kiot.glb`: 10 mẫu kiot dùng cho quầy bán hàng (bậc 1 đến 7 theo giá) và gian thương hiệu Bạc, Vàng, Kim Cương (mẫu 8, 9, 10) trên cả bốn bản đồ; cách dựng, bảng bậc và quy tắc bố trí "rẻ thì nhiều, đắt thì ít và ở chỗ VIP" ở `tools/kiot/README.md`
+- `kiotdeco.glb`, `ui/kiotdeco.webp`: 20 món trang trí quầy (mẫu 3D và ảnh biểu tượng) do chủ dự án cung cấp; xem "20 món trang trí quầy" bên dưới.
 - `lib/gsap.min.js`: GSAP 3.12.5, hiệu ứng giao diện (xu bay vào ví, lên cấp, mở quầy, pháo giấy)
 - `lib/bloom.js`: bộ hậu kỳ three.js r128 (EffectComposer + UnrealBloomPass), chỉ tải khi trời tối và đồ họa Cao; thêm `?nobloom` vào địa chỉ để tắt
 
@@ -52,6 +53,25 @@ Vật lý dùng Rapier 0.14 (`lib/rapier.es.js`, giấy phép Apache-2.0 trong `
 - **Lời nhắn nổi** (`.toasts`) ở màn hình dọc dời xuống ngay trên cần điều khiển (chỗ cũ của bảng thông báo) để không đè lên cột trái.
 - **Máy quay** lùi ra 30%: khoảng cách 11,7 (dọc) và 9,75 (ngang), trước là 9 và 7,5. `CAM_BARS` là danh sách tấm chắn treo cao mà lưới cao độ không biết; hiện có biển cổng nông trại, nằm ngay sau lưng chỗ xuất hiện: tia nhìn cắt qua thì máy quay dừng trước tấm biển.
   Quầy và gian thương hiệu (ô chặn `RECTP` có ghi cao độ nóc `top`) nay cũng chắn máy quay (`camRects`): ô ở xa thì máy quay ngẩng vừa đủ vượt mép mái, ô ở gần thì máy quay dừng phía trước ô, đứng sát vách thì nhìn từ trên đầu xuống. Trước đó máy quay chui vào trong mái. Thử 1.800 chỗ đứng × hướng nhìn ngẫu nhiên ở Quảng trường và ở Chợ: số lần tia nhìn xuyên qua quầy từ 32 xuống 0, các trường hợp khác gần như không đổi.
+
+## 20 món trang trí quầy (27.12.2026)
+
+Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫu 3D (GLB tô màu theo đỉnh) kèm 20 ảnh biểu tượng, chia 4 nhóm. Gói này thay cho 6 phụ kiện vẽ bằng khối trước đây của quầy bán hàng (đồ của gian thương hiệu `BD_ITEMS` giữ nguyên).
+
+| Nhóm | Món (giá) |
+|---|---|
+| Cây và hoa | Cẩm tú cầu (3.000 xu), Cúc trắng (3.000), Chậu dâu tây (3.500), Thông Giáng sinh (6.000), Oải hương (4.000) |
+| Trước quầy | Gấu khăn xanh (15 kim cương), Bảng menu (4.000), Thảm hoa cúc (2.000), Ghế gỗ (5.000), Biển chỉ đường (4.500) |
+| Treo mái | Đèn cổ (6.000), Đèn lồng (5.000), Dây cờ (3.500), Dây đèn (8.000), Giỏ hoa treo (5.500) |
+| Trên quầy | Giỏ dâu (2.500), Khay sữa chua (3.000), Chuông bàn (2.000), Bình mai anh đào (7.000), Phố núi mini (12.000) |
+
+- **Giữ đồ đã mua.** Sáu món cũ giữ nguyên mã và giá (`hoa`, `tham`, `menu`, `denlong`, `daylight`, `gau`) và nay vẽ bằng mẫu mới tương ứng (Cẩm tú cầu, Thảm hoa cúc, Bảng menu, Đèn lồng, Dây đèn, Gấu khăn xanh), nên bản lưu cũ không cần chuyển đổi: món đang bày vẫn bày, món đang cất vẫn cất. Giá 14 món mới do người làm đặt trong khoảng giá cũ; đổi ở `DC_ACC`.
+- **Lợi ích không đổi.** Mỗi món đang bày +5% giá bán, tối đa +20% (`DC_BONUS_MAX = 4`) dù bày nhiều hơn; mua, cất đi, bày ra như trước (`dcAct`).
+- **Mỗi món một chỗ** (`dcPlan`): bày bao nhiêu món cùng lúc cũng không chồng nhau. Cây và hoa đứng dọc hai bên bệ quầy; gấu và bảng menu ở hai góc trước, thảm giữa lối khách đứng, ghế và biển chỉ đường lùi ra hai phía; đồ treo bám mép dưới của mái đón (dây cờ, dây đèn nối đủ đoạn cho kín bề ngang mái; giỏ hoa lệch trái để không che người bán); đồ trên quầy đặt vào năm chỗ trống đã đo trên mặt quầy của từng mẫu (bảng `DC_K`: bệ dưới chân và năm chỗ trống của 7 mẫu quầy, đo bằng `tools/kiot/do_trangtri.py`). Đồ treo và đồ trên quầy thu nhỏ cho vừa quầy; đồ đặt đất phóng theo cỡ kiot.
+- **Vẽ nhẹ.** `tools/kiot/build_trangtri.mjs` gộp 20 tệp gốc (`tools/kiot/trangtri/`, 53.112 tam giác, 1,4 MB) thành `kiotdeco.glb` (24.440 tam giác, 0,4 MB; toạ độ 16 bit, giữ pháp tuyến gốc). Trong game, các món đang bày của một quầy được gộp thành một lưới (`decoBake`), cộng một lưới nhỏ cho phần tự sáng của Đèn cổ, Đèn lồng, Dây đèn (sáng rõ về đêm cùng với bóng đèn cột). Tệp tải ở nền sau màn hình tải; chưa tải xong thì quầy chưa hiện đồ trang trí, tải xong tự dựng lại. Mỗi lần dựng lại quầy, lưới đồ trang trí và tấm bảng tên cũ được giải phóng.
+- **Ảnh biểu tượng** `ui/kiotdeco.webp` (5 cột × 4 hàng, ô 160 px) ghép từ 20 ảnh của gói bằng `tools/kiot/make_icons.py`; ô thứ n là món số n + 1 (`dcIco`).
+- **Màn Trang trí kiot**: khay đồ của quầy có 4 nhóm (nhãn nhóm ghi số món đang bày), mỗi nhóm 5 món có ảnh vừa một hàng; món đang cất hiện mờ. Nút **Tên, màu** tách riêng dưới ô xu (mở bảng đổi tên biển, màu dù, màu biển). Bảng "Trang Trí Quầy" cũ cũng liệt kê 20 món theo nhóm, có ảnh.
+- Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); ảnh chụp cả 7 mẫu quầy ngày và đêm, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
 ## Giao diện KIOT theo ảnh mẫu (27.12.2026)
 

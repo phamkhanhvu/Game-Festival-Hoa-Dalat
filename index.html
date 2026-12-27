@@ -234,6 +234,8 @@ body.side-min .event svg{width:2.3rem;height:2.3rem}
 .row .rt b{display:block;font-size:1.02em}
 .row .rt span{display:block;color:var(--ink-dim);font-size:.88em;line-height:1.35}
 .row .gbtn{flex:none;min-width:6.5em;font-size:.95em;min-height:2.5em}
+/* ảnh biểu tượng của 20 món trang trí quầy: một ảnh ghép 5 cột × 4 hàng */
+.dcico{flex:none;display:block;width:2.8em;height:2.8em;background:url(ui/kiotdeco.webp) 0 0/500% 400% no-repeat}
 .lk-top{display:flex;gap:.8rem;align-items:stretch;position:sticky;top:-.8rem;z-index:2;background:linear-gradient(rgba(16,36,70,.96),rgba(16,36,70,.9));border-radius:.8rem;padding:.4rem;margin:-.2rem 0 0}
 .lk-cv{width:9.5rem;height:11.5rem;flex:none;border-radius:.7rem;background:radial-gradient(circle at 50% 35%,#cfe9ff,#7fb3e6);touch-action:none;cursor:grab}
 .lk-side{flex:1;display:flex;flex-direction:column;gap:.5rem;justify-content:center}.lk-side .gbtn{flex:none;min-height:2.8rem;font-size:1.05em}
@@ -500,10 +502,20 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 .kd-l,.kd-r{top:40%;width:3.3em;height:3.3em}
 .kd-l{left:calc(env(safe-area-inset-left,0px) + .6em)} .kd-r{right:calc(env(safe-area-inset-right,0px) + .6em)}
 .kd-r svg{transform:scaleX(-1)}
-.kd-tray{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4.5em);transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 1em);display:flex;gap:.5em;padding:.5em .55em;border-radius:1.25em;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(180deg,#fffaf0,#f4e1b0);border:.17em solid #e2a82a;box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .08em #fff6d8,0 .3em .8em rgba(35,18,0,.45)}
-.kd-tray::-webkit-scrollbar{display:none}
+.kd-tray{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4.5em);transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 1em);padding:.5em .55em;border-radius:1.25em;background:linear-gradient(180deg,#fffaf0,#f4e1b0);border:.17em solid #e2a82a;box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .08em #fff6d8,0 .3em .8em rgba(35,18,0,.45)}
+.kd-row{display:flex;gap:.5em;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.kd-row::-webkit-scrollbar{display:none}
+.kdeco.kd-stall .kd-tray{width:min(26em,calc(100vw - 1em))}
+.kd-row.fit{overflow:visible;gap:.42em}
+.kd-row.fit .kd-it{flex:1 1 0;width:auto;min-width:0}
+.kd-tabs{display:flex;gap:.3em;margin:0 0 .42em}
+.kd-tab{position:relative;flex:1 1 0;min-width:0;height:2.35em;padding:0 .1em;border-radius:99em;font:800 .8em/1 var(--font-display);white-space:nowrap;color:#6b3a12;background:linear-gradient(180deg,#fffaf0,#ecd6a2);border:.11em solid #dcb96e}
+.kd-tab.on{color:#fff8dc;background:linear-gradient(180deg,#46a52e,#1f6c1f);border-color:#ffd24a;text-shadow:0 .06em 0 rgba(20,50,10,.6)}
+.kd-tab b{position:absolute;right:-.15em;top:-.45em;min-width:1.35em;height:1.35em;box-sizing:border-box;padding:0 .25em;border-radius:99em;font-size:.82em;line-height:1.3em;color:#5a3206;background:#ffd24a;border:.08em solid #a8690a;text-shadow:none}
 .kd-it{position:relative;flex:none;box-sizing:border-box;width:4.7em;height:5.1em;padding:.1em 0 0;border-radius:.95em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.02em;color:#6b3a12;background:linear-gradient(180deg,#fffdf5,#f2e2ba);border:.12em solid #e3c88f}
 .kd-it svg{width:2.9em;height:2.9em;display:block}
+.kd-it .dcico{width:3em;height:3em;margin-bottom:-.1em}
+.kd-it.kept .dcico{opacity:.5;filter:grayscale(.55)}
 .kd-it small{display:flex;align-items:center;gap:.2em;font-size:.66em;font-weight:800;line-height:1.1;white-space:nowrap}
 .kd-it small svg{width:1.15em;height:1.15em}
 .kd-it.on{border-color:#ffcf3f;box-shadow:0 0 0 .13em #ffcf3f,0 0 .8em .14em rgba(255,214,90,.95)}
@@ -513,11 +525,17 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 .kd-info div{flex:1;min-width:0;line-height:1.3;font-size:.86em}
 .kd-info div b{display:block;font-family:var(--font-display);font-size:1.2em}
 .kd-info .kb{flex:none;min-height:2.5em;font-size:.98em;padding:0 .9em}
+.kdeco.kd-stall .kd-info{bottom:calc(env(safe-area-inset-bottom,0px) + 13.7em)}
+.kd-name{right:calc(env(safe-area-inset-right,0px) + .6em);top:calc(env(safe-area-inset-top,0px) + 6.4em);height:2.3em;min-height:0;font-size:.9em;padding:0 .95em}
 .kd-up{left:calc(env(safe-area-inset-left,0px) + .6em);bottom:calc(env(safe-area-inset-bottom,0px) + .8em);height:2.9em;font-size:1.02em;padding:0 1em}
 .kd-up small{display:block;font-size:.66em;font-weight:700;opacity:.95;margin-top:.1em}
 .kd-save{right:calc(env(safe-area-inset-right,0px) + .6em);bottom:calc(env(safe-area-inset-bottom,0px) + .8em);height:2.9em;font-size:1.2em;padding:0 1.5em}
 @media (orientation:landscape){
   .kd-tray{bottom:calc(env(safe-area-inset-bottom,0px) + .55em);max-width:calc(100vw - 24em)}
+  .kdeco.kd-stall .kd-tray{width:min(26em,calc(100vw - 24em))}
+  .kdeco.kd-stall .kd-info{bottom:calc(env(safe-area-inset-bottom,0px) + 9.7em)}
+  .kd-name{top:calc(env(safe-area-inset-top,0px) + 3.4em)}
+  .kdeco.kd-stall .kd-l,.kdeco.kd-stall .kd-r{top:23%}
   .kd-info{left:calc(env(safe-area-inset-left,0px) + .6em);transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6.9em);width:min(21em,42vw)}
   .kd-up{bottom:calc(env(safe-area-inset-bottom,0px) + .8em)}
   .kd-l,.kd-r{top:36%}
@@ -682,6 +700,7 @@ body.farm .pinfo{background:linear-gradient(90deg,rgba(66,38,16,.55),rgba(66,38,
   <div class="kboard kd-title"><svg class="fl"><use href="#k-flower"/></svg><h2 id="kdTitle">Trang trí kiot</h2></div>
   <button class="kround kback" id="kdBack" aria-label="Quay lại"><svg><use href="#k-back"/></svg></button>
   <div class="kd-coins"><svg><use href="#k-coin"/></svg><b id="kdCoins">0</b></div>
+  <button class="kb wood kd-name" id="kdName" data-kd="name"><span>Tên, màu</span></button>
   <button class="kround kd-l" id="kdL" aria-label="Xoay sang trái"><svg><use href="#k-tri"/></svg></button>
   <button class="kround kd-r" id="kdR" aria-label="Xoay sang phải"><svg><use href="#k-tri"/></svg></button>
   <div class="kd-info" id="kdInfo" hidden></div>
@@ -846,10 +865,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=67279794"></script>
+<script src="nv.js?v=e51fe173"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = '67279794'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'e51fe173'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -2312,18 +2331,10 @@ function nvUpgrade(){
   if (WORLD.man){ const g = nvPerson({ b:'thun', h:'ngan', hat:'coi', acc:['mayanh', 'balo'], c:{ top:'#3f86b8' } }, { shadow:true }); g.position.set(WORLD.man.x, WORLD.man.y, WORLD.man.z); scene.add(g); nvAutoAdd(g, 'stand'); }
   if (typeof ON === 'object' && ON.others) ON.others.forEach(r => { if (!r.mesh.userData.nv){ r.mesh = nvSwap(r.mesh, onlineMesh(r)); } });
 }
-/* ===== Trang trí quầy: màu dù, màu và tên biển hiệu, phụ kiện. Mỗi phụ kiện +5% giá bán (tối đa +20%) ===== */
+/* ===== Trang trí quầy: màu dù, màu và tên biển hiệu, 20 món trang trí. Mỗi món đang bày +5% giá bán (tối đa +20%) ===== */
 const DC_UMB = [null, ['#e2382f', '#fff4e6'], ['#2f6fc0', '#fff4e6'], ['#2f8f5b', '#fff4e6'], ['#f0b429', '#fff4e6'], ['#7a55c0', '#f3e9ff'], ['#e86aa6', '#fff0f6'], ['#1f2430', '#c8f03c']];
 const DC_SIGN = [null, '#b3261e', '#1f5fae', '#1f7a4d', '#1f2430', '#c2185b', '#b8860b'];
 const DC_COLOR_COST = 1500, DC_NAME_COST = 2000, DC_BONUS_MAX = 4;
-const DC_ACC = [
-  { id:'hoa', name:'Chậu hoa', sub:'Hai chậu hoa hai bên quầy', cost:3000 },
-  { id:'tham', name:'Thảm chào', sub:'Thảm đỏ đón khách trước quầy', cost:2000 },
-  { id:'menu', name:'Bảng thực đơn', sub:'Bảng đứng chữ A cạnh quầy', cost:4000 },
-  { id:'denlong', name:'Đèn lồng', sub:'Hai đèn lồng đỏ treo dưới dù, sáng ban đêm', cost:5000 },
-  { id:'daylight', name:'Dây đèn', sub:'Dây bóng đèn vàng quanh mép dù', cost:8000 },
-  { id:'gau', name:'Linh vật gấu', sub:'Chú gấu đứng chào khách', gems:15 }
-];
 let decoId = null, dcDraft = null;
 function dcS(id){
   const s = st(id);
@@ -2334,25 +2345,104 @@ function dcS(id){
 const dcUmb = d => DC_UMB[dcS(d.id).umb] || d.umb;
 const dcSign = d => DC_SIGN[dcS(d.id).sign] || d.sign;
 const dcName = d => (dcS(d.id).name || d.short).toUpperCase();
-function dcBuild(d, g, put, metal){
-  const acc = dcS(d.id).acc, glow = c => new THREE.MeshBasicMaterial({ color:c });
-  /* mốc đặt đồ: W nửa bề ngang thân, fz mặt trước thân, (ax, ay, az) mép mái đón phía trước; quầy kiểu cũ (chưa tải được kiot.glb) dùng số của xe đẩy cũ */
-  const K = KIOT.ready ? KIOT_DEF[d.k] : null, ks = K ? K.s : 1, oz = K ? kiotOz(K) : 0, W = K ? K.hw * ks : 1.5, fz = K ? K.zf * ks + oz : 0.6, ax = K ? K.aw[2] * ks * 0.82 : 1.55, ay = K ? K.aw[1] * ks : 2.9, az = K ? K.aw[0] * ks + oz - 0.06 : 0.55;
-  if (acc.hoa) [[-(W + 0.45), fz - 0.15], [W + 0.45, fz - 0.15]].forEach(([sx, sz], i) => {
-    put(new THREE.CylinderGeometry(0.22, 0.16, 0.36, 12), std('#b5652b'), sx, 0.18, sz); put(new THREE.SphereGeometry(0.2, 7, 6), std('#3f8a3c'), sx, 0.42, sz);
-    for (let k = 0; k < 6; k++){ const a = k * 1.05; put(new THREE.SphereGeometry(0.07, 6, 5), std(['#f06ba8', '#ffd23f', '#e8453c'][(k + i) % 3]), sx + Math.cos(a) * 0.15, 0.56 + (k % 2) * 0.05, sz + Math.sin(a) * 0.15); }
-  });
-  if (acc.tham){ const m = put(new THREE.BoxGeometry(2.6, 0.03, 1.3), std('#b3261e'), 0, 0.02, fz + 1.15); m.castShadow = false; const e = put(new THREE.BoxGeometry(2.6, 0.032, 0.1), std('#f0b429'), 0, 0.022, fz + 1.75); e.castShadow = false; }
-  if (acc.menu){ const mx = W + 0.85, b1 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#2b2f3a'), mx, 0.55, fz + 0.65); b1.rotation.x = -0.22; const b2 = put(new THREE.BoxGeometry(0.7, 1.1, 0.05), std('#8a5a2b'), mx, 0.55, fz + 0.35); b2.rotation.x = 0.22;
-    for (let k = 0; k < 3; k++){ const l = put(new THREE.BoxGeometry(0.46 - k * 0.08, 0.05, 0.01), glow(0xffffff), mx, 0.82 - k * 0.2, fz + 0.73 - (0.82 - k * 0.2 - 0.55) * 0.22); l.castShadow = false; } }
-  if (acc.denlong) [-ax, ax].forEach(sx => { put(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 5), metal, sx, ay + 0.22, az); const l = put(new THREE.SphereGeometry(0.2, 12, 10), glow(0xff5a3c), sx, ay - 0.12, az); l.scale.y = 1.2; l.castShadow = false; put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, ay + 0.12, az); put(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 8), std('#f0b429'), sx, ay - 0.36, az); });
-  if (acc.daylight) for (let k = 0; k < 12; k++){   /* dây đèn: quanh mép dù tròn (xe đẩy), hoặc chạy dọc mép mái đón phía trước */
-    const a = k / 12 * TAU, U = K && K.umb, lx = !K ? Math.cos(a) * 2.3 : U ? U[0] * ks + Math.cos(a) * U[2] * ks : (k / 11 * 2 - 1) * K.aw[2] * ks, lz = !K ? -0.25 + Math.sin(a) * 2.3 : U ? U[1] * ks + oz + Math.sin(a) * U[2] * ks : K.aw[0] * ks + oz + 0.04;
-    const b = put(new THREE.SphereGeometry(0.065, 7, 6), glow(k % 2 ? 0xffd36a : 0xfff2c0), lx, K ? ay + (U ? 0.02 : -0.04 - Math.sin(k / 11 * Math.PI * 3) ** 2 * 0.07) : 3.3, lz); b.castShadow = false; }
-  if (acc.gau){ const br = std('#9a6238'), x = -(W + 0.9), z = fz + 0.7; put(new THREE.SphereGeometry(0.34, 12, 10), br, x, 0.42, z).scale.y = 1.15; put(new THREE.SphereGeometry(0.27, 12, 10), br, x, 0.98, z);
-    [-0.2, 0.2].forEach(o => { put(new THREE.SphereGeometry(0.1, 8, 7), br, x + o, 1.22, z); put(new THREE.SphereGeometry(0.11, 8, 7), br, x + o * 1.6, 0.55, z + 0.12); });
-    put(new THREE.SphereGeometry(0.11, 8, 7), std('#e8cfa6'), x, 0.93, z + 0.22); put(new THREE.SphereGeometry(0.035, 6, 5), std('#1f1a17'), x, 0.97, z + 0.32); [-0.09, 0.09].forEach(o => put(new THREE.SphereGeometry(0.03, 6, 5), std('#1f1a17'), x + o, 1.06, z + 0.24)); }
+/* KIOT-DECO-BEGIN */
+/* ===== Đồ trang trí quầy: 20 mẫu 3D của chủ dự án (kiotdeco.glb, dựng bằng tools/kiot/build_trangtri.mjs), ảnh biểu tượng ui/kiotdeco.webp =====
+   m: số thứ tự mẫu (nút d01…d20, ô thứ m − 1 trong ảnh biểu tượng) · grp: nhóm (0 cây và hoa đặt hai bên, 1 đặt trước quầy, 2 treo mái, 3 trên mặt quầy).
+   Sáu món đầu của bản cũ giữ nguyên mã (hoa, tham, menu, denlong, daylight, gau) nên đồ người chơi đã mua tự đổi sang mẫu mới, không mất gì. */
+const DC_GRP = ['Cây và hoa', 'Trước quầy', 'Treo mái', 'Trên quầy'];
+const DC_ACC = [
+  { id:'hoa', m:1, grp:0, name:'Cẩm tú cầu', sub:'Chậu cẩm tú cầu tím xanh bên trái quầy', cost:3000 },
+  { id:'cuc', m:2, grp:0, name:'Cúc trắng', sub:'Chậu cúc trắng bên phải quầy', cost:3000 },
+  { id:'dau', m:3, grp:0, name:'Chậu dâu tây', sub:'Chậu dâu chín đỏ cạnh bánh xe', cost:3500 },
+  { id:'thong', m:4, grp:0, name:'Thông Giáng sinh', sub:'Cây thông nhỏ treo quả châu', cost:6000 },
+  { id:'oaihuong', m:5, grp:0, name:'Oải hương', sub:'Chậu oải hương tím', cost:4000 },
+  { id:'gau', m:6, grp:1, name:'Gấu khăn xanh', sub:'Chú gấu quàng khăn ngồi chào khách', gems:15 },
+  { id:'menu', m:7, grp:1, name:'Bảng menu', sub:'Bảng đứng chữ A trước quầy', cost:4000 },
+  { id:'tham', m:8, grp:1, name:'Thảm hoa cúc', sub:'Thảm tròn đón khách trước quầy', cost:2000 },
+  { id:'ghe', m:9, grp:1, name:'Ghế gỗ', sub:'Ghế băng cho khách ngồi nghỉ', cost:5000 },
+  { id:'bien', m:10, grp:1, name:'Biển chỉ đường', sub:'Cột biển hai mũi tên', cost:4500 },
+  { id:'denco', m:11, grp:2, name:'Đèn cổ', sub:'Đèn treo kiểu xưa, sáng về đêm', cost:6000 },
+  { id:'denlong', m:12, grp:2, name:'Đèn lồng', sub:'Đèn lồng đỏ treo mái, sáng về đêm', cost:5000 },
+  { id:'co', m:13, grp:2, name:'Dây cờ', sub:'Dây cờ tam giác nhiều màu dọc mép mái', cost:3500 },
+  { id:'daylight', m:14, grp:2, name:'Dây đèn', sub:'Dây bóng đèn vàng dọc mép mái, sáng về đêm', cost:8000 },
+  { id:'giohoa', m:15, grp:2, name:'Giỏ hoa treo', sub:'Giỏ hoa treo dưới mép mái', cost:5500 },
+  { id:'giodau', m:16, grp:3, name:'Giỏ dâu', sub:'Giỏ mây đầy dâu tây trên mặt quầy', cost:2500 },
+  { id:'suachua', m:17, grp:3, name:'Khay sữa chua', sub:'Khay ba hũ sữa chua dâu', cost:3000 },
+  { id:'chuong', m:18, grp:3, name:'Chuông bàn', sub:'Chuông gọi món đặt trên quầy', cost:2000 },
+  { id:'maianhdao', m:19, grp:3, name:'Bình mai anh đào', sub:'Bình hoa mai anh đào', cost:7000 },
+  { id:'phonui', m:20, grp:3, name:'Phố núi mini', sub:'Dãy nhà phố núi tí hon', cost:12000 }
+];
+/* Số đo riêng để đặt đồ trên từng mẫu quầy (mét của mẫu, chưa phóng to; đo bằng tools/kiot/do_trangtri.py):
+   pl bệ dưới chân [nửa rộng, mép trước z kể cả chậu hoa có sẵn ở hai góc, cao] · ct năm chỗ trống trên mặt quầy [x, y, z, góc xoay, hệ số cỡ] lần lượt cho giỏ dâu, khay sữa chua, chuông bàn, bình mai anh đào, phố núi */
+const DC_K = [null,
+  { pl:[0.86, 0.68, 0.07], ct:[[0.565, 0.94, 0.27, 0, 0.8], [-0.01, 0.94, 0.27], [-0.585, 0.94, 0.30], [-0.585, 0.94, 0.07, 1.57], [0.565, 0.94, -0.03, -1.57]] },
+  { pl:[1.02, 0.72, 0.07], ct:[[0.31, 0.98, 0.375], [-0.50, 0.98, 0.375], [0.06, 0.98, 0.375], [0.01, 0.98, 0.12], [-0.20, 0.98, 0.375]] },
+  { pl:[1.10, 0.82, 0.07], ct:[[0.56, 1.02, 0.43], [-0.56, 1.02, 0.43], [0.28, 1.02, 0.43], [-0.28, 1.02, 0.43], [0, 1.02, 0.43]] },
+  { pl:[1.10, 0.94, 0.07], ct:[[0.41, 1.04, 0.63], [-0.49, 1.04, 0.63], [-0.06, 1.04, 0.65], [-0.78, 1.04, 0.675], [0.76, 1.04, 0.675]] },
+  { pl:[1.16, 0.91, 0.07], ct:[[0.35, 1.04, 0.755], [-0.35, 1.04, 0.755], [0.70, 1.04, 0.755], [-0.70, 1.04, 0.755], [0, 1.04, 0.755]] },
+  { pl:[1.26, 0.99, 0.07], ct:[[-0.42, 1.04, 0.76], [-0.84, 1.04, 0.76], [0.42, 1.04, 0.785], [0.84, 1.04, 0.79], [0, 1.04, 0.79]] },
+  { pl:[1.30, 1.02, 0.07], ct:[[0.40, 1.06, 0.82], [-0.40, 1.06, 0.82], [0.80, 1.06, 0.82], [-0.80, 1.06, 0.82], [0, 1.06, 0.82]] }
+];
+const DECO = { ready:false, P:[], mat:null, glow:null };
+/* đọc kiotdeco.glb: đổi toạ độ nén 16 bit về mét, giữ mảng đỉnh của từng món để gộp theo từng quầy */
+function decoInit(gltf){
+  DECO.mat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.85, metalness:0, envMapIntensity:0.35, side:THREE.DoubleSide });
+  DECO.glow = new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.DoubleSide });
+  gltf.scene.children.slice().forEach(n => {
+    const no = +String(n.name).slice(1, 3), T = n.position, Sc = n.scale, p = { neo:(n.userData && n.userData.neo) || 'day', body:null, light:null };
+    (n.isMesh ? [n] : n.children.filter(c => c.isMesh)).forEach(m => {
+      const q = m.geometry.attributes.position, nr = m.geometry.attributes.normal, cl = m.geometry.attributes.color, N = q.count, pos = new Float32Array(N * 3), nrm = new Float32Array(N * 3), col = new Uint8Array(N * 3);
+      for (let i = 0; i < N; i++){ pos[i * 3] = q.getX(i) / 32767 * Sc.x + T.x; pos[i * 3 + 1] = q.getY(i) / 32767 * Sc.y + T.y; pos[i * 3 + 2] = q.getZ(i) / 32767 * Sc.z + T.z;
+        nrm[i * 3] = nr.getX(i) / 127; nrm[i * 3 + 1] = nr.getY(i) / 127; nrm[i * 3 + 2] = nr.getZ(i) / 127; col[i * 3] = cl.getX(i); col[i * 3 + 1] = cl.getY(i); col[i * 3 + 2] = cl.getZ(i); }
+      p[m.material.name === 'deco_light' ? 'light' : 'body'] = { n:N, pos, nrm, col, idx:m.geometry.index.array };
+      m.geometry.dispose(); });
+    if (no >= 1 && no <= 20 && p.body) DECO.P[no] = p; });
+  DECO.ready = DC_ACC.every(a => DECO.P[a.m]);
 }
+/* gộp các món đang bày thành một lưới (vẽ một lần). list: [{ m, x, y, z, r góc quanh trục đứng, s cỡ, sx cỡ riêng theo bề ngang }]; part: 'body' hoặc 'light' */
+function decoBake(list, part){
+  let nv = 0, ni = 0; list.forEach(o => { const e = DECO.P[o.m][part]; if (e){ nv += e.n; ni += e.idx.length; } }); if (!nv) return null;
+  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Uint8Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v0 = 0, i0 = 0;
+  list.forEach(o => { const e = DECO.P[o.m][part]; if (!e) return; const s = o.s, sx = o.sx || s, c = Math.cos(o.r || 0), sn = Math.sin(o.r || 0), ix = 1 / sx, iy = 1 / s;
+    for (let i = 0; i < e.n; i++){ const a = i * 3, b = (v0 + i) * 3, x = e.pos[a] * sx, z = e.pos[a + 2] * s; pos[b] = x * c + z * sn + o.x; pos[b + 1] = e.pos[a + 1] * s + o.y; pos[b + 2] = z * c - x * sn + o.z;
+      const nx = e.nrm[a] * ix, ny = e.nrm[a + 1] * iy, nz = e.nrm[a + 2] * iy, l = Math.hypot(nx, ny, nz) || 1; nrm[b] = (nx * c + nz * sn) / l; nrm[b + 1] = ny / l; nrm[b + 2] = (nz * c - nx * sn) / l; }
+    col.set(e.col, v0 * 3); for (let i = 0; i < e.idx.length; i++) idx[i0 + i] = e.idx[i] + v0; v0 += e.n; i0 += e.idx.length; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+}
+/* Chỗ đặt của từng món trên một mẫu quầy (toạ độ trong khung của quầy: gốc ở tâm quầy trên mặt đất, mặt tiền quay về +Z).
+   Mỗi món có chỗ riêng nên bày bao nhiêu món cùng lúc cũng không chồng lên nhau:
+   cây và hoa đứng dọc hai bên bệ quầy; gấu, bảng menu ở hai góc trước, thảm ở giữa lối khách đứng, ghế và biển chỉ đường lùi ra hai phía;
+   đồ treo bám mép dưới của mái đón (dây cờ, dây đèn chạy hết bề ngang mái); đồ trên quầy đặt vào năm chỗ trống đã đo của mặt quầy. */
+function dcPlan(k, acc){
+  const K = KIOT.ready ? KIOT_DEF[k] : null, Q = K ? DC_K[k] : null, s = K ? K.s : 1.35, oz = K ? kiotOz(K) : 0;
+  const sx = Q ? Q.pl[0] * s : 1.5, sf = Q ? Q.pl[1] * s + oz : 0.7, sb = sf - (Q ? 1.9 : 1.4);      /* bệ: nửa rộng, mép trước; sb: chỗ lùi về sau cho chậu cuối */
+  const ax = K ? K.aw[2] * s : 1.5, ay = K ? K.aw[1] * s : 2.9, az = K ? K.aw[0] * s + oz : 0.6;      /* mép dưới phía trước của mái đón: nửa rộng, cao, z */
+  const out = [], put = (id, x, y, z, r, sc, sxx) => { if (acc[id]) out.push({ m:DC_M[id], x, y, z, r:r || 0, s:sc || s, sx:sxx }); };
+  const px = sx + 0.38;
+  put('hoa', -px, 0, sf - 0.32, 0.4); put('cuc', px, 0, sf - 0.32, -0.4); put('dau', -px, 0, sf - 1.02, 1.2); put('thong', px + 0.04, 0, sf - 1.06, 0); put('oaihuong', -px, 0, Math.max(sb, sf - 1.72), 2.1);
+  const cx = Math.max(sx - 0.2, 1.06);      /* gấu và bảng menu ở hai góc trước, chừa lối giữa cho khách và tấm thảm */
+  put('gau', -cx, 0, sf + 0.34, 0.3); put('menu', cx, 0, sf + 0.36, -0.35); put('tham', 0, 0.012, sf + 0.86, 0);
+  put('ghe', -(sx + 1.05), 0, sf + 0.52, 0.35); put('bien', sx + 1.12, 0, sf + 0.3, -0.25, s * 1.15);
+  const hs = s * 0.78; put('denco', -ax * 0.9, ay, az + 0.02, 0, hs); put('denlong', ax * 0.9, ay, az + 0.02, 0, hs); put('giohoa', -ax * 0.42, ay, az + 0.02, 0, s * 0.7);      /* giỏ hoa lệch trái để không che mặt người bán */
+  /* dây cờ, dây đèn: mỗi đoạn mẫu dài 1,28 m; nối đủ số đoạn cho kín bề ngang mái, co giãn nhẹ theo bề ngang cho vừa khít */
+  const span = ax * 2 * 0.98, n = Math.max(1, Math.round(span / (1.28 * s))), seg = span / n;
+  for (let i = 0; i < n; i++){ const cx = -span / 2 + seg * (i + 0.5); put('co', cx, ay, az + 0.04, 0, s, seg / 1.28); put('daylight', cx, ay + 0.2 * s, az + 0.07, 0, s, seg / 1.28); }
+  const cs = s * 0.6, ct = Q ? Q.ct : [[0.75, 0.93, 0.32], [-0.75, 0.93, 0.32], [0.38, 0.93, 0.32], [-0.38, 0.93, 0.32], [0, 0.93, 0.32]];
+  ['giodau', 'suachua', 'chuong', 'maianhdao', 'phonui'].forEach((id, i) => { const c = ct[i]; put(id, c[0] * s, c[1] * s, c[2] * s + oz, c[3] || 0, cs * (c[4] || 1)); });
+  return out;
+}
+const DC_M = {}; DC_ACC.forEach(a => { DC_M[a.id] = a.m; });
+/* ảnh biểu tượng của món số m: ô (m − 1) trong ảnh ghép 5 cột × 4 hàng */
+const dcIco = m => `<i class="dcico" style="background-position:${((m - 1) % 5) * 25}% ${Math.floor((m - 1) / 5) * 100 / 3}%"></i>`;
+/* dựng đồ trang trí đang bày của quầy d vào nhóm g: một lưới thân, một lưới phần đèn tự sáng */
+function dcBuild(d, g){
+  if (!DECO.ready) return; const list = dcPlan(d.k, dcS(d.id).acc); if (!list.length) return;
+  const body = decoBake(list, 'body'), light = decoBake(list, 'light'), rt = RT[d.id]; rt.dgeo = [body, light].filter(Boolean);
+  const m = new THREE.Mesh(body, DECO.mat); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  if (light){ const l = new THREE.Mesh(light, DECO.glow); g.add(l); }
+}
+/* KIOT-DECO-END */
+
 /* ----- bảng "Quầy Hàng Của Tôi": mua quầy từ xa và mở trang trí ----- */
 function quayRender(){
   let h = `<p>Mua thêm quầy khi đủ cấp, rồi trang trí để bán được giá hơn. ${MAP === 'cho' ? 'Đây là các sạp ở Chợ Đà Lạt.' : MAP === 'ho' ? 'Đây là các quầy quanh Hồ Xuân Hương.' : FARM ? 'Đây là quầy ở Nông trại trong mơ.' : 'Đây là các quầy ở Quảng trường Lâm Viên.'}</p>`;
@@ -2367,15 +2457,15 @@ function quayRender(){
 function dcRender(){
   const d = byId[decoId]; if (!d || !st(d.id).owned) return '<p>Hãy mua quầy trước khi trang trí.</p>';
   const c = dcS(d.id), n = Object.keys(c.acc).length;
-  let h = `<p><b>${d.name}</b> · giá bán đang được cộng <b>+${decoCount(d.id) * 5}%</b> nhờ ${n} phụ kiện đang bày (mỗi phụ kiện +5%, tối đa +${DC_BONUS_MAX * 5}%). Phụ kiện đã mua cất đi rồi bày lại không tốn xu.</p>`;
+  let h = `<p><b>${d.name}</b> · giá bán đang được cộng <b>+${decoCount(d.id) * 5}%</b> nhờ ${n} món đang bày (mỗi món +5%, tối đa +${DC_BONUS_MAX * 5}%). Món đã mua cất đi rồi bày lại không tốn xu.</p>`;
   h += `<div class="field"><label for="optStallName"><b>Tên trên biển hiệu</b></label><input id="optStallName" maxlength="14" value="${escH(dcDraft != null ? dcDraft : (c.name || d.short))}"></div>`;
   h += `<button class="gbtn" data-act="dcname">Đổi tên biển<small>${c.named ? 'Miễn phí' : fmt(DC_NAME_COST) + ' xu lần đầu'}</small></button>`;
   const sw = (list, cur, act, bg) => list.map((v, i) => `<button class="swatch${cur === i ? ' on' : ''}${i && !c.own[act + i] ? ' lock' : ''}" data-act="${act}:${i}" style="background:${bg(v, i)}" aria-label="mẫu ${i}"></button>`).join('');
   h += `<div class="field"><b>Màu dù</b> <small>mẫu mới ${fmt(DC_COLOR_COST)} xu, đã mua thì đổi tự do</small><div class="swatches">${sw(DC_UMB, c.umb, 'dcu', v => { const u = v || d.umb; return `conic-gradient(${u[0]} 0 25%, ${u[1]} 0 50%, ${u[0]} 0 75%, ${u[1]} 0)`; })}</div></div>`;
   h += `<div class="field"><b>Màu biển hiệu</b> <small>mẫu mới ${fmt(DC_COLOR_COST)} xu</small><div class="swatches">${sw(DC_SIGN, c.sign, 'dcs', v => v || d.sign)}</div></div>`;
-  h += '<h3>Phụ kiện</h3>';
-  DC_ACC.forEach(a => { const has = !!c.acc[a.id], kept = !!c.keep[a.id], ok = a.gems ? S.gems >= a.gems : S.coins >= a.cost;
-    h += row(a.name, a.sub + (kept ? ' · đang cất' : ''), has ? `<button class="gbtn blue" data-act="dct:${a.id}">Cất đi</button>` : kept ? `<button class="gbtn green" data-act="dct:${a.id}">Bày ra</button>` : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="dca:${a.id}">Mua<small>${a.gems ? a.gems + ' kim cương' : fmt(a.cost) + ' xu'}</small></button>`); });
+  DC_ACC.forEach((a, i) => { const has = !!c.acc[a.id], kept = !!c.keep[a.id], ok = a.gems ? S.gems >= a.gems : S.coins >= a.cost;
+    if (!i || DC_ACC[i - 1].grp !== a.grp) h += `<h3>${DC_GRP[a.grp]}</h3>`;
+    h += row(a.name, a.sub + (kept ? ' · đang cất' : ''), has ? `<button class="gbtn blue" data-act="dct:${a.id}">Cất đi</button>` : kept ? `<button class="gbtn green" data-act="dct:${a.id}">Bày ra</button>` : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="dca:${a.id}">Mua<small>${a.gems ? a.gems + ' kim cương' : fmt(a.cost) + ' xu'}</small></button>`, dcIco(a.m)); });
   return h + '<button class="gbtn" data-act="dcback">Xem tất cả quầy</button>';
 }
 function dcAct(a, id){
@@ -2445,15 +2535,21 @@ function kiotStall(d, g, own){
   const K = KIOT_DEF[d.k], s = K.s, oz = kiotOz(K); let tint = null;
   if (own){ const c = C(dcUmb(d)[0]); tint = {}; K.tint.forEach(k => { tint[k] = c; }); }
   const q = kiotInst(d.k, !own, tint); q.position.z = oz; g.add(q); RT[d.id].kgeo = q.userData.kgeo;
-  const sg = kiotSign(own ? dcName(d) : d.short, own ? dcSign(d) : '#6d6a66', K.sg[2] * 2 * s, K.sg[1] * s); sg.position.set(0, K.sg[0] * s, K.zf * s + oz + 0.06); g.add(sg);
+  const sg = kiotSign(own ? dcName(d) : d.short, own ? dcSign(d) : '#6d6a66', K.sg[2] * 2 * s, K.sg[1] * s); sg.position.set(0, K.sg[0] * s, K.zf * s + oz + 0.06); g.add(sg); RT[d.id].sign = sg;
   if (own) attachVendor(d, g);
 }
 /* tải bộ mẫu song song với bản đồ; xong thì dựng lại các quầy và gian đang dùng hình tạm */
 const KIOT_P = loadBin('kiot.glb', f => LOAD.part('kiot', f), 1.95e6).then(parseGlb).then(g => { kiotInit(g); if (!KIOT.ready) throw new Error('kiot.glb thiếu mẫu'); STALLS.forEach(buildStall); if (typeof BRANDS !== 'undefined') BRANDS.forEach(b => { if (b.T && !b.kiosk) buildBooth(b); }); });
 KIOT_P.then(() => LOAD.done('kiot'), e => { console.warn('kiot', e); LOAD.done('kiot', false); });
+/* đồ trang trí quầy tải ở nền, không chặn màn hình tải: xong (và sau khi bộ kiot đã dựng) thì dựng lại các quầy của người chơi đang bày đồ */
+const DECO_P = loadBin('kiotdeco.glb').then(parseGlb).then(g => { decoInit(g); if (!DECO.ready) throw new Error('kiotdeco.glb thiếu mẫu'); DECO.glow.color.setScalar(1 + (bloomWanted() ? 2.6 : 0) * nightK);
+  return KIOT_P.catch(() => {}).then(() => { STALLS.forEach(d => { if (st(d.id).owned && Object.keys(dcS(d.id).acc).length) buildStall(d); }); if (typeof KD !== 'undefined' && KD.on) kdPaint(); }); });
+DECO_P.catch(e => console.warn('kiotdeco', e));
 function buildStall(d){
   const rt = RT[d.id]; if (rt.vendor){ nvAutoDrop(rt.vendor); rt.vendor = null; } if (rt.group) scene.remove(rt.group);
   if (rt.kgeo){ rt.kgeo.dispose(); rt.kgeo = null; }
+  if (rt.dgeo){ rt.dgeo.forEach(x => x.dispose()); rt.dgeo = null; }
+  if (rt.sign){ rt.sign.geometry.dispose(); if (rt.sign.material.map) rt.sign.material.map.dispose(); rt.sign.material.dispose(); rt.sign = null; }
   const own = st(d.id).owned, g = new THREE.Group(); const gy = hAt(d.x, d.z); g.position.set(d.x, gy > -50 ? gy : 0, d.z);
   const wood = std(own ? '#9a6238' : '#8a8782'), top = std(own ? '#d9a868' : '#b3afa8'), dark = std('#2b2b2e'), metal = std('#8d9299', { metalness:0.6, roughness:0.4 });
   const put = (geo, m, x, y, z) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.castShadow = true; p.receiveShadow = true; g.add(p); return p; };
@@ -2478,7 +2574,7 @@ function buildStall(d){
     attachVendor(d, g);
   }
   }
-  if (own) dcBuild(d, g, put, metal);
+  if (own) dcBuild(d, g);
   if (d.cart){ g.scale.setScalar(0.82); if (S.cartPush) g.rotation.y = P.ang; } else g.rotation.y = Math.atan2(d.fx, d.fz);
   scene.add(g); rt.group = g;
   if (!rt.ring){ const r = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.35, 48), new THREE.MeshBasicMaterial({ color:0xffd23f, transparent:true, opacity:0.6, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 })); r.rotation.x = -Math.PI / 2; const c = stF(d, 0.7); r.position.set(c.x, d.y + 0.06, c.z); r.renderOrder = 3; scene.add(r); rt.ring = r; }
@@ -6179,7 +6275,7 @@ function updateCtx(){
     if (s.staff){ setHTML('cStaff', 'Có nhân viên<small>Đang làm việc</small>'); $('cStaff').disabled = true; }
     else { setHTML('cStaff', `Thuê nhân viên<small>${STAFF_COST} kim cương</small>`); $('cStaff').disabled = false; $('cStaff').classList.toggle('poor', S.gems < STAFF_COST); }
     const nd = decoCount(nearId);
-    setHTML('cDeco', `Trang trí<small>Dù, biển, phụ kiện · +${nd * 5}%</small>`); $('cDeco').disabled = false; $('cDeco').classList.remove('poor');
+    setHTML('cDeco', `Trang trí<small>Dù, biển, 20 món đồ · +${nd * 5}%</small>`); $('cDeco').disabled = false; $('cDeco').classList.remove('poor');
   } else {
     const okLv = S.level >= d.lv;
     setHTML('cLv', okLv ? 'Chưa mở' : `Cần cấp ${d.lv}`);
@@ -6543,7 +6639,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, bidHoldsResolve, bidHeld, BID_FEE, boothsStart, KS, KC, KD, ksShow:() => ksShow(), ksClose:() => ksClose(), ksPaint:() => ksPaint(), kcOpen:f => kcOpen(f), kcOk:() => kcOk(), kcBack:() => kcBack(), kdOpenStall:id => kdOpenStall(id), kdOpenBooth:() => kdOpenBooth(), kdClose:() => kdClose(), boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { DECO, DC_ACC, DC_GRP, dcPlan, kdPaint:() => kdPaint(), XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, bidHoldsResolve, bidHeld, BID_FEE, boothsStart, KS, KC, KD, ksShow:() => ksShow(), ksClose:() => ksClose(), ksPaint:() => ksPaint(), kcOpen:f => kcOpen(f), kcOk:() => kcOk(), kcBack:() => kcBack(), kdOpenStall:id => kdOpenStall(id), kdOpenBooth:() => kdOpenBooth(), kdClose:() => kdClose(), boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 Object.assign(window.__game, { danceStart, DANCE, where:() => ({ x:P.x, y:P.y, z:P.z, h:P.h }), RIG, RIG_P, RIG_NPC, rigMake, rigSpot, SK, SK_P, stageFx, skDeck, LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
@@ -6582,7 +6678,7 @@ function bloomBuild(){
 function renderScene(dt){
   const want = bloomWanted();
   /* bóng đèn cột sáng gắt hơn về đêm để có quầng loang */
-  if (Math.abs(BLOOM.bk - nightK) > 0.02){ BLOOM.bk = nightK; BULB_MATS.forEach(m => { m.color.setHex(0xffe2a0).multiplyScalar(1 + (want ? 2.6 : 0) * nightK); }); }
+  if (Math.abs(BLOOM.bk - nightK) > 0.02){ BLOOM.bk = nightK; BULB_MATS.forEach(m => { m.color.setHex(0xffe2a0).multiplyScalar(1 + (want ? 2.6 : 0) * nightK); }); if (DECO.glow) DECO.glow.color.setScalar(1 + (want ? 2.6 : 0) * nightK); }
   if (want && !BLOOM.st) bloomLoad();
   if (want && BLOOM.st === 2){
     BLOOM.pass.strength = 0.6 * nightK;
@@ -6766,20 +6862,21 @@ const KD_ICON = {
 };
 const kdIco = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${KD_ICON[k] || KD_ICON.hoa}</svg>`;
 function kdItems(){
-  if (KD.kind === 'stall'){ const c = dcS(KD.d.id); return DC_ACC.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!(c.acc[a.id] || c.keep[a.id]), on:!!c.acc[a.id], tog:true })); }
+  if (KD.kind === 'stall'){ const c = dcS(KD.d.id); return DC_ACC.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, m:a.m, grp:a.grp, own:!!(c.acc[a.id] || c.keep[a.id]), on:!!c.acc[a.id], tog:true })); }
   const c = bdS(); return BD_ITEMS.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!c.own[a.id], on:!!c.on[a.id], tog:true }));
 }
 function kdAim(){
   let x, y, z, yw, R;
-  if (KD.kind === 'stall'){ const g = RT[KD.d.id] && RT[KD.d.id].group; if (!g) return false; x = g.position.x; y = g.position.y; z = g.position.z; yw = g.rotation.y; R = 2.7; }
+  if (KD.kind === 'stall'){ const g = RT[KD.d.id] && RT[KD.d.id].group; if (!g) return false; x = g.position.x; y = g.position.y; z = g.position.z; yw = g.rotation.y; R = 3.1; }
   else { const b = KD.b; x = b.x; z = b.z; y = b.y !== undefined ? b.y : Math.max(0, hAt(b.x, b.z)); const f = boothFront(b, 1); yw = Math.atan2(f.x - b.x, f.z - b.z); R = b.kiosk ? 3.2 : 4.6; }
   const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), tall = camera.aspect < 1;
   KD.tx = x; KD.tz = z; KD.ty = y + (KD.kind === 'stall' ? 1.5 : 2.0); KD.face = yw;
-  KD.dist = Math.max(R / Math.tan(hf / 2), R * (tall ? 0.95 : 1.25) / Math.tan(vf / 2)) * 1.08; KD.drop = tall ? 0.16 : 0.13;
+  /* màn ngang của quầy: khay đồ có thêm hàng nhóm nên cao hơn, lùi máy quay ra để đồ đặt trước quầy không bị khay che */
+  KD.dist = Math.max(R / Math.tan(hf / 2), R * (tall ? 0.95 : KD.kind === 'stall' ? 1.5 : 1.25) / Math.tan(vf / 2)) * 1.08; KD.drop = tall || KD.kind === 'stall' ? 0.16 : 0.13;
   return true;
 }
 function kdOpen(kind, obj){
-  if (!obj) return false; KD.kind = kind; KD.d = kind === 'stall' ? obj : null; KD.b = kind === 'booth' ? obj : null; KD.sel = null;
+  if (!obj) return false; KD.kind = kind; KD.d = kind === 'stall' ? obj : null; KD.b = kind === 'booth' ? obj : null; KD.sel = null; KD.grp = 0;
   if (!kdAim()) return false;
   KD.yaw = KD.yawT = KD.face + 0.45; KD.on = true; P.goto = null; playerMesh.visible = false; document.body.classList.add('kdeco-on'); $('kdeco').hidden = false; kdPaint(); updateCamera(0, true);
   return true;
@@ -6790,13 +6887,16 @@ function kdClose(){ if (!KD.on) return; KD.on = false; playerMesh.visible = true
 function kdPaint(){
   if (!KD.on) return; const stall = KD.kind === 'stall', it = kdItems(), n = it.filter(x => x.on).length;
   $('kdTitle').textContent = stall || KD.b.kiosk ? 'Trang trí kiot' : 'Trang trí gian'; $('kdCoins').textContent = fmt(S.coins);
-  $('kdTray').innerHTML = `<button class="kd-it${KD.sel === '_name' ? ' sel' : ''}" data-kd="sel:_name">${kdIco('pal')}<small>Tên, màu</small></button>`
-    + it.map(x => `<button class="kd-it${x.on ? ' on' : ''}${KD.sel === x.id ? ' sel' : ''}" data-kd="sel:${x.id}" aria-label="${escH(x.name)}">${kdIco(x.id)}<small>${x.own ? (x.on ? 'Đang bày' : 'Đang cất') : x.gems ? x.gems + ' kim cương' : '<svg viewBox="0 0 40 40"><use href="#k-coin"/></svg>' + fmt(x.cost)}</small></button>`).join('');
-  const info = $('kdInfo'), s = KD.sel === '_name' ? null : it.find(x => x.id === KD.sel);
-  if (KD.sel === '_name'){ info.hidden = false; info.innerHTML = `<div><b>${stall ? 'Tên biển, màu dù, màu biển' : 'Tên và màu thương hiệu'}</b>${stall ? escH(KD.d.name) : escH(KD.b.name || '')}</div><button class="kb wood" data-kd="name"><span>Đổi</span></button>`; }
-  else if (s){ const ok = s.gems ? S.gems >= s.gems : S.coins >= s.cost; info.hidden = false;
-    info.innerHTML = `<div><b>${escH(s.name)}</b>${escH(s.sub)}</div>` + (!s.own ? `<button class="kb green" data-kd="buy:${s.id}" ${ok ? '' : 'disabled'}><span>Mua ${s.gems ? s.gems + ' kim cương' : fmt(s.cost) + ' xu'}</span></button>` : s.tog ? `<button class="kb ${s.on ? 'wood' : 'green'}" data-kd="tog:${s.id}"><span>${s.on ? 'Cất đi' : 'Bày ra'}</span></button>` : '<button class="kb green" disabled><span>Đang bày</span></button>'); }
-  else { info.hidden = false; info.innerHTML = `<div><b>${stall ? escH(KD.d.name) : escH(boothSlot(KD.b))}</b>Đang bày ${n} món: ${stall ? 'giá bán +' + decoCount(KD.d.id) * 5 + '%' : 'thu nhập +' + Math.round(boothBonus(KD.b) * 100) + '%'}. Chạm một món để xem, kéo ngang để xoay.</div>`; }
+  /* khay đồ: quầy có 20 món chia 4 nhóm (mỗi nhóm 5 món vừa một hàng, có ảnh); gian thương hiệu 7 món một hàng kéo ngang */
+  const card = x => `<button class="kd-it${x.on ? ' on' : ''}${x.own && !x.on ? ' kept' : ''}${KD.sel === x.id ? ' sel' : ''}" data-kd="sel:${x.id}" aria-label="${escH(x.name)}">${x.m ? dcIco(x.m) : kdIco(x.id)}<small>${x.own ? (x.on ? 'Đang bày' : 'Đang cất') : x.gems ? x.gems + ' kim cương' : '<svg viewBox="0 0 40 40"><use href="#k-coin"/></svg>' + fmt(x.cost)}</small></button>`;
+  $('kdeco').classList.toggle('kd-stall', stall);
+  $('kdTray').innerHTML = stall
+    ? `<div class="kd-tabs" role="tablist">${DC_GRP.map((g, i) => { const k = it.filter(x => x.grp === i && x.on).length; return `<button class="kd-tab${KD.grp === i ? ' on' : ''}" role="tab" aria-selected="${KD.grp === i}" data-kd="grp:${i}">${g}${k ? `<b>${k}</b>` : ''}</button>`; }).join('')}</div><div class="kd-row fit">${it.filter(x => x.grp === KD.grp).map(card).join('')}</div>`
+    : `<div class="kd-row">${it.map(card).join('')}</div>`;
+  const info = $('kdInfo'), s = it.find(x => x.id === KD.sel);
+  if (s){ const ok = s.gems ? S.gems >= s.gems : S.coins >= s.cost; info.hidden = false;
+    info.innerHTML = `<div><b>${escH(s.name)}</b>${escH(s.sub)}</div>` + (!s.own ? `<button class="kb green" data-kd="buy:${s.id}" ${ok ? '' : 'disabled'}><span>Mua ${s.gems ? s.gems + ' kim cương' : fmt(s.cost) + ' xu'}</span></button>` : `<button class="kb ${s.on ? 'wood' : 'green'}" data-kd="tog:${s.id}"><span>${s.on ? 'Cất đi' : 'Bày ra'}</span></button>`); }
+  else { info.hidden = false; info.innerHTML = `<div><b>${stall ? escH(KD.d.name) : escH(boothSlot(KD.b))}</b>Đang bày ${n} món: ${stall ? 'giá bán +' + decoCount(KD.d.id) * 5 + '%' + (n > DC_BONUS_MAX ? ' (mức cao nhất)' : '') : 'thu nhập +' + Math.round(boothBonus(KD.b) * 100) + '%'}. Chạm một món để xem, kéo ngang để xoay.</div>`; }
   const up = $('kdUp'), sp = up.querySelector('span');
   if (stall){ const lv = st(KD.d.id).level, max = lv >= MAXLV; up.hidden = false; up.disabled = max; sp.innerHTML = max ? 'Cấp tối đa' : `Nâng cấp<small>cấp ${lv + 1} · ${fmt(upgCost(KD.d))} xu</small>`; }
   else up.hidden = true;
@@ -6804,6 +6904,7 @@ function kdPaint(){
 function kdAct(a, id){
   if (!KD.on) return;
   if (a === 'sel'){ KD.sel = KD.sel === id ? null : id; }
+  else if (a === 'grp'){ KD.grp = +id || 0; KD.sel = null; }
   else if (a === 'name'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcDraft = null; openModal('deco'); } else openModal('brand'); return; }
   else if (a === 'buy' || a === 'tog'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcAct(a === 'buy' ? 'dca' : 'dct', id); } else bdAct(a === 'buy' ? 'bdbuy' : 'bdtog', id); save(); }
   kdPaint();
