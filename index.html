@@ -718,6 +718,16 @@ body.farm .pinfo{background:linear-gradient(90deg,rgba(66,38,16,.55),rgba(66,38,
 .km-info{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin-top:.9rem;font:600 .92rem/1.3 var(--font-body);color:#e6f0cf}
 .km-info > span{padding:.2rem .65rem;border-radius:99rem;background:rgba(0,0,0,.22);border:.06rem solid rgba(255,210,74,.3)}
 .km-info .chip,.km-info [data-sky]{cursor:pointer}
+/* nhiệm vụ tìm đồ */
+.nq-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 .6rem}.nq-top .gbtn{flex:none;min-height:2.3em;padding:.2em .8em;font-size:.95em}
+.nq-card{background:rgba(255,255,255,.07);border:.1rem solid rgba(255,210,74,.38);border-radius:.9rem;padding:.6rem .75rem;margin-bottom:.55rem}
+.nq-card p{margin:.25rem 0;font-size:.9em;line-height:1.35}
+.nq-t{display:inline-block;font-style:normal;font-weight:800;font-size:.78em;color:#fff;border-radius:99rem;padding:.08rem .55rem;margin-right:.45rem;text-shadow:0 .06rem 0 rgba(0,0,0,.35)}
+.nq-card em{display:block;font-style:normal;font-weight:800;color:#ffd84a;font-size:.95em;line-height:1.3}
+.nq-r{display:flex;align-items:center;gap:.6rem}.nq-r > div{flex:1;min-width:0}.nq-r .gbtn{flex:none;min-width:4.8em;min-height:2.6em}.nq-n{display:block;font-size:.92em;line-height:1.35}
+.nq-it{display:flex;flex-direction:column;gap:.25rem;margin:.35rem 0}.nq-it span{display:flex;align-items:center;gap:.5rem;font-weight:700}.nq-it i{font-style:normal;font-size:1.35em}.nq-it b{margin-left:auto}.nq-it .ok{opacity:.65}.nq-it .ok b::after{content:" ✓"}
+.nq-b{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .3rem}.nq-b .gbtn{flex:1 1 40%;min-height:2.8em}
+.nq-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.4rem;margin-bottom:.8rem}.nq-c{position:relative;text-align:center;background:rgba(255,255,255,.08);border:.1rem solid #ffd24a;border-radius:.8rem;padding:.4rem .2rem;font-size:.8em;line-height:1.2}.nq-c i{display:block;font-style:normal;font-size:2em;line-height:1.25}.nq-c b{position:absolute;top:.2rem;right:.35rem;color:#ffd84a}.nq-c.no{opacity:.45;border-color:rgba(255,255,255,.2)}
 /* KIOT-UI-CSS:END */
 </style>
 
@@ -5803,7 +5813,7 @@ function update(dt){
   applyDayNight(); nightLights(dt);
   updateEvents();
   updateTraffic(dt);
-  updateWeather(dt); updateItems(dt); updateDv(dt); updateCart(dt); updatePortal(dt); rideTick(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM){ updateFarm(dt); updateSunGlitter(); updateFarmAir(dt); } if (XM.on) updateXmas(dt);
+  updateWeather(dt); updateItems(dt); nqUpdate(dt); updateDv(dt); updateCart(dt); updatePortal(dt); rideTick(dt); updateCheckins(); decorCull(dt); if (skyFollow) skyFollow(); if (BIGMAP) updatePlazaGate(); if (FARM){ updateFarm(dt); updateSunGlitter(); updateFarmAir(dt); } if (XM.on) updateXmas(dt);
   S.onlineAcc += dt;
   for (const f of floats){ f.y += dt * 1.1; f.life -= dt; }
   while (floats.length && floats[0].life <= 0) floats.shift().el.remove();
@@ -5838,7 +5848,7 @@ function placeLabels(){
   } else if (bangLbl.style.display !== 'none') bangLbl.style.display = 'none';
   for (const p of people){ if (p.seller && p.lbl) place(p.lbl, p.x, p.y + 2.5, p.z, 45); }
   place(nameLbl, P.x, P.y + 2.05, P.z, 60);
-  placeOnline(); placePortal(); placeCheckins(); placeRide(); placeEdge(); placeRig(); if (FARM) placeFarm();
+  placeOnline(); placePortal(); placeCheckins(); nqPlace(); placeRide(); placeEdge(); placeRig(); if (FARM) placeFarm();
   for (const f of floats){ if (place(f.el, f.x, f.y, f.z, 70)) f.el.style.opacity = clamp(f.life, 0, 1); }
 }
 const MAPIMG = new Image(); MAPIMG.src = WORLD.map;
@@ -5854,7 +5864,7 @@ function drawMinimap(){
   STALLS.forEach(d => { g.fillStyle = st(d.id).owned ? '#ffc83d' : '#8d8a85'; g.strokeStyle = '#3a2a10'; g.lineWidth = 0.7; g.fillRect(d.x - 3, d.z - 3, 6, 6); g.strokeRect(d.x - 3, d.z - 3, 6, 6); });
   items.forEach(it => { if (Math.abs(it.x - P.x) > 90 || Math.abs(it.z - P.z) > 90) return; g.fillStyle = ITEM_DEF[it.type].color; g.strokeStyle = '#1d2c45'; g.lineWidth = 0.5; g.beginPath(); g.arc(it.x, it.z, it.type === 'tem' || it.type === 'qua' ? 2.8 : 2.1, 0, TAU); g.fill(); g.stroke(); }); dvMini(g); if (PORTAL){ g.fillStyle = '#8a5cf0'; g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.beginPath(); g.arc(PORTAL.x, PORTAL.z, 3.4, 0, TAU); g.fill(); g.stroke(); }
   if (BIGMAP || FARM) CHECKINS.forEach(k => { g.fillStyle = ckDone(k) ? '#9fc7b0' : '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.z, 5, 0, TAU); g.fill(); g.stroke(); });
-  rideMini(g);
+  rideMini(g); nqMini(g);
   const hq = curHunt();
   if (hq && huntP(hq) < hq.goal){
     const want = hq.type === 'open' ? 'qua' : hq.type; let best = null, bd = 1e9;
@@ -5865,6 +5875,7 @@ function drawMinimap(){
   g.restore();
   g.save(); g.translate(c, c); g.rotate(Math.PI - P.ang); g.fillStyle = '#ffd23f'; g.strokeStyle = '#5a3700'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(0, -20); g.lineTo(14, 14); g.lineTo(0, 6); g.lineTo(-14, 14); g.closePath(); g.fill(); g.stroke(); g.restore();
+  nqEdge(g, c, s, sc);
   if (BIGMAP){   /* mũi tên vàng ở vành: hướng tới điểm check-in gần nhất chưa ghé */
     let best = null, bd = 1e9; CHECKINS.forEach(k => { if (ckDone(k)) return; const d = Math.hypot(k.x - P.x, k.z - P.z); if (d < bd){ bd = d; best = k; } });
     if (best && bd > MM_SPAN / 2 - 8){ const a = Math.atan2(best.z - P.z, best.x - P.x), r = s / 2 - 13; g.save(); g.translate(c + Math.cos(a) * r, c + Math.sin(a) * r); g.rotate(a); g.fillStyle = '#ffd84a'; g.strokeStyle = '#3a2a10'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, -8); g.lineTo(-7, 8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
@@ -5891,6 +5902,7 @@ function openBigMap(){
   g.font = '700 ' + px(11) + 'px "Baloo 2",sans-serif'; g.textBaseline = 'middle';
   CHECKINS.forEach(c => { dot(c.x, c.z, 4.5, ckDone(c) ? '#9fc7b0' : '#ffd84a', '#3a2a10'); const w = g.measureText(c.name).width, lx = X(c.x) + px(8) + w > cvs.width ? X(c.x) - px(8) - w : X(c.x) + px(8);
     g.lineWidth = px(3); g.strokeStyle = 'rgba(16,24,40,.85)'; g.strokeText(c.name, lx, Z(c.z)); g.fillStyle = '#fff'; g.fillText(c.name, lx, Z(c.z)); });
+  nqBig(g, X, Z, sc, px, dot);
   g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(Math.PI - P.ang); g.fillStyle = '#ff5a3c'; g.strokeStyle = '#fff'; g.lineWidth = px(2); g.beginPath(); g.moveTo(0, -px(9)); g.lineTo(px(6.5), px(7)); g.lineTo(0, px(3.5)); g.lineTo(-px(6.5), px(7)); g.closePath(); g.fill(); g.stroke(); g.restore();
   const n = CHECKINS.filter(ckDone).length, leg = document.createElement('div'); leg.textContent = 'Mũi tên đỏ: bạn · chấm vàng: điểm check-in (' + n + '/' + CHECKINS.length + ') · tím: cổng dịch chuyển'; leg.style.cssText = 'font-size:.85rem;opacity:.9;text-align:center';
   o.append(t, cvs, leg);
@@ -6332,6 +6344,7 @@ function updateHud(){
 }
 function updateCtx(){
   const el = $('ctx');
+  if (nqCtx(el)) return;
   if (!nearId && (nearBooth || nearStage)){
     /* gian trưng bày thương hiệu hoặc sân khấu chính */
     el.hidden = false;
@@ -6414,6 +6427,7 @@ function updateCtx(){
 }
 $('cBtns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
+  if (a && a.indexOf('nq') === 0){ nqCtxAct(a); return; }
   if (a && a.indexOf('rd') === 0){ rideAct(a); updateHud(); updateCtx(); return; }
   if (FARM && !nearId && a && a.indexOf('fm') === 0){ farmCtxAct(a); updateHud(); updateCtx(); return; }
   if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') rentBooth(); else if (a === 'auctopen'){ BO.auId = nearBooth && nearBooth.id; BO.bidDraft = 0; openModal('auct'); } else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') kdOpenBooth(); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
@@ -6421,6 +6435,7 @@ $('cBtns').addEventListener('click', e => {
   updateHud(); updateCtx();
 });
 $('qGo').addEventListener('click', () => {
+  if (nqHud() && !nqMain()){ openModal('nq'); return; }
   if (FARM){ farmQuestClaim(); return; }
   const q = QUESTS[S.quest];
   if (!q){ toast('Bạn đã xong chuỗi nhiệm vụ. Hãy xem Thành Tựu.'); return; }
@@ -6432,7 +6447,7 @@ $('qGo').addEventListener('click', () => {
 
 /* ================= Hộp thoại ================= */
 let modalType = null, resetAsk = false;
-const TITLES = { kmenu:'Menu', map:'Bản Đồ', look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', auct:'Đấu Giá Gian Hàng', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Nhiệm Vụ · Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Kho Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
+const TITLES = { nq:'Nhiệm Vụ Tìm Đồ', nqbag:'Bộ Sưu Tập', kmenu:'Menu', map:'Bản Đồ', look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', auct:'Đấu Giá Gian Hàng', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Nhiệm Vụ · Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Kho Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
 function openModal(type){ modalType = type; resetAsk = false; $('mTitle').textContent = TITLES[type]; $('modal').hidden = false; renderModal(); }
 function closeModal(){ if (modalType === 'look') lookViewOff(); $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (KD.on) kdPaint(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
 /* ===== Chọn ngoại hình nhân vật: trang phục, tóc, mũ, phụ kiện, màu. Xem thử bằng một khung 3D riêng trong bảng chọn ===== */
@@ -6553,6 +6568,7 @@ function renderModal(){
   } else if (modalType === 'account'){
     h += acctHtml(false) || '<p>Bản này không có đăng nhập: tiến trình lưu tự động trên trình duyệt này.</p>';
   } else if (modalType === 'hunt'){
+    { const nq = nqS(), A = nq.act; h += row('Nhiệm vụ tìm đồ · hôm nay ' + nq.n + '/' + NQ_MAX, A ? escH(nqTitle(A.q)) + ` (${nqGot(A)}/${A.it.length})` : 'Bạn áo cam đội nón lá cầm bóng bay có 150 việc cần người giúp.', '<button class="gbtn green" data-act="nqopen">Xem</button>'); }
     h += CUR_EVENT ? row('Gian hàng thương hiệu · ' + CUR_EVENT.name, `12 gian ở trung tâm sân dưới: 2 gian Kim Cương cạnh sân khấu (cấp 20), 4 gian Vàng (cấp 15), 2 gian Bạc (cấp 12) và 4 gian nhà tài trợ. ${myOwned().length ? 'Gian của bạn: <b>' + myOwned().map(b => escH(boothSlot(b))).join(', ') + '</b>.' : 'Bạn chưa có gian.'} Một người thuê được nhiều gian.`, '') : row('Gian hàng thương hiệu', 'Chỉ dựng khi có sự kiện. ' + (nextEvent() ? 'Sự kiện tới: <b>' + nextEvent().e.name + '</b> từ ' + nextEvent().date.toLocaleDateString('vi-VN') + '.' : ''), '');
     h += row('Đố Vui Đà Lạt · ' + dvRank(dvKnown()), `5 thẻ nhỏ được giấu quanh quảng trường, nhặt xong sẽ có thẻ mới ở chỗ khác. Đã biết ${dvKnown()}/${DV_N} câu.<span class="pbar"><i style="width:${dvKnown() / DV_N * 100}%"></i></span>`, '');
     h += row(STAGE_NAME + ' · ' + STAGE_HOST, `${MAP === 'cho' ? 'Sân khấu trên quảng trường trước Rạp Hòa Bình (Khu Hòa Bình).' : MAP === 'ho' ? 'Sân khấu trên Quảng trường Lâm Viên, giữa Nụ Atisô và Hoa Dã Quỳ.' : 'Sân khấu chính giữa sân dưới, trước cầu thang lớn.'} Đang diễn: ${curSong().title}. Đã cổ vũ ${S.stats.cheers || 0} tiết mục.`, '');
@@ -6582,6 +6598,10 @@ function renderModal(){
     h += seedRender();
   } else if (modalType === 'songs'){
     h += songsRender();
+  } else if (modalType === 'nq'){
+    h += nqRender();
+  } else if (modalType === 'nqbag'){
+    h += nqBagRender();
   } else if (modalType === 'kmenu'){
     h += kmRender();
   } else if (modalType === 'map'){
@@ -6653,6 +6673,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'dcopen'){ closeModal(); kdOpenStall(id); return; }
   else if (a === 'mapgo'){ const m = MAPS.find(x => x.id === id); closeModal(); if (m && m.id !== MAP) portalGo(m); return; }
   else if (a === 'km'){ closeModal(); openModal(id); return; }
+  else if (a.indexOf('nq') === 0){ nqAct(a, id); return; }
   else if (a === 'dcback'){ openModal('quay'); return; }
   else if (a === 'qbuy'){ buyStall(id); }
   else if (a === 'dcu' || a === 'dcs' || a === 'dca' || a === 'dct' || a === 'dcname'){ dcAct(a, id); }
@@ -6821,6 +6842,181 @@ function renderScene(dt){
   renderer.render(scene, camera);
 }
 /* KIOT-UI-JS:BEGIN */
+/* sinh bằng tools/nhiem-vu/gen_nq.py từ 150_Nhiem_vu.csv, không sửa tay. NQ_L: 30 chuyện [tên, lời NPC, 5 món theo độ khó, 5 hình]; NQ_Q[độ khó * 30 + chuyện]: [[[số lượng, món]…], số khu, xu, kim cương] */
+const NQ_L = [
+ ["Giỏ dâu sớm","Cô bán mứt cần hoàn tất giỏ quà trước chuyến xe đầu ngày.",["Dâu đỏ","Dâu trắng","Hũ mứt dâu","Giỏ dâu phủ sương","Giống dâu hồng ngọc"],["🍓","🍓","🍯","🧺","❤️"]],
+ ["Mẻ rang đầu ngày","An đang chuẩn bị buổi thử cà phê cho khách ở quảng trường.",["Hạt cà phê","Túi hạt rang","Phin đồng","Lọ hương moka","Hạt cà phê vàng"],["🟤","🛍️","☕","🏺","🌟"]],
+ ["Tiệm hoa của Mai","Mai còn thiếu nguyên liệu để bó hoa tặng khách phương xa.",["Cành baby","Bông cẩm tú cầu","Ruy băng tím","Đóa hồng cổ","Lan tím pha lê"],["🌿","🌸","🎀","🌹","🌺"]],
+ ["Bữa sáng trên đồi","Đội dựng trại muốn chuẩn bị bữa sáng khi mặt trời vừa lên.",["Ổ bánh mì","Hũ bơ sữa","Bánh sừng bò","Giỏ bánh quế","Hộp bánh ánh dương"],["🥖","🧈","🥐","🧇","🥮"]],
+ ["Gánh sữa nóng","Xe sữa đêm cần phục vụ nhóm khách vừa xuống phố.",["Cốc giấy","Chai sữa đậu","Gói mè đen","Bình sữa nóng","Bình giữ nhiệt bạc"],["🥤","🥛","🌰","🍼","🥫"]],
+ ["Mẻ sữa chua","Chủ xe sữa chua muốn thử công thức mới cho ngày hội.",["Nắp hũ","Hũ sữa chua","Miếng phô mai","Chén men sứ","Khuôn hoa tuyết"],["⚪","🍶","🧀","🥣","❄️"]],
+ ["Trà chiều bên hồ","Quán trà cần chuẩn bị bàn cạnh cửa sổ nhìn ra mặt hồ.",["Búp trà","Gói trà lài","Bình ô long","Tách men lam","Ấm trà khắc thông"],["🍃","🌼","🍵","☕","🏺"]],
+ ["Chuyến tàu xưa","Bác trưởng ga muốn phục dựng chuyến tàu ký ức.",["Vé tàu giấy","Còi tàu","Mũ trưởng ga","Đèn hiệu đỏ","Đồng hồ nhà ga"],["🎫","🔔","🎩","🚨","🕰️"]],
+ ["Lều trại đêm","Nhóm cắm trại cần dựng lều xong trước khi sương xuống.",["Cọc lều","Cuộn dây dù","Đèn bão","La bàn đồng","Bản đồ sao"],["📍","🧵","🏮","🧭","🗺️"]],
+ ["Bản nhạc phố núi","Ban nhạc cần chuẩn bị cho đêm diễn acoustic bên hồ.",["Miếng gảy đàn","Dây đàn","Kẹp tăng tông","Bản nhạc viết tay","Đàn gỗ thông"],["🔺","🎻","🔧","🎼","🎸"]],
+ ["Đêm hội đèn","Đội trang trí muốn thắp sáng con đường tới sân khấu.",["Nến nhỏ","Dây đèn vàng","Đèn lồng đỏ","Đèn sao tre","Lồng đèn lưu ly"],["🕯️","💡","🏮","⭐","🔮"]],
+ ["Sắc mai anh đào","Câu lạc bộ hoa sắp mở gian trưng bày mùa xuân.",["Cánh đào","Nụ đào","Cành đào giấy","Vòng hoa đào","Mầm đào ngàn năm"],["🌸","🌷","🎋","💐","🌱"]],
+ ["Thư gửi phương xa","Bác đưa thư đang gom kỷ vật cho chuyến thư cuối tuần.",["Phong bì","Tem hồ xuân","Bưu thiếp","Con dấu sáp","Thư tay niêm vàng"],["✉️","📮","🖼️","🔴","📜"]],
+ ["Vườn rau nhỏ","Nhà vườn đang soạn đơn rau tươi giao cho các kiot.",["Củ cà rốt","Bắp cải tím","Túi hạt giống","Giỏ rau hữu cơ","Củ cải cầu vồng"],["🥕","🥬","🌰","🥗","🌈"]],
+ ["Mật ngọt rừng thông","Người nuôi ong muốn đóng chai mẻ mật mùa này.",["Lọ rỗng","Sáp ong","Muỗng gỗ","Chai mật rừng","Tổ ong hổ phách"],["🏺","🟨","🥄","🍯","🐝"]],
+ ["Hương atisô","Gian đặc sản cần hoàn thiện bộ quà thảo mộc.",["Lá atisô","Búp atisô","Gói trà atisô","Cao atisô","Đóa atisô ngọc"],["🍀","🌵","🍵","🧪","💚"]],
+ ["Góc ảnh kỷ niệm","Thợ ảnh đang dựng góc chụp lưu niệm cho du khách.",["Kẹp ảnh","Cuộn phim","Khung gỗ","Ống kính cổ","Máy ảnh bạc"],["📎","🎞️","🖼️","🔍","📷"]],
+ ["Đường đua xe hoa","Đội xe đạp hoa cần trang trí xe trước giờ diễu hành.",["Chuông xe","Dải lụa","Giỏ xe mây","Vành hoa bánh xe","Huy hiệu dẫn đoàn"],["🔔","🎗️","🧺","🌻","🏅"]],
+ ["Mưa phố núi","Trạm trú mưa muốn chuẩn bị đồ cho khách đi bộ.",["Áo mưa","Ô vàng","Ủng cao su","Ô vẽ hoa","Ô trong ánh sao"],["🧥","⛱️","👢","☂️","🌂"]],
+ ["Tủ len mùa lạnh","Tiệm len đang chuẩn bị bộ sưu tập cho mùa gió lạnh.",["Cuộn len","Găng tay","Khăn choàng","Mũ len thêu","Áo len mây"],["🧶","🧤","🧣","👒","👕"]],
+ ["Gian gốm nhỏ","Nghệ nhân cần sắp lại bàn trưng bày đồ gốm.",["Viên đất sét","Chén gốm","Đĩa lá","Lọ men rạn","Bình gốm men ngọc"],["🧱","🥣","🍽️","🏺","⚱️"]],
+ ["Sân khấu rực rỡ","Ê kíp đang kiểm tra đạo cụ trước giờ tổng duyệt.",["Thẻ hậu đài","Dây tín hiệu","Micro","Đèn rọi","Cúp giọng ca"],["🎟️","🔌","🎤","🔦","🏆"]],
+ ["Lễ hội bóng bay","Bạn áo cam đang chuẩn bị cổng chào ở quảng trường.",["Bóng cam","Bóng xanh","Bóng trái tim","Bóng hình gấu","Bóng sao ánh kim"],["🎈","🔵","💗","🐻","🌟"]],
+ ["Hành trình thiên nga","Bến thuyền cần chỉnh trang đội thuyền đạp nước.",["Phao nhỏ","Mái chèo","Áo phao","Cờ bến thuyền","Tượng thiên nga"],["⭕","🛶","🦺","🚩","🦢"]],
+ ["Dấu chân đồi thông","Đội dẫn đường đang chuẩn bị chuyến khám phá rừng.",["Quả thông","Nhánh thông","Biển chỉ lối","Ống nhòm","Hổ phách lá thông"],["🌰","🌲","➡️","🔭","🔶"]],
+ ["Vườn bướm","Nhóm bảo tồn cần hoàn thiện mô hình vòng đời bướm.",["Thẻ lá","Tranh sâu non","Kén lụa","Cánh bướm giấy","Mô hình bướm lam"],["🍂","🐛","🥚","🦋","🦋"]],
+ ["Phiên chợ hồng","Chủ vườn cần đóng gói hồng treo gió mang ra chợ.",["Quả hồng","Dây treo hồng","Khay tre","Túi hồng dẻo","Hộp hồng tuyển"],["🍅","🎐","🧺","🛍️","🎁"]],
+ ["Bầu trời đêm","Nhóm ngắm sao đang chuẩn bị buổi quan sát cho du khách.",["Thẻ chòm sao","Chân máy","Kính lọc","Kính thiên văn","Mảnh thiên thạch"],["🃏","📐","🕶️","🔭","☄️"]],
+ ["Sổ tay lữ hành","Cô hướng dẫn viên cần hoàn thành cuốn nhật ký đường phố.",["Bút chì","Tờ bản đồ","Sổ da","Bút máy","Nhật ký bìa đồng"],["✏️","🗺️","📓","🖋️","📕"]],
+ ["Chợ đêm ấm áp","Quầy ăn khuya cần soạn mẻ đồ nướng cho phiên chợ đêm.",["Bắp ngọt","Khoai mật","Vỉ nướng","Lò than gốm","Bộ bếp đồng"],["🌽","🍠","♨️","🔥","🍳"]]];
+const NQ_Q = [[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,1]],2,740,1],[[[4,1]],2,920,1],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[3,2],[1,0]],3,1340,2],[[[4,2],[1,0]],3,1600,3],[[[5,2],[1,0]],3,1860,3],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[4,3],[2,0]],4,2680,5],[[[5,3],[2,0]],4,3060,5],[[[6,3],[2,0]],4,3440,5],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9],[[[5,4],[3,0],[2,2]],5,5800,9],[[[6,4],[3,0],[2,2]],5,6330,9],[[[7,4],[3,0],[2,2]],5,6860,9]];
+/* ===== Nhiệm vụ tìm đồ (NQ): bạn áo cam đội nón lá cầm bóng bay (có ở cả bốn bản đồ) giao việc, đồ rải ngẫu nhiên trên bản đồ, tìm đủ thì về gặp bạn nhận thưởng.
+   150 nhiệm vụ, năm độ khó; mỗi lúc theo một nhiệm vụ, mỗi ngày trả tối đa NQ_MAX. Lưu trong S.nq: { d ngày, n số đã trả hôm nay, of năm lời mời, act đang làm, c số lần xong từng nhiệm vụ, tot }
+   act: { q, m bản đồ, it:[[món, x, z, đã nhặt, khu]], z:[[x, z, bán kính]] } ===== */
+const NQ_MAX = 100, NQ_TIER = ['Dễ', 'Vừa', 'Khó', 'Rất khó', 'Huyền thoại'], NQ_COL = ['#63c230', '#3f9ae0', '#e08a1c', '#d8453a', '#a45be0'];
+/* theo độ khó: đồ rải xa bạn áo cam tới đâu (m), vòng khoanh khu trên bản đồ nhỏ rộng bao nhiêu (0 = chỉ đúng chỗ) */
+const NQ_FAR = [55, 95, 150, 220, 320], NQ_R = [0, 13, 18, 24, 30];
+const nqTier = q => Math.floor(q / 30), nqLine = q => NQ_L[q % 30], nqTitle = q => nqLine(q)[0] + ' · ' + nqLine(q)[2][nqTier(q)];
+const nqReward = q => { const t = nqTier(q), L = nqLine(q); return t === 3 ? 'Huy hiệu ' + L[0] : t === 4 ? 'Kỷ vật ' + L[2][4] : ''; };
+const nqDay = () => lkey(new Date(srvNow()));
+function nqS(){
+  let n = S.nq; if (!n || typeof n !== 'object') n = S.nq = { d:'', n:0, of:[], act:null, c:{}, tot:0 };
+  if (!n.c || typeof n.c !== 'object') n.c = {}; if (!Array.isArray(n.of)) n.of = [];
+  const d = nqDay(); if (n.d !== d){ n.d = d; n.n = 0; }
+  for (let t = 0; t < 5; t++) if (!(n.of[t] >= t * 30 && n.of[t] < t * 30 + 30)) n.of[t] = nqPick(t, -1);
+  if (n.act && (!NQ_Q[n.act.q] || !Array.isArray(n.act.it) || !Array.isArray(n.act.z))) n.act = null;
+  return n;
+}
+/* lời mời mới: ưu tiên nhiệm vụ làm ít lần nhất nên không lặp cho tới khi hết 30 cái cùng độ khó */
+function nqPick(t, not){ const c = (S.nq && S.nq.c) || {}; let m = 1e9, l = []; for (let q = t * 30; q < t * 30 + 30; q++){ if (q === not) continue; const v = c[q] || 0; if (v < m){ m = v; l = []; } if (v === m) l.push(q); } return pick(l); }
+const NQ_NPC = WORLD.balloon ? { x:WORLD.balloon.x, y:WORLD.balloon.y, z:WORLD.balloon.z } : null, NQ_NAME = 'Bạn áo cam';
+const nqNear = () => !!NQ_NPC && Math.hypot(P.x - NQ_NPC.x, P.z - NQ_NPC.z) < 3.6 && Math.abs(P.y - NQ_NPC.y) < 2.5;
+const nqGot = a => a.it.filter(i => i[3]).length, nqDone = a => a.it.every(i => i[3]), nqMap = m => (MAPS.find(x => x.id === m) || MAPS[0]).name;
+
+/* ---- rải đồ: mỗi khu một chỗ khác nhau quanh bạn áo cam, đi bộ tới được, không nằm trên đường xe, trong quầy, cạnh cổng ---- */
+function nqSpot(ax, az, from){ const q = rigSpot(ax, az); if (!q || Math.hypot(q.x - ax, q.z - az) > 12) return null; if (from && (Math.hypot(q.x - NQ_NPC.x, q.z - NQ_NPC.z) < 7 || !NAV.path(NQ_NPC.x, NQ_NPC.z, q.x, q.z))) return null; return q; }
+function nqScatter(q){
+  const [need, nz] = NQ_Q[q], t = nqTier(q), Z = [], it = [], near = 14;
+  for (let k = 0; k < nz; k++){ let best = null, bs = -1;
+    for (let i = 0; i < 26 && (i < 10 || !best); i++){ const a = Math.random() * TAU, far = NQ_FAR[t] * (i < 14 ? 1 : 0.55), r = near + (far - near) * Math.sqrt(Math.random()), p = nqSpot(NQ_NPC.x + Math.cos(a) * r, NQ_NPC.z + Math.sin(a) * r, true); if (!p) continue;
+      const sep = Z.length ? Math.min(...Z.map(z => Math.hypot(z.x - p.x, z.z - p.z))) : r, sc = Math.min(sep, NQ_FAR[t] * 0.6) + Math.random() * 6; if (sc > bs){ bs = sc; best = p; } if (bs > NQ_FAR[t] * 0.45 && i > 5) break; }
+    if (best) Z.push(best); }
+  if (!Z.length) return null;
+  const list = []; need.forEach(([n, k]) => { for (let i = 0; i < n; i++) list.push(k); });
+  list.forEach((k, i) => { const zi = i % Z.length, z = Z[zi], rr = Math.max(7, NQ_R[t] * 0.8); let p = null;
+    if (!it.some(o => o[4] === zi)) p = z;
+    for (let j = 0; j < 14 && !p; j++){ const a = Math.random() * TAU, r = 3 + Math.random() * (rr - 3), c = nqSpot(z.x + Math.cos(a) * r, z.z + Math.sin(a) * r, true); if (c && Math.hypot(c.x - z.x, c.z - z.z) <= rr + 2 && !it.some(o => Math.hypot(o[1] - c.x, o[2] - c.z) < 2.6)) p = c; }
+    if (!p) p = { x:z.x + (i % 3 - 1) * 0.9, z:z.z + (i % 2 ? 0.9 : -0.9) };
+    it.push([k, Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10, 0, zi]); });
+  /* tâm vòng khoanh lệch ngẫu nhiên để vòng không chỉ thẳng vào đồ, nhưng luôn chứa đủ đồ của khu */
+  const zs = Z.map((z, zi) => { const R = NQ_R[t]; if (!R) return [z.x, z.z, 0].map(v => Math.round(v * 10) / 10); const m = it.filter(o => o[4] === zi), cx = m.reduce((s, o) => s + o[1], 0) / m.length, cz = m.reduce((s, o) => s + o[2], 0) / m.length, ext = Math.max(...m.map(o => Math.hypot(o[1] - cx, o[2] - cz))), a = Math.random() * TAU, f = Math.max(0, R - ext - 1) * Math.random() * 0.8, rad = Math.max(R, ext + 2); return [cx + Math.cos(a) * f, cz + Math.sin(a) * f, rad].map(v => Math.round(v * 10) / 10); });
+  return { it, z:zs };
+}
+function nqTake(q){
+  const n = nqS(); if (n.act || !nqNear() || n.n >= NQ_MAX || !n.of.includes(q)) return false;
+  const r = nqScatter(q); if (!r){ toast('Chưa tìm được chỗ giấu đồ, bạn thử nhận lại nhé.'); return false; }
+  n.act = { q, m:MAP, it:r.it, z:r.z }; nqBuild(); save(); sfx('buy'); toast('Nhận nhiệm vụ: ' + nqTitle(q), 'gold');
+  setTimeout(() => toast(NQ_R[nqTier(q)] ? 'Vòng cam trên bản đồ nhỏ khoanh khu có đồ.' : 'Chấm cam trên bản đồ nhỏ chỉ đúng chỗ có đồ.'), 900); return true;
+}
+function nqTurn(){
+  const n = nqS(), a = n.act; if (!a || !nqNear() || !nqDone(a)) return false;
+  if (n.n >= NQ_MAX){ toast('Hôm nay đã đủ ' + NQ_MAX + ' nhiệm vụ. Mai quay lại nhận thưởng nhé!'); return false; }
+  const Q = NQ_Q[a.q], t = nqTier(a.q), R = nqReward(a.q); n.n++; n.tot = (n.tot || 0) + 1; n.c[a.q] = (n.c[a.q] || 0) + 1; n.act = null; n.of[t] = nqPick(t, a.q); nqBuild();
+  const r = { coins:Q[2], gems:Q[3], exp:[8, 14, 24, 40, 70][t] }; give(r); toast('Xong nhiệm vụ: +' + rewardText(r), 'gold'); sfx('level'); if (R){ fxBanner(t === 4 ? 'KỶ VẬT MỚI' : 'HUY HIỆU MỚI', R, true); }
+  fxFly(null, Q[2], 'coin'); if (balloonMan && balloonMan.userData.nv) balloonMan.userData.nv.emote('Victory'); save(); return true;
+}
+
+/* ---- hình món đồ trong cảnh: bong bóng vàng có hình món, lơ lửng trên một vòng sáng ---- */
+const NQ_O = { list:[], tex:{}, ring:null, ringM:null, lbl:null };
+function nqTex(e){
+  if (NQ_O.tex[e]) return NQ_O.tex[e]; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(50, 42, 8, 64, 64, 60); g.addColorStop(0, '#fffdf0'); g.addColorStop(1, '#ffe29a');
+  x.fillStyle = g; x.beginPath(); x.arc(64, 64, 57, 0, TAU); x.fill(); x.lineWidth = 7; x.strokeStyle = '#f08a1c'; x.stroke(); x.font = '66px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#5a3210'; x.fillText(e, 64, 69);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return NQ_O.tex[e] = new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false, toneMapped:false });
+}
+function nqClear(){ NQ_O.list.forEach(o => scene.remove(o.g)); NQ_O.list = []; }
+function nqBuild(){
+  nqClear(); const a = nqS().act; if (!a || a.m !== MAP) return; const L = nqLine(a.q);
+  if (!NQ_O.ring){ NQ_O.ring = new THREE.RingGeometry(0.42, 0.6, 28).rotateX(-Math.PI / 2); NQ_O.ringM = new THREE.MeshBasicMaterial({ color:0xffa22e, transparent:true, opacity:0.7, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 }); }
+  a.it.forEach((o, i) => { if (o[3]) return; const gy = groundAt(o[1], o[2]), y = gy === gy ? gy : Math.max(0, hAt(o[1], o[2])), g = new THREE.Group(), s = new THREE.Sprite(nqTex(L[3][o[0]])), r = new THREE.Mesh(NQ_O.ring, NQ_O.ringM); s.scale.setScalar(0.85); s.position.y = 1.05; r.position.y = 0.06; g.add(s, r); g.position.set(o[1], y, o[2]); scene.add(g); NQ_O.list.push({ i, o, g, s, y, ph:i * 1.7 }); });
+}
+function nqUpdate(dt){ if (!NQ_ON) return;
+  if (NQ_O.src !== S.nq || !S.nq){ nqS(); NQ_O.src = S.nq; nqBuild(); }      /* tiến trình vừa nạp từ tài khoản: dựng lại đồ của nhiệm vụ đang làm */
+  if (!NQ_NPC) return; if (NQ_O.ringM) NQ_O.ringM.opacity = 0.5 + Math.sin(T * 4) * 0.25;
+  const n = S.nq, a = n && n.act; if (!a || a.m !== MAP) return; const R = RIDE.kind ? 2.4 : 1.6;
+  for (let k = NQ_O.list.length - 1; k >= 0; k--){ const e = NQ_O.list[k]; e.ph += dt; e.s.position.y = 1.05 + Math.sin(e.ph * 2.2) * 0.12;
+    if (Math.hypot(P.x - e.o[1], P.z - e.o[2]) > R || Math.abs(P.h - e.y) > 1.8) continue;
+    e.o[3] = 1; scene.remove(e.g); NQ_O.list.splice(k, 1); const L = nqLine(a.q), nm = L[2][e.o[0]], same = a.it.filter(o => o[0] === e.o[0]);
+    floatText(e.o[1], e.y + 1.8, e.o[2], '+1 ' + nm, '#ffe08a'); toast(`${nm} ${same.filter(o => o[3]).length}/${same.length}`, 'gold'); sfx('coin'); pEmote('PickUp');
+    if (nqDone(a)) setTimeout(() => { toast('Đủ đồ rồi! Về gặp ' + NQ_NAME.toLowerCase() + ' nhận thưởng.', 'gold'); sfx('level'); }, 600); save(); updateHud(); }
+}
+/* khu còn đồ gần người chơi nhất */
+function nqNext(){ const a = S.nq && S.nq.act; if (!a || a.m !== MAP) return null; let b = null, bd = 1e9; if (nqDone(a)){ return NQ_NPC && { x:NQ_NPC.x, z:NQ_NPC.z, r:0, d:Math.hypot(P.x - NQ_NPC.x, P.z - NQ_NPC.z), npc:1 }; }
+  const add = (x, z, r) => { const d = Math.hypot(P.x - x, P.z - z); if (d < bd){ bd = d; b = { x, z, r, d }; } };
+  if (!NQ_R[nqTier(a.q)]) a.it.forEach(o => { if (!o[3]) add(o[1], o[2], 0); }); else a.z.forEach((z, i) => { if (a.it.some(o => o[4] === i && !o[3])) add(z[0], z[1], z[2]); }); return b; }
+/* bản đồ nhỏ: chấm cam (Dễ) hoặc vòng cam (khu có đồ), mặt cam là chỗ bạn áo cam đứng */
+function nqMini(g){ if (!NQ_ON) return;
+  if (!NQ_NPC) return; const a = S.nq && S.nq.act, on = a && a.m === MAP, pu = Math.sin(T * 5);
+  if (on && !nqDone(a)){ if (!NQ_R[nqTier(a.q)]) a.it.forEach(o => { if (o[3]) return; g.fillStyle = '#ff8a1c'; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.arc(o[1], o[2], 3.6 + pu * 0.6, 0, TAU); g.fill(); g.stroke(); });
+    else a.z.forEach((z, i) => { if (!a.it.some(o => o[4] === i && !o[3])) return; g.fillStyle = 'rgba(255,138,28,.28)'; g.strokeStyle = '#ff8a1c'; g.lineWidth = 1.8; g.beginPath(); g.arc(z[0], z[1], z[2], 0, TAU); g.fill(); g.stroke(); }); }
+  const rdy = a && nqDone(a), r = BIGMAP ? 6.5 : 4.2; g.fillStyle = '#f07a1c'; g.strokeStyle = '#fff'; g.lineWidth = r * 0.26; g.beginPath(); g.arc(NQ_NPC.x, NQ_NPC.z, r + (rdy ? pu : 0), 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 ' + r * 1.7 + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a ? '?' : '!', NQ_NPC.x, NQ_NPC.z + r * 0.12);
+}
+/* khu ở ngoài tầm bản đồ nhỏ: mũi tên cam ở vành */
+function nqEdge(g, c, s, sc){ if (!NQ_ON) return; const t = nqNext(); if (!t || t.d - t.r < MM_SPAN / 2 - 8) return; const a = Math.atan2(t.z - P.z, t.x - P.x), r = s / 2 - 13; g.save(); g.translate(c + Math.cos(a) * r, c + Math.sin(a) * r); g.rotate(a); g.fillStyle = '#ff8a1c'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 9); g.lineTo(-7, -9); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+function nqBig(g, X, Z, sc, px, dot){ if (!NQ_ON) return; if (!NQ_NPC) return; const a = S.nq && S.nq.act; if (a && a.m === MAP) a.z.forEach((z, i) => { if (!a.it.some(o => o[4] === i && !o[3])) return; if (!z[2]){ a.it.forEach(o => { if (!o[3]) dot(o[1], o[2], 4, '#ff8a1c', '#fff'); }); return; } g.fillStyle = 'rgba(255,138,28,.3)'; g.strokeStyle = '#ff8a1c'; g.lineWidth = px(2); g.beginPath(); g.arc(X(z[0]), Z(z[1]), Math.max(px(6), z[2] * sc), 0, TAU); g.fill(); g.stroke(); }); dot(NQ_NPC.x, NQ_NPC.z, 5.5, '#f07a1c', '#fff'); }
+/* nhãn trên đầu bạn áo cam (trên chùm bóng bay) */
+function nqPlace(){ if (!NQ_ON) return;
+  if (!NQ_NPC) return; if (!NQ_O.lbl) NQ_O.lbl = mkLabel('tag nq'); const n = S.nq, a = n && n.act, k = !a ? (n && n.n >= NQ_MAX && n.d === nqDay() ? 'full' : 'new') : nqDone(a) ? 'done' : 'act', e = NQ_O.lbl;
+  if (e.dataset.k !== k){ e.dataset.k = k; e.innerHTML = `<b>${NQ_NAME}</b><span class="s gold">${{ full:'Hẹn bạn ngày mai', new:'Nhận nhiệm vụ', done:'Nhận thưởng!', act:'Đang chờ đồ' }[k]}</span>`; } place(e, NQ_NPC.x, NQ_NPC.y + 4.35, NQ_NPC.z, 70);
+}
+
+/* ---- ô bên trái khi đứng cạnh, dòng nhiệm vụ, bảng nhiệm vụ, bộ sưu tập ---- */
+function nqCtx(el){ if (!NQ_ON) return false;
+  if (nearId || RIDE.kind === 'boat' || !nqNear()) return false; const n = nqS(), a = n.act, d = a && nqDone(a), key = 'nq:' + (a ? a.q + ':' + nqGot(a) : '-') + ':' + n.n; el.hidden = false;
+  if (ctxKey !== key){ ctxKey = key; $('cName').textContent = NQ_NAME; $('cLv').textContent = `Hôm nay ${n.n}/${NQ_MAX} nhiệm vụ`;
+    $('cStats').innerHTML = a ? (d ? `Đủ đồ cho <b>${escH(nqTitle(a.q))}</b> rồi, cảm ơn bạn!` : `Mình đang chờ <b>${escH(nqTitle(a.q))}</b>: ${nqGot(a)}/${a.it.length} món.`) : n.n >= NQ_MAX ? 'Hôm nay bạn giúp nhiều lắm rồi. Mai mình lại có việc mới nhé!' : 'Mình cần người tìm giúp vài món đồ quanh đây. Bạn rảnh không?';
+    $('cBtns').innerHTML = d ? '<button class="gbtn green" data-act="nqturn">Nhận thưởng<small>' + escH(rewardText({ coins:NQ_Q[a.q][2], gems:NQ_Q[a.q][3] })) + '</small></button>' : `<button class="gbtn green" data-act="nqopen">${a ? 'Xem nhiệm vụ' : 'Nhận nhiệm vụ'}<small>${a ? 'còn ' + (a.it.length - nqGot(a)) + ' món' : 'chọn 1 trong 5'}</small></button>`; }
+  return true;
+}
+function nqCtxAct(a){ if (a === 'nqturn'){ nqTurn(); if (nqS().n < NQ_MAX) openModal('nq'); } else openModal('nq'); updateHud(); updateCtx(); }
+/* dòng nhiệm vụ trên màn chính: nhiệm vụ chính có thưởng chờ nhận thì vẫn nhường nhiệm vụ chính */
+function nqHud(){ if (!NQ_ON) return null;
+  if (!NQ_NPC) return null; const n = S.nq, a = n && n.act; if (!a) return null; const L = nqLine(a.q);
+  if (nqDone(a)) return { k:'gift', s:'Đủ đồ, về gặp bạn áo cam', t:nqTitle(a.q), p:'Đủ đồ rồi, về gặp bạn áo cam nhận thưởng' };
+  const c = `${nqGot(a)}/${a.it.length}`; if (a.m !== MAP) return { k:'go', s:`${nqTitle(a.q)} (${c}) · ở ${nqMap(a.m)}`, t:nqTitle(a.q), p:`(${c}) Đồ ở ${nqMap(a.m)}` };
+  const x = nqNext(), w = !x ? '' : x.d <= x.r ? 'ở ngay khu này' : 'cách ' + Math.max(1, Math.round((x.d - x.r) / 5) * 5) + ' m'; return { k:'go', s:`Tìm ${L[2][nqTier(a.q)]} (${c}) · ${w}`, t:nqTitle(a.q), p:`(${c}) ${w}` };
+}
+const nqMain = () => { const F = FARM ? farmS() : null, q = FARM ? FQ[F.q] : QUESTS[S.quest]; return !!(q && q.p(F) >= q.goal); };
+const nqTag = t => `<i class="nq-t" style="background:${NQ_COL[t]}">${NQ_TIER[t]}</i>`, nqWin = q => `<em>${fmt(NQ_Q[q][2])} xu${NQ_Q[q][3] ? ' · ' + NQ_Q[q][3] + ' kim cương' : ''}${nqReward(q) ? ' · ' + escH(nqReward(q)) : ''}</em>`;
+function nqRender(){
+  const n = nqS(), a = n.act, near = nqNear(); let h = `<p class="nq-top"><b>Hôm nay ${n.n}/${NQ_MAX}</b><button class="gbtn blue" data-act="nqbag">Bộ sưu tập ${nqHave()}/60</button></p>`;
+  if (a){ const L = nqLine(a.q), d = nqDone(a), here = a.m === MAP, w = {}; a.it.forEach(o => { w[o[0]] = w[o[0]] || [0, 0]; w[o[0]][1]++; if (o[3]) w[o[0]][0]++; });
+    h += `<div class="nq-card"><div>${nqTag(nqTier(a.q))}<b>${escH(nqTitle(a.q))}</b></div><p>“${escH(L[1])}”</p><div class="nq-it">` + Object.keys(w).sort((x, y) => y - x).map(k => `<span class="${w[k][0] >= w[k][1] ? 'ok' : ''}"><i>${L[3][k]}</i>${escH(L[2][k])}<b>${w[k][0]}/${w[k][1]}</b></span>`).join('') + `</div><p>${d ? 'Đủ đồ rồi! Về gặp bạn áo cam ở bản đồ nào cũng được.' : here ? (NQ_R[nqTier(a.q)] ? 'Vòng cam trên bản đồ nhỏ khoanh khu có đồ. Vào trong vòng tìm bong bóng vàng.' : 'Chấm cam trên bản đồ nhỏ chỉ chỗ có đồ.') : 'Đồ nằm ở bản đồ <b>' + nqMap(a.m) + '</b>.'}</p>${nqWin(a.q)}<div class="nq-b">`
+      + (d ? (near ? '<button class="gbtn green" data-act="nqturn">Nhận thưởng</button>' : '<button class="gbtn green" data-act="nqwalk">Đi tới bạn áo cam</button>') : here ? '<button class="gbtn green" data-act="nqwalk">Đi tới khu gần nhất</button><button class="gbtn" data-act="nqmove">Đổi chỗ giấu<small>nếu tìm không ra</small></button>' : '')
+      + '<button class="gbtn" data-act="nqquit">' + (NQ_O.ask ? 'Chắc chắn bỏ?' : 'Bỏ nhiệm vụ') + '</button></div></div>'; return h; }
+  if (n.n >= NQ_MAX) return h + '<p>Bạn đã làm đủ ' + NQ_MAX + ' nhiệm vụ hôm nay. Qua 0 giờ có nhiệm vụ mới.</p>';
+  if (!near) h += '<div class="nq-b"><button class="gbtn green" data-act="nqwalk">Đi tới bạn áo cam để nhận</button></div>';
+  h += n.of.map(q => { const L = nqLine(q); return `<div class="nq-card"><div>${nqTag(nqTier(q))}<b>${escH(nqTitle(q))}</b></div><p>“${escH(L[1])}”</p><div class="nq-r"><div><span class="nq-n">Tìm ${NQ_Q[q][0].map(([c, k]) => c + ' ' + L[3][k] + ' ' + escH(L[2][k])).join(', ')} ở ${NQ_Q[q][1]} khu</span>${nqWin(q)}</div><button class="gbtn green" data-act="nqtake:${q}" ${near ? '' : 'disabled'}>Nhận</button></div></div>`; }).join('');
+  return h;
+}
+const nqHave = () => { const c = nqS().c; let k = 0; for (let q = 90; q < 150; q++) if (c[q]) k++; return k; };
+function nqBagRender(){ const c = nqS().c, cell = q => { const L = nqLine(q), t = nqTier(q), m = c[q] || 0; return `<div class="nq-c${m ? '' : ' no'}"><i>${m ? L[3][t] : '?'}</i><span>${escH(t === 3 ? L[0] : L[2][4])}</span>${m > 1 ? `<b>×${m}</b>` : ''}</div>`; }, all = a => '<div class="nq-g">' + Array.from({ length:30 }, (_, i) => cell(a + i)).join('') + '</div>';
+  return '<p>Huy hiệu nhận từ nhiệm vụ Rất khó, kỷ vật nhận từ nhiệm vụ Huyền thoại.</p><h3>Kỷ vật</h3>' + all(120) + '<h3>Huy hiệu</h3>' + all(90); }
+function nqAct(a, id){
+  const n = nqS(), A = n.act, ask = NQ_O.ask; NQ_O.ask = false;
+  if (a === 'nqtake'){ if (nqTake(+id)) closeModal(); } else if (a === 'nqturn') nqTurn(); else if (a === 'nqopen'){ openModal('nq'); return; } else if (a === 'nqbag'){ openModal('nqbag'); return; }
+  else if (a === 'nqquit'){ if (!ask) NQ_O.ask = true; else if (A){ n.act = null; n.of[nqTier(A.q)] = nqPick(nqTier(A.q), A.q); nqBuild(); save(); toast('Đã bỏ nhiệm vụ.'); } }
+  else if (a === 'nqmove' && A && A.m === MAP){ const r = nqScatter(A.q); if (r){ const old = A.it, have = {}; old.forEach(o => { if (o[3]) have[o[0]] = (have[o[0]] || 0) + 1; }); r.it.forEach(o => { if (have[o[0]]){ have[o[0]]--; o[3] = 1; } }); A.it = r.it; A.z = r.z; nqBuild(); save(); toast('Đã giấu lại những món còn thiếu ở chỗ khác.'); } closeModal(); }
+  else if (a === 'nqwalk'){ closeModal(); const t = A && nqNext() || NQ_NPC; if (RIDE.kind === 'boat') toast('Hãy lên bờ trước đã.'); else { const q = t === NQ_NPC || t.npc ? nqSpot(NQ_NPC.x + 1.5, NQ_NPC.z + 2) || NQ_NPC : t.r ? nqSpot(t.x, t.z) || t : t; setGoto(q.x, q.z); } }
+  updateHud(); updateCtx(); if (modalType) renderModal();
+}
+/* chỉ để thử trong máy */
+var NQ_ON = true;      /* các hàm vẽ có thể bị gọi trước khi khối này chạy tới: chưa bật thì bỏ qua */
+window.__nq = { NQ_NPC, NQ_Q, NQ_L, NQ_FAR, NQ_R, NQ_O, NQ_MAX, s:nqS, scatter:nqScatter, take:nqTake, turn:nqTurn, near:nqNear, done:nqDone, act:nqAct, hud:nqHud, next:nqNext, title:nqTitle, have:nqHave };
 /* ===== KIOT-UI (27.12.2026): màn hình mở đầu, màn chọn nhân vật, màn trang trí kiot, bốn nút chính. Kiểu dáng ở khối KIOT-UI trong <style>. =====
    Màn mở đầu chỉ hiện một lần mỗi phiên trình duyệt (sessionStorage kiotIn): đổi bản đồ là tải lại trang nên không được hiện lại.
    Địa chỉ có nc= (bộ thử, kiểm tra bản chạy thật) thì bỏ qua màn mở đầu, như trước nay vẫn bỏ qua bảng chọn nhân vật đầu tiên. */
@@ -7086,6 +7282,7 @@ function khud(){
   gd.hidden = $('dotWelfare').hidden; $('kMenuDot').hidden = $('dotAchv').hidden && $('dotFarm').hidden;
   const qe = $('quest'), FQS = FARM ? farmS() : null, q = FARM ? FQ[FQS.q] : QUESTS[S.quest]; let s = 'Đã xong nhiệm vụ', k = 'ok';
   if (q){ const p = Math.min(q.p(FQS), q.goal); if (p >= q.goal){ s = 'Nhận thưởng nhiệm vụ'; k = 'gift'; } else { s = q.t + ' (' + fmt(p) + '/' + fmt(q.goal) + ')'; k = 'go'; } }
+  { const N = nqHud(); if (N && k !== 'gift'){ s = N.s; k = N.k; setText('qText', N.t); setText('qProg', N.p); setText('qGo', '›'); } }
   if (qe.dataset.s !== s){ qe.dataset.s = s; $('kqS').textContent = s; } if (qe.dataset.k !== k) qe.dataset.k = k;
   if (modalType === 'kmenu' && KM.sig !== KM.chips.join('|')){ KM.sig = KM.chips.join('|'); const el = $('kmInfo'); if (el) el.innerHTML = kmInfo(); }
 }

@@ -75,6 +75,15 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 - **Danh sách đang bày ghi lên máy chủ** (trường `dc` của bản ghi gian, luật hiện có giới hạn 80 ký tự, **không đổi luật**): bảy món cũ giữ mã chữ, món mới ghi bằng số mẫu (`bdCode`, `bdUncode`); bày đủ 23 món là 75 ký tự. Bản game cũ đọc danh sách mới bỏ qua các số, vẫn hiện bảy món cũ.
 - Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí quầy trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); 17 bước về đồ của gian qua Firebase giả với luật thật (bản ghi cũ của người khác, bản lưu cũ của mình, mua, cất, bày đủ 23 món, luật nhận danh sách); ảnh chụp cả 10 mẫu kiot và ki-ốt nhỏ, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
+## Nhiệm vụ tìm đồ (28.12.2026)
+
+150 nhiệm vụ của chủ dự án (`tools/nhiem-vu/150_Nhiem_vu.csv`). `gen_nq.py` kiểm tra bảng rồi sinh `nq_data.js` (hai mảng `NQ_L`, `NQ_Q` trong `index.html`). Mã game: khối `NQ` trước khối KIOT-UI.
+
+- **NPC**: bạn áo cam cầm bóng bay (`WORLD.balloon`, có ở cả bốn bản đồ). Mỗi lần mời 5 việc, mỗi độ khó một; ưu tiên việc làm ít lần nhất. Mỗi lúc theo một việc, mỗi ngày trả tối đa `NQ_MAX` = 100 (theo ngày trên máy, giờ máy chủ nếu có).
+- **Rải đồ** (`nqScatter`): ngẫu nhiên quanh NPC theo số khu trong bảng; khó hơn thì xa hơn (`NQ_FAR` 55–320 m). Chỉ đặt chỗ đi bộ tới được, tránh đường xe, quầy, cổng. Dễ: chấm đúng chỗ trên bản đồ nhỏ; từ Vừa trở lên chỉ khoanh vòng (`NQ_R` 13–30 m).
+- **Thưởng**: xu, kim cương theo bảng, thêm 8–70 EXP; Rất khó cho huy hiệu, Huyền thoại cho kỷ vật, xem ở Bộ sưu tập (60 món, chỉ để sưu tầm).
+- Lưu trong `S.nq` cùng tiến trình người chơi; không đổi luật Firebase.
+
 ## An và Mai: nhân vật chơi có dáng đi bộ riêng (27.12.2026)
 
 Chủ dự án gửi gói "AN VÀ MAI • ĐỨNG NGHỈ VÀ ĐI BỘ" (2 nhân vật × 3 bộ đồ Cà phê, Đồi thông, Dạo phố; khung 17 xương; đoạn Idle, Start, Walk, Stop). Sáu bộ này đứng đầu màn Chọn nhân vật; người mới được chọn sẵn An · Cà phê; ngoại hình người chơi cũ giữ nguyên.
