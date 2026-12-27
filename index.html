@@ -1495,7 +1495,7 @@ const st = id => S.stalls[id];
 const MAXLV = 10;
 const eventOn = () => now() < S.eventEnd;
 const rushOn = () => now() < S.rushEnd;
-const lvlPrice = d => Math.round(d.price * (1 + 0.22 * (st(d.id).level - 1)));
+const lvlPrice = d => Math.round(d.price * (1 + 0.15 * (st(d.id).level - 1)));
 /* Mùa theo tháng dương lịch (theo đồng hồ máy) */
 const SEASON_DEF = [
   { m:[11], name:'Mùa hoa dã quỳ', sale:1.1, cust:1 },
@@ -1550,7 +1550,7 @@ const salePrice = d => Math.round(lvlPrice(d) * (eventOn() ? 1.2 : 1) * (1 + 0.0
 const serveTime = d => d.serve * Math.pow(0.9, st(d.id).level - 1);
 const maxStock = d => 20 + 10 * st(d.id).level;
 const upgCost = d => Math.round(Math.max(d.cost, 800) * 0.7 * Math.pow(st(d.id).level, 1.8));
-const expNeed = l => Math.round(60 * Math.pow(l, 1.4));
+const expNeed = l => Math.round(60 * Math.pow(l, 1.65));
 const ownedCount = () => STALLS.filter(d => st(d.id).owned).length;
 const maxLv = () => Math.max(0, ...STALLS.map(d => st(d.id).owned ? st(d.id).level : 0));
 const dateKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -1564,6 +1564,26 @@ function addExp(n){
     if (un) toast(`Đã đủ cấp để mở quầy ${un.name}`, 'gold');
   }
 }
+/* ================= Nhịp kiếm tiền (28.12.2026): chơi đều chừng 2 giờ mỗi ngày thì khoảng 2 tuần thuê được gian Kim Cương =================
+   Mọi khoản kiếm lặp lại được (bán hàng, nông trại, đơn hàng, nhặt đồ, nhảy, cổ vũ, quà online) cộng vào "doanh thu trong ngày". Tới mức ngày (theo cấp) thì phần lời
+   chỉ còn 10%, thêm tối đa 15% mức ngày rồi thôi; tiền vốn (nguyên liệu, hạt giống) luôn được trả đủ nên không bao giờ bán lỗ. EXP bán hàng cũng còn 10%.
+   Không tính vào mức: nhiệm vụ, thành tựu, quà mỗi ngày, câu đố, thu nhập gian thương hiệu (tối đa BOOTH_MIN phút mỗi ngày).
+   Kim cương từ khách, hộp quà, đơn nông trại, pha chế: tối đa ECO_GEM viên mỗi ngày. S.eco: { d ngày, e lời trọn giá, x lời thêm, g kim cương, bm phút gian, ex lượt đổi xu } */
+const ECO_LOW = 0.1, ECO_OVER = 0.15, ECO_GEM = 15, ECO_FARM = 0.27, BOOTH_MIN = 60, EXCH_MAX = 5;
+const ecoQuota = () => 20000 + 9000 * S.level;
+function ecoS(){ let e = S.eco; if (!e || typeof e !== 'object') e = S.eco = { d:'' }; const d = lkey(new Date(srvNow())); if (d > e.d) S.eco = e = { d, e:0, x:0, g:0, bm:0, ex:0 }; else if (d < e.d) e.d = d; return e; }
+const ecoFull = () => ecoS().e >= ecoQuota();
+/* số xu thật nhận được cho khoản thu v, trong đó cost là vốn đã bỏ ra */
+function ecoPay(v, cost){
+  const e = ecoS(), q = ecoQuota(), c = Math.min(v, cost || 0), was = e.e >= q, full = Math.min(v - c, Math.max(0, q - e.e)), ex = Math.min((v - c - full) * ECO_LOW, Math.max(0, q * ECO_OVER - e.x));
+  e.e += full; e.x += ex;
+  if (!was && e.e >= q) toast(`Hôm nay đã đạt mức doanh thu ${fmt(q)} xu. Từ giờ tới 0 giờ, bán thêm chỉ lời 10%. Làm nhiệm vụ tìm đồ vẫn nhận đủ thưởng.`, 'gold');
+  return Math.round(c + full + ex);
+}
+const ecoExp = n => ecoFull() ? n * ECO_LOW : n;
+function ecoGem(n){ const e = ecoS(), k = Math.max(0, Math.min(n, ECO_GEM - e.g)); e.g += k; return k; }
+function ecoRow(){ const e = ecoS(), q = ecoQuota(); return row('Doanh thu hôm nay', `${fmt(e.e)}/${fmt(q)} xu trọn giá` + (e.e >= q ? '. Đã đạt mức, bán thêm chỉ lời 10%.' : '. Lên cấp thì mức này tăng.') + ` Kim cương từ khách và hộp quà: ${e.g}/${ECO_GEM}.`, ''); }
+
 function give(r){ if (r.coins) S.coins += r.coins; if (r.gems) S.gems += r.gems; if (r.exp) addExp(r.exp); }
 function rewardText(r){ const a = []; if (r.coins) a.push(fmt(r.coins) + ' xu'); if (r.gems) a.push(r.gems + ' kim cương'); if (r.exp) a.push(r.exp + ' EXP'); return a.join(', '); }
 
@@ -1614,7 +1634,7 @@ const ACHV = [
 const SHOP = [
   { id:'rush',   t:'Thẻ khách đông', d:'Khách đến gấp đôi trong 2 phút.', g:20, buy:() => { S.rushEnd = Math.max(now(), S.rushEnd) + 120000; } },
   { id:'refill', t:'Xe nguyên liệu', d:'Nhập đầy hàng cho mọi quầy bạn đang có.', g:15, can:() => ownedCount() > 0, buy:() => { STALLS.forEach(d => { if (d.farm) farmStockAll(true); else if (st(d.id).owned) st(d.id).stock = maxStock(d); }); } },
-  { id:'exch',   t:'Đổi xu', d:'Đổi 10 kim cương lấy 3.000 xu.', g:10, buy:() => { S.coins += 3000; } },
+  { id:'exch',   t:'Đổi xu', d:'Đổi 10 kim cương lấy 2.000 xu, mỗi ngày 5 lượt.', g:10, no:'Hôm nay đã đổi đủ 5 lượt.', can:() => ecoS().ex < EXCH_MAX, buy:() => { ecoS().ex++; S.coins += 2000; } },
 ];
 
 /* ================= Âm thanh & toast ================= */
@@ -2886,8 +2906,8 @@ function openGift(){
   if (S.inv.qua <= 0) return;
   S.inv.qua--; S.found.open++;
   const r = Math.random();
-  if (r < 0.6){ const c = Math.round(rand(800, 2500) * (1 + S.level * 0.1) / 100) * 100; S.coins += c; toast(`Hộp quà có ${fmt(c)} xu!`, 'gold'); fxFly(null, c, 'coin'); }
-  else if (r < 0.9){ const g = 5 + ((Math.random() * 6) | 0); S.gems += g; toast(`Hộp quà có ${g} kim cương!`, 'gold'); }
+  if (r < 0.6 || ecoS().g >= ECO_GEM && r < 0.9){ const c0 = Math.round(rand(800, 2500) * (1 + S.level * 0.1) / 100) * 100, c = ecoPay(c0); S.coins += c; toast(`Hộp quà có ${fmt(c)} xu!`, 'gold'); fxFly(null, c, 'coin'); }
+  else if (r < 0.9){ const g = ecoGem(2 + ((Math.random() * 3) | 0)); S.gems += g; toast(`Hộp quà có ${g} kim cương!`, 'gold'); }
   else { S.rushEnd = Math.max(now(), S.rushEnd) + 120000; toast('Hộp quà có Thẻ khách đông: khách x2 trong 2 phút!', 'gold'); }
   sfx('level');
 }
@@ -3003,10 +3023,10 @@ const BRAND_INFO = [
 ];
 const BRAND_COLORS = ['#2e7d5b', '#c2473a', '#2f6fc0', '#d9a322', '#7a55c0', '#d977a0'];
 const BOOTH_TIER = {
-  kc:{ name:'Kim Cương', lv:20, price:2000000, income:10000, color:'#5ad8ff' },
-  vang:{ name:'Vàng', lv:15, price:800000, income:4000, color:'#ffd23f' },
-  bac:{ name:'Bạc', lv:12, price:300000, income:1500, color:'#d6dbe3' },
-  ki:{ name:'Ki-ốt Hòa Bình', lv:8, price:150000, income:800, color:'#7fd0ff' }      /* ki-ốt cố định: mỗi ô cửa cuốn dọc hai bên Rạp Hòa Bình (map Chợ) */
+  kc:{ name:'Kim Cương', lv:20, price:2500000, income:1700, color:'#5ad8ff' },
+  vang:{ name:'Vàng', lv:15, price:1000000, income:700, color:'#ffd23f' },
+  bac:{ name:'Bạc', lv:12, price:400000, income:280, color:'#d6dbe3' },
+  ki:{ name:'Ki-ốt Hòa Bình', lv:8, price:150000, income:100, color:'#7fd0ff' }      /* ki-ốt cố định: mỗi ô cửa cuốn dọc hai bên Rạp Hòa Bình (map Chợ) */
 };
 /* thứ tự gian khớp với WORLD.booths: 2 gian cạnh sân khấu, 4 gian giữa lối vào, 2 gian kế bên, 4 gian tài trợ ở hai đầu.
    Càng đắt càng ít và càng gần trung tâm: 2 Kim Cương cạnh sân khấu, 2 Vàng sát hai bên lối vào, 4 Bạc kế tiếp ra ngoài. */
@@ -3498,7 +3518,7 @@ function auctRender(){
   let h = '';
   if (b && boothSt(b) === 'auct'){
     const o = BOWN[b.id], need = minBid(b), top = !!(o.bid && o.bid.uid === u), held = bidHeld(b);
-    h += `<p><b>${escH(boothSlot(b))}</b> · cần cấp ${b.T.lv} · thu nhập +${fmt(b.T.income)} xu/phút trong sự kiện. Người thuê vừa hết hạn: ${boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')}.</p>`;
+    h += `<p><b>${escH(boothSlot(b))}</b> · cần cấp ${b.T.lv} · thu nhập +${fmt(b.T.income)} xu/phút, ${BOOTH_MIN} phút mỗi ngày trong sự kiện. Người thuê vừa hết hạn: ${boothHidden(b, o) ? 'đã ẩn' : escH(o.owner || 'Người chơi')}.</p>`;
     h += `<div class="kv"><span>Còn lại</span><b id="auLeft">${hms(auctEnd(o) - t)}</b><span>Giá đang dẫn</span><b>${o.bid ? fmt(o.bid.amt) + ' xu' : 'chưa ai trả giá'}</b><span>Người dẫn đầu</span><b>${o.bid ? (top ? 'Bạn' : escH(o.bid.name || 'Người chơi')) : '—'}</b><span>Giá thấp nhất được trả</span><b>${fmt(need)} xu</b>${held ? `<span>Xu của bạn đang bị giữ ở phiên này</span><b>${fmt(held)}</b>` : ''}<span>Xu của bạn</span><b>${fmt(S.coins)}</b></div>`;
     h += `<div class="field"><label for="optBid"><b>Giá bạn trả (xu)</b></label><input id="optBid" type="number" inputmode="numeric" min="${need}" step="${BID_ROUND}" value="${BO.bidDraft >= need ? BO.bidDraft : need}"></div>`;
     h += `<div class="ctx-btns"><button class="gbtn blue" data-act="bidset:${need}">Thấp nhất</button><button class="gbtn blue" data-act="bidset:${up(need * 1.1)}">+10%</button><button class="gbtn blue" data-act="bidset:${up(need * 1.25)}">+25%</button></div>`;
@@ -3539,7 +3559,7 @@ function brandRender(){
   h += `<div class="field"><b>Màu thương hiệu</b><div class="swatches">${cols}</div></div>`;
   h += '<button class="gbtn green" data-act="brandsave">Lưu tên thương hiệu</button>';
   if (own.length) h += '<button class="gbtn" data-act="bdopen">Trang trí gian hàng, ki-ốt</button>';
-  own.forEach(b => { const o = BOWN[b.id], st = boothSt(b); h += `<p style="opacity:.75"><b>${escH(boothSlot(b))}</b>: ${st === 'lease' ? `+${fmt(boothIncomeOf(b))} xu mỗi phút khi bạn đang chơi · thuê tới ngày ${dayMon(leaseEnd(o) - 1000)} (còn ${leftTxt(leaseEnd(o) - srvNow())})` : `đã hết hạn thuê, đang đấu giá, còn ${leftTxt(auctEnd(o) - srvNow())} · lúc đấu giá gian không có thu nhập`}.</p>`; });
+  own.forEach(b => { const o = BOWN[b.id], st = boothSt(b); h += `<p style="opacity:.75"><b>${escH(boothSlot(b))}</b>: ${st === 'lease' ? `+${fmt(boothIncomeOf(b))} xu mỗi phút khi bạn đang chơi, tối đa ${BOOTH_MIN} phút mỗi ngày · thuê tới ngày ${dayMon(leaseEnd(o) - 1000)} (còn ${leftTxt(leaseEnd(o) - srvNow())})` : `đã hết hạn thuê, đang đấu giá, còn ${leftTxt(auctEnd(o) - srvNow())} · lúc đấu giá gian không có thu nhập`}.</p>`; });
   if (own.length) h += '<p style="opacity:.75">Hết hạn thì gian mở đấu giá 24 giờ, ai trả cao nhất thuê 30 ngày tiếp.</p>';
   return h;
 }
@@ -3550,6 +3570,7 @@ function boothIncome(dt){
   else if (BO.stale){ BO.stT = (BO.stT || 0) + dt; if (BO.stT > 20){ BO.stT = 0; boothSettle(); } }
   const own = myOwned().filter(b => boothSt(b) === 'lease'); if (!own.length) { BO.incomeT = 0; return; }      /* gian đang đấu giá không có thu nhập */
   BO.incomeT += dt; if (BO.incomeT < 60) return; BO.incomeT = 0;
+  const ec = ecoS(); if (ec.bm >= BOOTH_MIN) return; ec.bm++;
   let tot = 0, far = true; for (const b of own){ const inc = boothIncomeOf(b); tot += inc; const f = boothFront(b, 1.5); floatText(f.x, b.y + 3.4, f.z, '+' + fmt(inc) + ' xu', '#ffd84a'); if (Math.hypot(P.x - b.x, P.z - b.z) <= 30) far = false; }
   give({ coins:tot }); S.stats.earned += tot;
   if (far) toast(`${own.map(b => b.name).filter((v, i, a) => a.indexOf(v) === i).join(', ')}: +${fmt(tot)} xu thu nhập`, 'gold');
@@ -4015,7 +4036,7 @@ const STAGE_LOOKS = [{ b:'aodai', h:'xoa', hat:'', acc:[], c:{ top:'#e2453b' } }
 function upgradeStage(){ stageFx.performers.forEach(pf => { if (pf.rig || pf.mesh.userData.nv) return; pf.mesh = nvSwap(pf.mesh, nvPerson(STAGE_LOOKS[pf.i], { shadow:true })); }); }
 function cheerStage(){
   if (!STAGE || S.stage.slot === showSlot()) return;
-  S.stage.slot = showSlot(); const r = { coins:100 * S.level, exp:8 }; give(r); S.stats.cheers = (S.stats.cheers || 0) + 1;
+  S.stage.slot = showSlot(); const r = { coins:ecoPay(100 * S.level), exp:8 }; give(r); S.stats.cheers = (S.stats.cheers || 0) + 1;
   toast('Cổ vũ bài “' + curSong().title + '”: +' + rewardText(r), 'gold'); sfx('level'); floatText(P.x, P.y + 2.3, P.z, '♪ Hay quá!', '#ffe08a'); save();
 }
 let nearBooth = null, nearStage = false;
@@ -4849,15 +4870,15 @@ function sell(d, manual){
   const s = st(d.id), r = RT[d.id]; let fc = null; if (!r.queue.length) return;
   if (d.farm){ fc = farmTake(); if (!fc) return; }   /* quầy nông sản: lấy một món đang bày, bán theo giá loại đó */
   const c = r.queue.shift();
-  if (!fc) s.stock--; if (festOn()) S.stats.festSold = (S.stats.festSold || 0) + 1; let price = fc ? fc.sell * salePrice(d) / d.price : salePrice(d); if (manual) price = price * 1.2 * comboMul();
-  if (c.vip){ price *= 3; S.gems += 2; S.stats.vip = (S.stats.vip || 0) + 1; toast('Khách sộp ghé quầy: giá gấp 3, thưởng 2 kim cương!', 'gold'); }
-  price = Math.round(price);
+  if (!fc) s.stock--; if (festOn()) S.stats.festSold = (S.stats.festSold || 0) + 1; let gm = 0, price = fc ? fc.sell * salePrice(d) / d.price : salePrice(d); if (manual) price = price * 1.2 * comboMul();
+  if (c.vip){ price *= 3; gm = ecoGem(1); S.gems += gm; S.stats.vip = (S.stats.vip || 0) + 1; toast('Khách sộp ghé quầy: giá gấp 3' + (gm ? ', thưởng 1 kim cương!' : '!'), 'gold'); }
+  const xp = ecoExp(d.xp); price = ecoPay(Math.round(price), fc ? price * ECO_FARM : d.ing);
   S.coins += price; S.stats.earned += price; S.sold++; if (manual) S.stats.served++; if (d.cart) S.stats.cartSold = (S.stats.cartSold || 0) + 1;
   if (S.order && S.order.stall === d.id) S.order.n++;
-  addExp(d.xp); floatText(d.x + 0.8 * d.fx, d.y + 2.6, d.z + 0.8 * d.fz, (fc ? fc.name + ' ' : '') + '+' + fmt(price), '#ffd84a');
-  if (d.id === 'veso' && Math.random() < 0.05){ S.gems += 2; S.stats.jackpots++; floatText(c.x, c.y + 2.6, c.z, 'Khách sộp! +2 kim cương', '#7fe3ff'); toast('Khách mua dâu boa bạn 2 kim cương!', 'gold'); }
+  addExp(xp); floatText(d.x + 0.8 * d.fx, d.y + 2.6, d.z + 0.8 * d.fz, (fc ? fc.name + ' ' : '') + '+' + fmt(price), '#ffd84a');
+  if (d.id === 'veso' && Math.random() < 0.05 && ecoS().g + 2 <= ECO_GEM){ S.gems += ecoGem(2); S.stats.jackpots++; floatText(c.x, c.y + 2.6, c.z, 'Khách sộp! +2 kim cương', '#7fe3ff'); toast('Khách mua dâu boa bạn 2 kim cương!', 'gold'); }
   setExit(c); r.flash = 0.35; r.prog = 0;
-  if (manual || nearId === d.id){ sfx('coin'); fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), price, 'coin'); if (c.vip) fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), 2, 'gem'); }
+  if (manual || nearId === d.id){ sfx('coin'); fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), price, 'coin'); if (gm) fxFly(fxScreen(d.x + 0.8 * d.fx, d.y + 2.4, d.z + 0.8 * d.fz), gm, 'gem'); }
 }
 function serveNow(id){
   const d = byId[id], s = st(id), head = RT[id].queue[0]; if (!s.owned) return;
@@ -4905,7 +4926,7 @@ function craftRecipe(id){
   const r = RECIPES.find(x => x.id === id); if (!r) return;
   if (!Object.keys(r.need).every(k => S.inv[k] >= r.need[k])){ toast('Thiếu nguyên liệu để pha.', 'bad'); sfx('bad'); return; }
   Object.keys(r.need).forEach(k => { S.inv[k] -= r.need[k]; });
-  const rw = r.reward(); give(rw); S.stats.crafts = (S.stats.crafts || 0) + 1;
+  const rw = r.reward(); rw.coins = ecoPay(rw.coins || 0); if (rw.gems) rw.gems = ecoGem(rw.gems); give(rw); S.stats.crafts = (S.stats.crafts || 0) + 1;
   toast(`Đã pha ${r.name}: ${rewardText(rw)}`, 'gold'); sfx('level'); save();
 }
 function upgrade(id){
@@ -5031,7 +5052,7 @@ function farmTake(){
 }
 function farmWholesale(id){
   const F = farmS(), n = F.kho[id] || 0, cr = CROP[id]; if (!n || !cr) return;
-  const v = Math.round(n * cr.sell * FARM_WHOLE); F.kho[id] = 0; S.coins += v; S.stats.earned += v; farmStat(F, 'whole', n); toast(`Bán sỉ ${n} ${cr.name}: +${fmt(v)} xu`, 'gold'); sfx('coin'); fxFly(null, v, 'coin');
+  const v0 = n * cr.sell * FARM_WHOLE, v = ecoPay(Math.round(v0), v0 * ECO_FARM); F.kho[id] = 0; S.coins += v; S.stats.earned += v; farmStat(F, 'whole', n); toast(`Bán sỉ ${n} ${cr.name}: +${fmt(v)} xu`, 'gold'); sfx('coin'); fxFly(null, v, 'coin');
 }
 /* ----- đơn hàng ----- */
 const FARM_BUYERS = ['Quán cà phê ven hồ', 'Tiệm hoa Khu Hòa Bình', 'Bếp nhà hàng bên hồ', 'Sạp rau Chợ Đà Lạt', 'Homestay đồi thông', 'Tiệm mứt Đà Lạt', 'Đoàn khách tham quan', 'Tiệm bánh góc phố'];
@@ -5046,8 +5067,8 @@ const farmOrderOk = (F, o) => !!(o && o.need && Object.keys(o.need).every(k => (
 function farmOrderGive(i){
   const F = farmS(), o = farmOrders()[i]; if (!o || !o.need) return;
   if (!farmOrderOk(F, o)){ toast('Kho chưa đủ hàng cho đơn này.', 'bad'); sfx('bad'); return; }
-  Object.keys(o.need).forEach(k => { F.kho[k] -= o.need[k]; }); give(o.r); S.stats.earned += o.r.coins || 0; farmStat(F, 'orders'); F.orders[i] = { wait:now() + 45000 };
-  toast(`Đã giao đơn cho ${o.who}: +${rewardText(o.r)}`, 'gold'); sfx('level');
+  Object.keys(o.need).forEach(k => { F.kho[k] -= o.need[k]; }); const rw = { exp:Math.max(1, Math.round(ecoExp(o.r.exp || 0))), coins:ecoPay(o.r.coins || 0, (o.r.coins || 0) * ECO_FARM) }; if (o.r.gems) rw.gems = ecoGem(o.r.gems); give(rw); S.stats.earned += rw.coins; farmStat(F, 'orders'); F.orders[i] = { wait:now() + 45000 };
+  toast(`Đã giao đơn cho ${o.who}: +${rewardText(rw)}`, 'gold'); sfx('level');
 }
 function farmOrderSkip(i){ const F = farmS(); if (F.orders[i] && F.orders[i].need){ F.orders[i] = { wait:now() + 90000 }; toast('Đã bỏ đơn. Đơn mới sẽ tới sau ít phút.'); } }
 /* ----- nâng cấp ----- */
@@ -5668,7 +5689,7 @@ function danceHit(){
 }
 function danceFinish(){
   const d = DANCE; d.done = true; const max = DN_ROUNDS * 1000 * 1.6, ratio = d.score / max, grade = ratio > 0.8 ? 'S' : ratio > 0.55 ? 'A' : ratio > 0.3 ? 'B' : 'C';
-  const coins = Math.round(d.score / 10 * (1 + S.level / 20) / 10) * 10, exp = 6 + d.cnt.PERFECT * 2 + d.cnt.GREAT;
+  const coins = ecoPay(Math.round(d.score / 10 * (1 + S.level / 20) / 10) * 10), exp = Math.round(ecoExp(6 + d.cnt.PERFECT * 2 + d.cnt.GREAT));
   S.dance = S.dance || { best:0, plays:0 }; S.dance.plays++; const rec = d.score > S.dance.best; if (rec) S.dance.best = d.score; S.stats.dance = (S.stats.dance || 0) + 1;
   give({ coins, exp }); save(); updateHud(); if (coins) sfx('level');
   const p = d.el.querySelector('.dnpanel'); if (p) p.remove();
@@ -5758,7 +5779,7 @@ function update(dt){
   if (ownedList.length && people.length < 58){
     spawnAcc += dt;
     const lv = ownedList.reduce((a, d) => a + st(d.id).level, 0);
-    let iv = 3.4 / (1 + 0.14 * lv + 0.3 * (ownedList.length - 1)); if (eventOn()) iv /= 2; if (rushOn()) iv /= 2; iv = Math.max(0.45, iv); if (WX.k === 'rain') iv *= 2.2;
+    let iv = Math.max(1.2, 3.4 / (1 + 0.14 * lv + 0.3 * (ownedList.length - 1))); if (eventOn()) iv /= 2; if (rushOn()) iv /= 2; iv = Math.max(0.45, iv); if (WX.k === 'rain') iv *= 2.2;
     if (spawnAcc >= iv){ spawnAcc = 0; spawnCustomer(ownedList); }
   }
 
@@ -5920,7 +5941,7 @@ function updateEvents(){
   lastNight = no;
   const o = S.order;
   if (o){
-    if (o.n >= o.need){ give({ coins:o.reward, exp:o.exp }); S.stats.bulk++; S.order = null; S.nextOrder = now() + 200000; toast(`Hoàn thành đơn đoàn ${o.need} phần: +${fmt(o.reward)} xu, +${o.exp} EXP`, 'gold'); sfx('level'); save(); }
+    if (o.n >= o.need){ const rw = ecoPay(o.reward); give({ coins:rw, exp:o.exp }); S.stats.bulk++; S.order = null; S.nextOrder = now() + 200000; toast(`Hoàn thành đơn đoàn ${o.need} phần: +${fmt(rw)} xu, +${o.exp} EXP`, 'gold'); sfx('level'); save(); }
     else if (now() >= o.end){ S.order = null; S.nextOrder = now() + 200000; toast('Đơn đoàn đã hết hạn. Đoàn khách đi sang quầy khác.', 'bad'); sfx('bad'); save(); }
     return;
   }
@@ -6329,7 +6350,7 @@ function updateHud(){
   $('dotWelfare').hidden = !welfareReady();
   const t = now();
   setText('evTimer', eventOn() ? 'Đang diễn ra ' + mmss(S.eventEnd - t) : t < S.eventReady ? 'Hồi ' + mmss(S.eventReady - t) : 'Sẵn sàng');
-  const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : MAP_NAME); if (XMAS) chips.push('Giáng sinh an lành'); if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
+  const chips = [clockChip(), seasonInfo().name, WX_NAME[WX.k]]; if (MAP !== 'lv') chips.unshift(MAP === 'cho' ? 'Chợ Đà Lạt' : MAP_NAME); if (XMAS) chips.push('Giáng sinh an lành'); { const k = Math.min(10, Math.floor(ecoS().e / ecoQuota() * 10)); if (k >= 1) chips.push(k >= 10 ? 'Đã đạt mức doanh thu hôm nay' : 'Doanh thu hôm nay ' + k * 10 + '%'); } if (festOn()) chips.push('Festival Hoa Đà Lạt +15%'); if (combo >= 2 && now() - comboT < 8000) chips.push('Chuỗi phục vụ x' + combo); if (nightOpenNow()) chips.push('Chợ đêm đến 23:00'); if (eventOn()) chips.push('Giờ vàng ' + mmss(S.eventEnd - t)); if (rushOn()) chips.push('Khách đông ' + mmss(S.rushEnd - t));
   if (S.order) chips.push('Đơn đoàn ' + S.order.n + '/' + S.order.need + ' · ' + mmss(S.order.end - t));
   if (BRANDS.length){ const tS = srvNow(), au = BRANDS.filter(b => !b.sponsor && BOWN[b.id] && boothSt(b) === 'auct');
     if (au.length) chips.push('<b data-open="auct" class="chip" style="cursor:pointer">Đang đấu giá ' + (au.length === 1 ? escH(boothSlot(au[0])) : au.length + ' gian') + '</b>');
@@ -6359,7 +6380,7 @@ function updateCtx(){
           $('cLv').textContent = (b.kiosk ? 'Quầy cố định' : 'Gian ' + T.name) + ' · ' + CUR_EVENT.name;
           let info, btn;
           if (st === 'free'){ const ok = S.level >= T.lv && S.coins >= T.price;
-            info = `Còn trống · cần <b>cấp ${T.lv}</b><br>Thuê 30 ngày: <b>${fmt(T.price)} xu</b> · thu nhập +${fmt(T.income)} xu/phút trong sự kiện` + (EV_END && EV_END < tN + LEASE_MS ? `<br>${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện` : '');
+            info = `Còn trống · cần <b>cấp ${T.lv}</b><br>Thuê 30 ngày: <b>${fmt(T.price)} xu</b> · thu nhập +${fmt(T.income)} xu/phút, ${BOOTH_MIN} phút mỗi ngày trong sự kiện` + (EV_END && EV_END < tN + LEASE_MS ? `<br>${escH(CUR_EVENT.name)} kết thúc ngày ${dayMon(EV_END)}, khu gian tháo theo sự kiện` : '');
             btn = `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="boothbuy">Thuê ${G} 30 ngày<small>${S.level < T.lv ? 'Cần cấp ' + T.lv : fmt(T.price) + ' xu'}</small></button>`; }
           else if (st === 'lease'){ const left = leftTxt(leaseEnd(o) - tN), day = dayMon(leaseEnd(o) - 1000);
             info = mine ? `${b.kiosk ? 'Ki-ốt' : 'Gian'} của bạn · thu nhập <b>+${fmt(boothIncomeOf(b))} xu/phút</b> · trang trí ${boothDc(b).length}/${BD_ITEMS.length} món (+${Math.round(boothBonus(b) * 100)}%)<br>Thuê tới ngày <b>${day}</b> (còn ${left}); hết hạn thì mở đấu giá 24 giờ`
@@ -6543,6 +6564,7 @@ function renderModal(){
     h += '<p>Xếp hạng theo tổng xu đã kiếm được. Bảng cập nhật khi bạn chơi và đăng nhập.</p><div id="bdList">Đang tải…</div>';
   } else if (modalType === 'welfare'){
     const dailyDone = S.lastDaily === dateKey();
+    h += ecoRow();
     h += row('Quà mỗi ngày', `${fmt(1000 * S.level)} xu và 10 kim cương. Quay lại mỗi ngày để nhận.`, dailyDone ? `<button class="gbtn" disabled>Đã nhận</button>` : `<button class="gbtn" data-act="daily">Nhận</button>`);
     const ready = S.onlineAcc >= 300;
     h += row('Quà chơi online', `Mỗi 5 phút chơi nhận ${fmt(400 * S.level)} xu.`, `<button class="gbtn" data-act="online" ${ready ? '' : 'disabled'}>${ready ? 'Nhận' : 'Còn <span id="onlineLeft">' + mmss((300 - S.onlineAcc) * 1000) + '</span>'}</button>`);
@@ -6647,7 +6669,7 @@ $('mBody').addEventListener('click', e => {
   const [a, id] = b.dataset.act.split(':');
   if (a === 'achv'){ const x = ACHV.find(q => q.id === id); if (x && !S.achv[id] && x.p() >= x.goal){ S.achv[id] = 1; S.gems += x.g; toast(`+${x.g} kim cương`, 'gold'); sfx('buy'); } }
   else if (a === 'daily'){ if (S.lastDaily !== dateKey()){ S.lastDaily = dateKey(); give({ coins:1000 * S.level, gems:10 }); toast(`Quà mỗi ngày: +${fmt(1000 * S.level)} xu, +10 kim cương`, 'gold'); sfx('buy'); } }
-  else if (a === 'online'){ if (S.onlineAcc >= 300){ S.onlineAcc = 0; give({ coins:400 * S.level }); toast(`+${fmt(400 * S.level)} xu`, 'gold'); sfx('coin'); } }
+  else if (a === 'online'){ if (S.onlineAcc >= 300){ S.onlineAcc = 0; const c = ecoPay(400 * S.level); give({ coins:c }); toast(`+${fmt(c)} xu`, 'gold'); sfx('coin'); } }
   else if (a === 'craft'){ craftRecipe(id); }
   else if (a === 'lottobuy'){ lottoBuy(); }
   else if (a === 'glogin'){ fbLogin(); }
@@ -6655,7 +6677,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'emailsignup'){ fbSignUp(); }
   else if (a === 'emaillogin'){ fbSignIn(); }
   else if (a === 'emailreset'){ fbReset(); }
-  else if (a === 'shop'){ const it = SHOP.find(s => s.id === id); if (it.can && !it.can()){ toast('Bạn cần có ít nhất một quầy.', 'bad'); } else if (S.gems < it.g){ toast(`Cần ${it.g} kim cương. Nhận thêm ở Phúc Lợi và Thành Tựu.`, 'bad'); sfx('bad'); } else { S.gems -= it.g; it.buy(); toast('Đã dùng ' + it.t, 'gold'); sfx('buy'); } }
+  else if (a === 'shop'){ const it = SHOP.find(s => s.id === id); if (it.can && !it.can()){ toast(it.no || 'Bạn cần có ít nhất một quầy.', 'bad'); } else if (S.gems < it.g){ toast(`Cần ${it.g} kim cương. Nhận thêm ở Phúc Lợi và Thành Tựu.`, 'bad'); sfx('bad'); } else { S.gems -= it.g; it.buy(); toast('Đã dùng ' + it.t, 'gold'); sfx('buy'); } }
   else if (a === 'lookopen'){ closeModal(); kcOpen('game'); return; }
   else if (a.slice(0, 2) === 'lk'){ lookAct(a, id || ''); if (modalType === 'look') renderModal(); return; }
   else if (a === 'sky'){ skyToggle(); }
@@ -6665,7 +6687,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'resetNo'){ resetAsk = false; }
   else if (a === 'resetYes'){ resetGame(); return; }
   else if (a === 'hunt'){ const q = HUNTS.find(x => x.id === id); if (q && !S.hunts[id] && huntP(q) >= q.goal){ S.hunts[id] = 1; give(q.r); toast('Nhận thưởng truy tìm: +' + rewardText(q.r), 'gold'); sfx('level'); } }
-  else if (a === 'sell'){ const n = S.inv[id], c = n * ITEM_DEF[id].sell; if (n > 0){ S.inv[id] = 0; S.coins += c; toast(`Đã bán ${n} ${ITEM_DEF[id].name}: +${fmt(c)} xu`, 'gold'); sfx('coin'); fxFly(null, c, 'coin'); } }
+  else if (a === 'sell'){ const n = S.inv[id], c = n > 0 ? ecoPay(n * ITEM_DEF[id].sell) : 0; if (n > 0){ S.inv[id] = 0; S.coins += c; toast(`Đã bán ${n} ${ITEM_DEF[id].name}: +${fmt(c)} xu`, 'gold'); sfx('coin'); fxFly(null, c, 'coin'); } }
   else if (a === 'gift'){ openGift(); }
   else if (a === 'quiz'){ openQuiz(+id); }
   else if (a === 'qa'){ if (!quizRes){ const [qi, qo] = id.split('-').map(Number); const ok = STAMP_QUIZ[qi].ok === qo, r = ok ? { coins:1500, exp:15 } : { coins:300, exp:5 }; S.quiz[qi] = ok ? 1 : 0; quizRes = { ok, r }; give(r); toast(ok ? 'Đúng rồi! +' + rewardText(r) : 'Chưa đúng, vẫn nhận thưởng an ủi: +' + rewardText(r), ok ? 'gold' : ''); sfx(ok ? 'level' : 'coin'); if (ok) fxConfetti(28); fxFly(null, r.coins, 'coin'); } }
@@ -6777,11 +6799,11 @@ addEventListener('resize', resize);
 /* ================= Khởi động ================= */
 function offlineEarnings(){
   const away = Math.min(7200, (now() - (S.savedAt || now())) / 1000); if (away < 30) return;
-  let total = 0, n = 0;
+  let total = 0, n = 0, cost = 0;
   STALLS.forEach(d => { const s = st(d.id); if (!s.owned) return; let k = Math.min(s.stock, Math.floor(away / (serveTime(d) * 4)));
-    if (d.farm){ farmShelfSync(); k = Math.min(k, s.stock); while (k-- > 0){ const c = farmTake(); if (!c) break; total += Math.round(c.sell * lvlPrice(d) / d.price); n++; } return; }
-    if (k > 0){ s.stock -= k; total += lvlPrice(d) * k; n += k; } });
-  if (n > 0){ S.coins += total; S.stats.earned += total; S.sold += n; LOAD.then(() => setTimeout(() => toast(`Lúc bạn vắng, các quầy bán được ${n} phần: +${fmt(total)} xu`, 'gold'), 500)); }
+    if (d.farm){ farmShelfSync(); k = Math.min(k, s.stock); while (k-- > 0){ const c = farmTake(); if (!c) break; const v = Math.round(c.sell * lvlPrice(d) / d.price); total += v; cost += v * ECO_FARM; n++; } return; }
+    if (k > 0){ s.stock -= k; total += lvlPrice(d) * k; cost += d.ing * k; n += k; } });
+  if (n > 0){ total = ecoPay(total, cost); S.coins += total; S.stats.earned += total; S.sold += n; LOAD.then(() => setTimeout(() => toast(`Lúc bạn vắng, các quầy bán được ${n} phần: +${fmt(total)} xu`, 'gold'), 500)); }
 }
 P.y = P.h; resize(); setAvatar(); offlineEarnings(); initItems(); updateCamera(0, true); updateHud();
 if (FARM){ if (!(farmS().st.planted > 0)) LOAD.then(() => setTimeout(() => toast('Chào mừng tới Nông trại trong mơ! Đi qua sân tới các luống đất để gieo hạt đầu tiên.'), 400)); }
@@ -6879,6 +6901,8 @@ const NQ_Q = [[[[2,0]],1,340,0],[[[3,0]],1,460,0],[[[2,0]],1,340,0],[[[3,0]],1,4
    150 nhiệm vụ, năm độ khó; mỗi lúc theo một nhiệm vụ, mỗi ngày trả tối đa NQ_MAX. Lưu trong S.nq: { d ngày, n số đã trả hôm nay, of năm lời mời, act đang làm, c số lần xong từng nhiệm vụ, tot }
    act: { q, m bản đồ, it:[[món, x, z, đã nhặt, khu]], z:[[x, z, bán kính]] } ===== */
 const NQ_MAX = 100, NQ_TIER = ['Dễ', 'Vừa', 'Khó', 'Rất khó', 'Huyền thoại'], NQ_COL = ['#63c230', '#3f9ae0', '#e08a1c', '#d8453a', '#a45be0'];
+/* mỗi ngày nhận được mấy việc của từng độ khó (việc càng thưởng to càng ít lượt; tổng vẫn tối đa NQ_MAX) */
+const NQ_DAY = [100, 100, 20, 10, 5], nqLeft = t => NQ_DAY[t] - (nqS().td[t] || 0);
 /* theo độ khó: đồ rải xa bạn áo cam tới đâu (m), vòng khoanh khu trên bản đồ nhỏ rộng bao nhiêu (0 = chỉ đúng chỗ) */
 const NQ_FAR = [55, 95, 150, 220, 320], NQ_R = [0, 13, 18, 24, 30];
 const nqTier = q => Math.floor(q / 30), nqLine = q => NQ_L[q % 30], nqTitle = q => nqLine(q)[0] + ' · ' + nqLine(q)[2][nqTier(q)];
@@ -6887,7 +6911,7 @@ const nqDay = () => lkey(new Date(srvNow()));
 function nqS(){
   let n = S.nq; if (!n || typeof n !== 'object') n = S.nq = { d:'', n:0, of:[], act:null, c:{}, tot:0 };
   if (!n.c || typeof n.c !== 'object') n.c = {}; if (!Array.isArray(n.of)) n.of = [];
-  const d = nqDay(); if (n.d !== d){ n.d = d; n.n = 0; }
+  const d = nqDay(); if (n.d !== d){ n.d = d; n.n = 0; n.td = [0, 0, 0, 0, 0]; } if (!Array.isArray(n.td)) n.td = [0, 0, 0, 0, 0];
   for (let t = 0; t < 5; t++) if (!(n.of[t] >= t * 30 && n.of[t] < t * 30 + 30)) n.of[t] = nqPick(t, -1);
   if (n.act && (!NQ_Q[n.act.q] || !Array.isArray(n.act.it) || !Array.isArray(n.act.z))) n.act = null;
   return n;
@@ -6918,7 +6942,7 @@ function nqScatter(q){
   return { it, z:zs };
 }
 function nqTake(q){
-  const n = nqS(); if (n.act || !nqNear() || n.n >= NQ_MAX || !n.of.includes(q)) return false;
+  const n = nqS(); if (n.act || !nqNear() || n.n >= NQ_MAX || !n.of.includes(q) || nqLeft(nqTier(q)) <= 0) return false;
   const r = nqScatter(q); if (!r){ toast('Chưa tìm được chỗ giấu đồ, bạn thử nhận lại nhé.'); return false; }
   n.act = { q, m:MAP, it:r.it, z:r.z }; nqBuild(); save(); sfx('buy'); toast('Nhận nhiệm vụ: ' + nqTitle(q), 'gold');
   setTimeout(() => toast(NQ_R[nqTier(q)] ? 'Vòng cam trên bản đồ nhỏ khoanh khu có đồ.' : 'Chấm cam trên bản đồ nhỏ chỉ đúng chỗ có đồ.'), 900); return true;
@@ -6926,7 +6950,7 @@ function nqTake(q){
 function nqTurn(){
   const n = nqS(), a = n.act; if (!a || !nqNear() || !nqDone(a)) return false;
   if (n.n >= NQ_MAX){ toast('Hôm nay đã đủ ' + NQ_MAX + ' nhiệm vụ. Mai quay lại nhận thưởng nhé!'); return false; }
-  const Q = NQ_Q[a.q], t = nqTier(a.q), R = nqReward(a.q); n.n++; n.tot = (n.tot || 0) + 1; n.c[a.q] = (n.c[a.q] || 0) + 1; n.act = null; n.of[t] = nqPick(t, a.q); nqBuild();
+  const Q = NQ_Q[a.q], t = nqTier(a.q), R = nqReward(a.q); n.n++; n.td[t]++; n.tot = (n.tot || 0) + 1; n.c[a.q] = (n.c[a.q] || 0) + 1; n.act = null; n.of[t] = nqPick(t, a.q); nqBuild();
   const r = { coins:Q[2], gems:Q[3], exp:[8, 14, 24, 40, 70][t] }; give(r); toast('Xong nhiệm vụ: +' + rewardText(r), 'gold'); sfx('level'); if (R){ fxBanner(t === 4 ? 'KỶ VẬT MỚI' : 'HUY HIỆU MỚI', R, true); }
   fxFly(null, Q[2], 'coin'); if (balloonMan && balloonMan.userData.nv) balloonMan.userData.nv.emote('Victory'); save(); return true;
 }
@@ -7000,7 +7024,7 @@ function nqRender(){
       + '<button class="gbtn" data-act="nqquit">' + (NQ_O.ask ? 'Chắc chắn bỏ?' : 'Bỏ nhiệm vụ') + '</button></div></div>'; return h; }
   if (n.n >= NQ_MAX) return h + '<p>Bạn đã làm đủ ' + NQ_MAX + ' nhiệm vụ hôm nay. Qua 0 giờ có nhiệm vụ mới.</p>';
   if (!near) h += '<div class="nq-b"><button class="gbtn green" data-act="nqwalk">Đi tới bạn áo cam để nhận</button></div>';
-  h += n.of.map(q => { const L = nqLine(q); return `<div class="nq-card"><div>${nqTag(nqTier(q))}<b>${escH(nqTitle(q))}</b></div><p>“${escH(L[1])}”</p><div class="nq-r"><div><span class="nq-n">Tìm ${NQ_Q[q][0].map(([c, k]) => c + ' ' + L[3][k] + ' ' + escH(L[2][k])).join(', ')} ở ${NQ_Q[q][1]} khu</span>${nqWin(q)}</div><button class="gbtn green" data-act="nqtake:${q}" ${near ? '' : 'disabled'}>Nhận</button></div></div>`; }).join('');
+  h += n.of.map(q => { const L = nqLine(q); return `<div class="nq-card"><div>${nqTag(nqTier(q))}<b>${escH(nqTitle(q))}</b></div><p>“${escH(L[1])}”</p><div class="nq-r"><div><span class="nq-n">Tìm ${NQ_Q[q][0].map(([c, k]) => c + ' ' + L[3][k] + ' ' + escH(L[2][k])).join(', ')} ở ${NQ_Q[q][1]} khu</span>${nqWin(q)}</div><button class="gbtn green" data-act="nqtake:${q}" ${near && nqLeft(nqTier(q)) > 0 ? '' : 'disabled'}>${nqLeft(nqTier(q)) > 0 ? 'Nhận' : 'Hết lượt'}${NQ_DAY[nqTier(q)] < NQ_MAX ? `<small>${nqLeft(nqTier(q)) > 0 ? 'còn ' + nqLeft(nqTier(q)) + ' lượt' : 'mai có tiếp'}</small>` : ''}</button></div></div>`; }).join('');
   return h;
 }
 const nqHave = () => { const c = nqS().c; let k = 0; for (let q = 90; q < 150; q++) if (c[q]) k++; return k; };
@@ -7016,7 +7040,7 @@ function nqAct(a, id){
 }
 /* chỉ để thử trong máy */
 var NQ_ON = true;      /* các hàm vẽ có thể bị gọi trước khi khối này chạy tới: chưa bật thì bỏ qua */
-window.__nq = { NQ_NPC, NQ_Q, NQ_L, NQ_FAR, NQ_R, NQ_O, NQ_MAX, s:nqS, scatter:nqScatter, take:nqTake, turn:nqTurn, near:nqNear, done:nqDone, act:nqAct, hud:nqHud, next:nqNext, title:nqTitle, have:nqHave };
+window.__nq = { NQ_NPC, NQ_Q, NQ_L, NQ_FAR, NQ_R, NQ_O, NQ_MAX, NQ_DAY, s:nqS, scatter:nqScatter, take:nqTake, turn:nqTurn, near:nqNear, done:nqDone, act:nqAct, hud:nqHud, next:nqNext, title:nqTitle, have:nqHave };
 /* ===== KIOT-UI (27.12.2026): màn hình mở đầu, màn chọn nhân vật, màn trang trí kiot, bốn nút chính. Kiểu dáng ở khối KIOT-UI trong <style>. =====
    Màn mở đầu chỉ hiện một lần mỗi phiên trình duyệt (sessionStorage kiotIn): đổi bản đồ là tải lại trang nên không được hiện lại.
    Địa chỉ có nc= (bộ thử, kiểm tra bản chạy thật) thì bỏ qua màn mở đầu, như trước nay vẫn bỏ qua bảng chọn nhân vật đầu tiên. */

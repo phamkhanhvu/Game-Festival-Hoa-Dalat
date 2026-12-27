@@ -75,6 +75,16 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 - **Danh sách đang bày ghi lên máy chủ** (trường `dc` của bản ghi gian, luật hiện có giới hạn 80 ký tự, **không đổi luật**): bảy món cũ giữ mã chữ, món mới ghi bằng số mẫu (`bdCode`, `bdUncode`); bày đủ 23 món là 75 ký tự. Bản game cũ đọc danh sách mới bỏ qua các số, vẫn hiện bảy món cũ.
 - Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí quầy trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); 17 bước về đồ của gian qua Firebase giả với luật thật (bản ghi cũ của người khác, bản lưu cũ của mình, mua, cất, bày đủ 23 món, luật nhận danh sách); ảnh chụp cả 10 mẫu kiot và ki-ốt nhỏ, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
+## Nhịp kiếm tiền (28.12.2026)
+
+Mục tiêu của chủ dự án: chơi đều khoảng 2 tuần mới thuê được gian VIP (Kim Cương). Chạy lại mô phỏng: `python3 tools/kinh-te/mo_phong.py 60 1.65 20000 9000`.
+
+- **Doanh thu trong ngày** (`ecoPay`, `S.eco`): mỗi ngày kiếm trọn giá tối đa `20.000 + 9.000 × cấp` xu tiền lời; quá mức chỉ lời 10%, thêm tối đa 15% mức ngày. Tiền vốn luôn được hoàn đủ. Không tính nhiệm vụ, thành tựu, quà ngày, câu đố, gian thương hiệu.
+- **Gian** (`BOOTH_TIER`): Ki-ốt 150.000, Bạc 400.000, Vàng 1.000.000, Kim Cương 2.500.000 xu; thu nhập 100 / 280 / 700 / 1.700 xu mỗi phút, tối đa 60 phút mỗi ngày.
+- **Kim cương** từ khách, hộp quà, đơn nông trại, pha chế: tối đa 15 mỗi ngày. Đổi 10 kim cương lấy 2.000 xu, 5 lượt mỗi ngày.
+- Quầy lên cấp tăng giá 15% (trước 22%), khách thưa hơn khi có nhiều quầy; EXP cần để lên cấp `60 × cấp^1,65`.
+- Nhiệm vụ tìm đồ mỗi ngày (`NQ_DAY`): Khó 20, Rất khó 10, Huyền thoại 5 lượt; tổng vẫn 100.
+
 ## Nhiệm vụ tìm đồ (28.12.2026)
 
 150 nhiệm vụ của chủ dự án (`tools/nhiem-vu/150_Nhiem_vu.csv`). `gen_nq.py` kiểm tra bảng rồi sinh `nq_data.js` (hai mảng `NQ_L`, `NQ_Q` trong `index.html`). Mã game: khối `NQ` trước khối KIOT-UI.
