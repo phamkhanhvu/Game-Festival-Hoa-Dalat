@@ -31,6 +31,9 @@ Quảng trường trên map hồ không dựng lại mà đặt nguyên `model.g
 - Trong game: map hồ nạp thêm `model.glb`, cắt bỏ mặt đường của mô hình (đã có đường thật) và phần quá x = 300. Quảng trường chỉ để nhìn:
   bước từ vỉa hè vào sân khoảng 3 m thì game chuyển sang map Quảng trường; từ đó dùng cổng về hồ thì đứng lại ngay trước quảng trường.
   Sân khấu và gian thương hiệu vì thế chỉ có ở map Quảng trường.
+- `lvx.cut` (27.12.2026): 8 cây khối và 1 tán khối của map 1 nằm vắt qua hai mặt cắt nên không dựng lại thành thông ở map hồ. Trước đây tam giác gốc của chúng
+  vẫn còn trong mô hình và bị mặt cắt xén thành những mảng xanh lơ lửng ở góc tây của quảng trường. Nay `gen_ho.py` ghi hộp của chúng vào `lvx.cut`,
+  `buildBushes` gỡ tam giác trong các hộp đó (cây khối thì gỡ luôn cái nêm xanh làm gốc bên dưới), không dựng gì thay thế.
 
 ## Nhà hàng Thủy Tạ (`ho_build.thuy_ta`)
 Dựng theo ảnh chụp thật (7 ảnh, tháng 11/2026), kích thước ước lượng từ ảnh; vị trí theo OSM trên đảo vườn tròn.

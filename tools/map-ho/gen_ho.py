@@ -431,9 +431,14 @@ for f_ in WL_['flags']:
     X,Z=lv2((f_['x0']+f_['x1'])/2,(f_['z0']+f_['z1'])/2); W['flags'].append(dict(x0=X,x1=X,z0=Z,z1=Z,y0=round(f_['y0']+LV.yoff,2),y1=round(f_['y1']+LV.yoff,2)))
 _fr=open_spot(*lv2(117.0,lvx.ZF+4.5),labs=('walk','ped','lvbase'),half=1,rmax=30,gap=3.0)
 keep=lambda L_: [e_ for e_ in L_ if e_[0]-e_[3]/2<lvx.XMAX-0.5 and e_[1]+e_[4]/2<lvx.ZF]
+# cây khối, tán khối, bụi của map 1 nằm vắt qua mép cắt: không dựng lại ở map hồ, nhưng phải gỡ tam giác gốc của chúng khỏi mô hình (lvx.cut),
+# nếu không mặt cắt sẽ xén chúng thành mảnh vỡ lơ lửng. Hộp đã chỉnh sẵn cao độ: cây khối chừa 6 cm thảm cỏ dưới gốc.
+# Phần tử thứ 7 = 1: cây khối, game gỡ luôn cái nêm xanh làm gốc bên dưới hộp.
+drop=lambda L_,dy,dh,t=0: [[e_[0],e_[1],round(e_[2]+dy,2),e_[3],e_[4],round(e_[5]+dh,2)]+([1] if t else []) for e_ in L_ if e_ not in keep(L_)]
 W['lvx']=dict(tx=round(LV.tx,3),tz=round(LV.tz,3),rot=round(LV.rot,5),y=round(LV.yoff,3),zf=lvx.ZF,zin=lvx.ZIN,xmax=lvx.XMAX,xa=round(LV.fp_lv.bounds[0],1),
               front=dict(x=round(float(_fr[0]),1),z=round(float(_fr[1]),1)),entry=dict(x=WL_['spawn']['x'],z=WL_['spawn']['z']),
-              steps=WL_['steps'],bushes=keep(WL_['bushes']),bigtrees=keep(WL_['bigtrees']),crowns=keep(WL_['crowns']))
+              steps=WL_['steps'],bushes=keep(WL_['bushes']),bigtrees=keep(WL_['bigtrees']),crowns=keep(WL_['crowns']),
+              cut=drop(WL_['bigtrees'],0.06,0.14,1)+drop(WL_['crowns'],-0.05,0.15)+drop(WL_['bushes'],-0.15,0.3))
 log('vật của map 1 đưa sang: đèn %d, cây %d, cây tán %d, chậu %d, cờ %d, bụi %d, thông lớn %d, tán %d'%(len([1 for l_ in WL_['lamps'] if lv_in(l_['x'],l_['z'])]),len([1 for t_ in WL_['trees'] if lv_in(t_['x'],t_['z'])]),len(W['utrees']),len(W['pots']),len(W['flags']),len(W['lvx']['bushes']),len(W['lvx']['bigtrees']),len(W['lvx']['crowns'])))
 # ---------- dải đất nối ra xa ngoài mép bản đồ (cho đường chân trời), có thông ----------
 AP=1500.0; ab=M.Buf(); acol=lin('#6f9a58'); bx=[]
