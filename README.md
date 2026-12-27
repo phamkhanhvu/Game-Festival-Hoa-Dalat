@@ -75,6 +75,19 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 - **Danh sách đang bày ghi lên máy chủ** (trường `dc` của bản ghi gian, luật hiện có giới hạn 80 ký tự, **không đổi luật**): bảy món cũ giữ mã chữ, món mới ghi bằng số mẫu (`bdCode`, `bdUncode`); bày đủ 23 món là 75 ký tự. Bản game cũ đọc danh sách mới bỏ qua các số, vẫn hiện bảy món cũ.
 - Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí quầy trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); 17 bước về đồ của gian qua Firebase giả với luật thật (bản ghi cũ của người khác, bản lưu cũ của mình, mua, cất, bày đủ 23 món, luật nhận danh sách); ảnh chụp cả 10 mẫu kiot và ki-ốt nhỏ, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
+## Màn chơi dọc theo gói giao diện (27.12.2026)
+
+Chủ dự án gửi gói "KIOT DalatEvent • Giao diện chơi dọc • 941 × 1672" (ảnh mẫu, 16 ảnh cắt rời, bảng toạ độ). Màn chơi **khi cầm dọc** (`@media (max-aspect-ratio: 1/1)`) dựng lại theo gói đó; **màn ngang giữ nguyên**. Chỉ đổi giao diện, không đổi cách chơi. Mã nằm trong khối `KIOT-UI-CSS` (phần "màn chơi dọc") và `KIOT-UI-JS` (`khud`, `kmRender`).
+
+- **Tỉ lệ**: mọi cỡ và vị trí tính theo `--m` = 1 px của ảnh mẫu (`min(100vw, 62vh) / 941`), lấy đúng số trong bảng toạ độ của gói. Phần trên bám mép trên, phần dưới bám mép dưới (có cộng vùng an toàn của máy), nên máy dài hơn ảnh mẫu thì khoảng giữa rộng ra.
+- **Dựng bằng mã**: thẻ người chơi (ảnh đại diện, sao cấp, tên, hai thanh), ô xu, ô kim cương, dòng nhiệm vụ, bản đồ nhỏ, cần điều khiển, nhãn nổi trên quầy; vì tên, số, bản đồ thay đổi liên tục còn ảnh trong gói có chữ số vẽ sẵn.
+- **Dùng ảnh của gói**: bốn nút dưới đáy (Bản đồ, Kho, Nhiệm vụ, Cửa hàng), ba nút Chạy, Nhảy, Chụp, hộp quà, nút menu; ghép vào một tệp `ui/hud.webp` bằng `tools/ui/make_hud.py` (xoá chấm đỏ vẽ sẵn trên hộp quà, game tự hiện chấm khi có quà). Nút Đẩy xe không có trong gói nên vẫn vẽ bằng mã.
+- **Bỏ khỏi màn chính (màn dọc)**: dải chữ chạy trên cùng, cột nút bên phải, ô Truy tìm, ô Sự kiện hấp dẫn. Tất cả vào **bảng Menu** (nút bốn ô dưới bản đồ nhỏ, bảng `kmenu`): Thành tựu, Xếp hạng, Tài khoản (hoặc Đăng nhập), Vé số, Phúc lợi, Nông trại, Quầy, Cài đặt, Sự kiện, Truy tìm; bên dưới là các dòng tin của dải chữ chạy (giờ, nút đổi ngày đêm, thời tiết, đấu giá, trạng thái lưu), bấm được như cũ. **Hộp quà** mở Phúc lợi. Chấm đỏ: hộp quà theo Phúc lợi; nút menu theo Thành tựu và Nông trại.
+- **Dòng nhiệm vụ**: một dòng (tên nhiệm vụ + tiến độ, tối đa hai dòng chữ nhỏ), "Nhận thưởng nhiệm vụ" khi đủ, "Đã xong nhiệm vụ" khi hết chuỗi. Chạm cả dòng = bấm nút › cũ (xem gợi ý hoặc nhận thưởng).
+- **Nhãn nổi** trên quầy, cổng dịch chuyển, người bán vé số (`.lbl.tag`): ô xanh lá viền vàng có mũi nhọn; đổi ở cả màn ngang.
+- **Số**: ngăn hàng nghìn bằng dấu chấm (29.848.401) như ảnh mẫu, ở mọi chỗ trong game (`fmt`), kể cả vài câu chữ viết sẵn.
+- Thử trong máy (bộ thử ngoài kho mã): màn dọc 393×852 trên bốn bản đồ, 25 bước mỗi bản đồ (nông trại 21): đúng vị trí theo bảng toạ độ, không phần nào đè nhau hay tràn màn hình, nút dùng ảnh của gói, nhiệm vụ ba trạng thái, hộp quà, từng mục của bảng Menu, đổi ngày đêm, ô số người online, chấm đỏ; màn ngang 852×393 6 bước (giữ như cũ); ảnh chụp ở 360×640, 393×659, 430×932, 768×1024. Chưa thử trên iPhone thật.
+
 ## Giao diện KIOT theo ảnh mẫu (27.12.2026)
 
 Chủ dự án gửi 9 ảnh mẫu giao diện "KIOT DalatEvent" (mở đầu, chọn nhân vật, cửa hàng kiot, màn hình chính, trang trí kiot; bản dọc và ngang) và chọn làm ba phần: **mở đầu + chọn nhân vật**, **màn hình chính**, **trang trí kiot**; cách làm: **dựng bằng mã, ảnh làm nền**; **chỉ đổi giao diện**, giữ nguyên quầy, giá, nhân vật, đồ trang trí. Phần "Cửa hàng kiot" chưa làm. Mã nằm trong `index.html` giữa các mốc `KIOT-UI-CSS`, `KIOT-UI-HTML`, `KIOT-UI-STATE`, `KIOT-UI-JS`.
