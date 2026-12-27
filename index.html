@@ -2328,7 +2328,7 @@ let decoId = null, dcDraft = null;
 function dcS(id){
   const s = st(id);
   if (!s.dc || typeof s.dc !== 'object'){ s.dc = { umb:0, sign:0, name:'', own:{}, acc:{} }; ['hoa', 'denlong', 'menu'].slice(0, Math.min(3, s.deco || 0)).forEach(k => { s.dc.acc[k] = 1; }); }   /* đổi 3 món trang trí kiểu cũ sang phụ kiện */
-  if (!s.dc.own) s.dc.own = {}; if (!s.dc.acc) s.dc.acc = {};
+  if (!s.dc.own) s.dc.own = {}; if (!s.dc.acc) s.dc.acc = {}; if (!s.dc.keep) s.dc.keep = {};      /* acc: phụ kiện đang bày; keep: đã mua nhưng đang cất (không vẽ, không cộng giá bán) */
   return s.dc;
 }
 const dcUmb = d => DC_UMB[dcS(d.id).umb] || d.umb;
@@ -2367,15 +2367,15 @@ function quayRender(){
 function dcRender(){
   const d = byId[decoId]; if (!d || !st(d.id).owned) return '<p>Hãy mua quầy trước khi trang trí.</p>';
   const c = dcS(d.id), n = Object.keys(c.acc).length;
-  let h = `<p><b>${d.name}</b> · giá bán đang được cộng <b>+${decoCount(d.id) * 5}%</b> nhờ ${n} phụ kiện (mỗi phụ kiện +5%, tối đa +${DC_BONUS_MAX * 5}%).</p>`;
+  let h = `<p><b>${d.name}</b> · giá bán đang được cộng <b>+${decoCount(d.id) * 5}%</b> nhờ ${n} phụ kiện đang bày (mỗi phụ kiện +5%, tối đa +${DC_BONUS_MAX * 5}%). Phụ kiện đã mua cất đi rồi bày lại không tốn xu.</p>`;
   h += `<div class="field"><label for="optStallName"><b>Tên trên biển hiệu</b></label><input id="optStallName" maxlength="14" value="${escH(dcDraft != null ? dcDraft : (c.name || d.short))}"></div>`;
   h += `<button class="gbtn" data-act="dcname">Đổi tên biển<small>${c.named ? 'Miễn phí' : fmt(DC_NAME_COST) + ' xu lần đầu'}</small></button>`;
   const sw = (list, cur, act, bg) => list.map((v, i) => `<button class="swatch${cur === i ? ' on' : ''}${i && !c.own[act + i] ? ' lock' : ''}" data-act="${act}:${i}" style="background:${bg(v, i)}" aria-label="mẫu ${i}"></button>`).join('');
   h += `<div class="field"><b>Màu dù</b> <small>mẫu mới ${fmt(DC_COLOR_COST)} xu, đã mua thì đổi tự do</small><div class="swatches">${sw(DC_UMB, c.umb, 'dcu', v => { const u = v || d.umb; return `conic-gradient(${u[0]} 0 25%, ${u[1]} 0 50%, ${u[0]} 0 75%, ${u[1]} 0)`; })}</div></div>`;
   h += `<div class="field"><b>Màu biển hiệu</b> <small>mẫu mới ${fmt(DC_COLOR_COST)} xu</small><div class="swatches">${sw(DC_SIGN, c.sign, 'dcs', v => v || d.sign)}</div></div>`;
   h += '<h3>Phụ kiện</h3>';
-  DC_ACC.forEach(a => { const has = !!c.acc[a.id], ok = a.gems ? S.gems >= a.gems : S.coins >= a.cost;
-    h += row(a.name, a.sub, has ? '<button class="gbtn" disabled>Đã có ✓</button>' : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="dca:${a.id}">Mua<small>${a.gems ? a.gems + ' kim cương' : fmt(a.cost) + ' xu'}</small></button>`); });
+  DC_ACC.forEach(a => { const has = !!c.acc[a.id], kept = !!c.keep[a.id], ok = a.gems ? S.gems >= a.gems : S.coins >= a.cost;
+    h += row(a.name, a.sub + (kept ? ' · đang cất' : ''), has ? `<button class="gbtn blue" data-act="dct:${a.id}">Cất đi</button>` : kept ? `<button class="gbtn green" data-act="dct:${a.id}">Bày ra</button>` : `<button class="gbtn ${ok ? 'green' : 'poor'}" data-act="dca:${a.id}">Mua<small>${a.gems ? a.gems + ' kim cương' : fmt(a.cost) + ' xu'}</small></button>`); });
   return h + '<button class="gbtn" data-act="dcback">Xem tất cả quầy</button>';
 }
 function dcAct(a, id){
@@ -2385,10 +2385,15 @@ function dcAct(a, id){
     if (i && !c.own[key]){ if (S.coins < DC_COLOR_COST){ toast(`Cần ${fmt(DC_COLOR_COST)} xu để mua mẫu màu này.`, 'bad'); sfx('bad'); return; } S.coins -= DC_COLOR_COST; c.own[key] = 1; sfx('buy'); toast('Đã mua mẫu màu mới.', 'gold'); }
     if (a === 'dcu') c.umb = i; else c.sign = i;
   } else if (a === 'dca'){
-    const it = DC_ACC.find(x => x.id === id); if (!it || c.acc[id]) return;
+    const it = DC_ACC.find(x => x.id === id); if (!it || c.acc[id] || c.keep[id]) return;
     if (it.gems ? S.gems < it.gems : S.coins < it.cost){ toast(it.gems ? `Cần ${it.gems} kim cương.` : `Cần ${fmt(it.cost)} xu.`, 'bad'); sfx('bad'); return; }
     if (it.gems) S.gems -= it.gems; else S.coins -= it.cost; c.acc[id] = 1; sfx('buy');
     toast(`Đã thêm ${it.name} cho ${d.name}` + (Object.keys(c.acc).length <= DC_BONUS_MAX ? ': giá bán +5%.' : '.'), 'gold');
+  } else if (a === 'dct'){      /* cất một phụ kiện đã mua, hoặc bày ra lại: không tốn xu */
+    const it = DC_ACC.find(x => x.id === id); if (!it) return;
+    if (c.acc[id]){ delete c.acc[id]; c.keep[id] = 1; sfx('coin'); toast(`Đã cất ${it.name}. Muốn bày lại thì bấm Bày ra, không tốn xu.`); }
+    else if (c.keep[id]){ delete c.keep[id]; c.acc[id] = 1; sfx('buy'); toast(`Đã bày ${it.name} ra.`, 'gold'); }
+    else return;
   } else if (a === 'dcname'){
     const nm = (dcDraft || '').trim().replace(/\s+/g, ' ').slice(0, 14); if (nm.length < 2){ toast('Tên biển cần ít nhất 2 ký tự.', 'bad'); return; }
     if (!c.named){ if (S.coins < DC_NAME_COST){ toast(`Cần ${fmt(DC_NAME_COST)} xu để đổi tên biển.`, 'bad'); sfx('bad'); return; } S.coins -= DC_NAME_COST; c.named = 1; }
@@ -6423,7 +6428,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'mapgo'){ const m = MAPS.find(x => x.id === id); closeModal(); if (m && m.id !== MAP) portalGo(m); return; }
   else if (a === 'dcback'){ openModal('quay'); return; }
   else if (a === 'qbuy'){ buyStall(id); }
-  else if (a === 'dcu' || a === 'dcs' || a === 'dca' || a === 'dcname'){ dcAct(a, id); }
+  else if (a === 'dcu' || a === 'dcs' || a === 'dca' || a === 'dct' || a === 'dcname'){ dcAct(a, id); }
   else if (a === 'sq' || a === 'sn'){ songReq(a, id); }
   else if (a === 'bdbuy' || a === 'bdtog'){ bdAct(a, id); }
   else if (a === 'bdname'){ openModal('brand'); return; }
@@ -6761,7 +6766,7 @@ const KD_ICON = {
 };
 const kdIco = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${KD_ICON[k] || KD_ICON.hoa}</svg>`;
 function kdItems(){
-  if (KD.kind === 'stall'){ const acc = dcS(KD.d.id).acc; return DC_ACC.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!acc[a.id], on:!!acc[a.id], tog:false })); }
+  if (KD.kind === 'stall'){ const c = dcS(KD.d.id); return DC_ACC.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!(c.acc[a.id] || c.keep[a.id]), on:!!c.acc[a.id], tog:true })); }
   const c = bdS(); return BD_ITEMS.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!c.own[a.id], on:!!c.on[a.id], tog:true }));
 }
 function kdAim(){
@@ -6786,7 +6791,7 @@ function kdPaint(){
   if (!KD.on) return; const stall = KD.kind === 'stall', it = kdItems(), n = it.filter(x => x.on).length;
   $('kdTitle').textContent = stall || KD.b.kiosk ? 'Trang trí kiot' : 'Trang trí gian'; $('kdCoins').textContent = fmt(S.coins);
   $('kdTray').innerHTML = `<button class="kd-it${KD.sel === '_name' ? ' sel' : ''}" data-kd="sel:_name">${kdIco('pal')}<small>Tên, màu</small></button>`
-    + it.map(x => `<button class="kd-it${x.on ? ' on' : ''}${KD.sel === x.id ? ' sel' : ''}" data-kd="sel:${x.id}" aria-label="${escH(x.name)}">${kdIco(x.id)}<small>${x.own ? (x.on ? 'Đang bày' : 'Đã mua') : x.gems ? x.gems + ' kim cương' : '<svg viewBox="0 0 40 40"><use href="#k-coin"/></svg>' + fmt(x.cost)}</small></button>`).join('');
+    + it.map(x => `<button class="kd-it${x.on ? ' on' : ''}${KD.sel === x.id ? ' sel' : ''}" data-kd="sel:${x.id}" aria-label="${escH(x.name)}">${kdIco(x.id)}<small>${x.own ? (x.on ? 'Đang bày' : 'Đang cất') : x.gems ? x.gems + ' kim cương' : '<svg viewBox="0 0 40 40"><use href="#k-coin"/></svg>' + fmt(x.cost)}</small></button>`).join('');
   const info = $('kdInfo'), s = KD.sel === '_name' ? null : it.find(x => x.id === KD.sel);
   if (KD.sel === '_name'){ info.hidden = false; info.innerHTML = `<div><b>${stall ? 'Tên biển, màu dù, màu biển' : 'Tên và màu thương hiệu'}</b>${stall ? escH(KD.d.name) : escH(KD.b.name || '')}</div><button class="kb wood" data-kd="name"><span>Đổi</span></button>`; }
   else if (s){ const ok = s.gems ? S.gems >= s.gems : S.coins >= s.cost; info.hidden = false;
@@ -6800,7 +6805,7 @@ function kdAct(a, id){
   if (!KD.on) return;
   if (a === 'sel'){ KD.sel = KD.sel === id ? null : id; }
   else if (a === 'name'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcDraft = null; openModal('deco'); } else openModal('brand'); return; }
-  else if (a === 'buy' || a === 'tog'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcAct('dca', id); } else bdAct(a === 'buy' ? 'bdbuy' : 'bdtog', id); save(); }
+  else if (a === 'buy' || a === 'tog'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcAct(a === 'buy' ? 'dca' : 'dct', id); } else bdAct(a === 'buy' ? 'bdbuy' : 'bdtog', id); save(); }
   kdPaint();
 }
 $('kdeco').addEventListener('click', e => { const b = e.target.closest('[data-kd]'); if (!b || b.disabled) return; const s = b.dataset.kd, i = s.indexOf(':'); kdAct(i < 0 ? s : s.slice(0, i), i < 0 ? '' : s.slice(i + 1)); });
