@@ -75,6 +75,16 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 - **Danh sách đang bày ghi lên máy chủ** (trường `dc` của bản ghi gian, luật hiện có giới hạn 80 ký tự, **không đổi luật**): bảy món cũ giữ mã chữ, món mới ghi bằng số mẫu (`bdCode`, `bdUncode`); bày đủ 23 món là 75 ký tự. Bản game cũ đọc danh sách mới bỏ qua các số, vẫn hiện bảy món cũ.
 - Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí quầy trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); 17 bước về đồ của gian qua Firebase giả với luật thật (bản ghi cũ của người khác, bản lưu cũ của mình, mua, cất, bày đủ 23 món, luật nhận danh sách); ảnh chụp cả 10 mẫu kiot và ki-ốt nhỏ, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
+## An và Mai: nhân vật chơi có dáng đi bộ riêng (27.12.2026)
+
+Chủ dự án gửi gói "AN VÀ MAI • ĐỨNG NGHỈ VÀ ĐI BỘ" (2 nhân vật × 3 bộ đồ Cà phê, Đồi thông, Dạo phố; khung 17 xương; đoạn Idle, Start, Walk, Stop). Sáu bộ này đứng đầu màn Chọn nhân vật; người mới được chọn sẵn An · Cà phê; ngoại hình người chơi cũ giữ nguyên.
+
+- `anmai.bin` dựng bằng `tools/mau3d/build_anmai.mjs` (mẫu gốc 50–65 nghìn tam giác, bản game 14–17 nghìn). Tệp GLB gốc (13 MB) không đưa vào kho; muốn dựng lại thì chép vào `tools/mau3d/src/anmai/`.
+- `nv.js` (`NV.loadAM`, `NV.AM`): mỗi bộ là một "thân" nối vào cuối `NV.LIST.body`, nên mã ngoại hình cũ không đổi và người chơi khác thấy được qua mạng như thường. Trọn bộ, không ghép tóc, mũ, phụ kiện, màu.
+- Idle và Walk là chuyển động gốc. Gói không có chạy, nhảy, bê đồ, reo mừng, cúi, nên các đoạn đó được chuyển từ bộ nhân vật chung sang khung 17 xương lúc nạp. Start, Stop không dùng: game trộn Idle và Walk như hướng dẫn trong gói.
+- Váy, tạp dề, ống quần có bộ trọng số thứ hai (vạt bám theo chân, gối gập) dùng khi chạy, nhảy, ngồi xe. Váy dài của Mai · Cà phê giữ morph của gói khi đứng, đi; bước chạy ngắn lại một nửa.
+- `animPerson`: An, Mai đi thường dùng Walk, bấm nút Chạy mới dùng Run, đẩy cần nhẹ thì bước chậm. Tốc độ di chuyển trong game không đổi. Nhân vật cũ như trước.
+
 ## Màn chơi dọc theo gói giao diện (27.12.2026)
 
 Chủ dự án gửi gói "KIOT DalatEvent • Giao diện chơi dọc • 941 × 1672" (ảnh mẫu, 16 ảnh cắt rời, bảng toạ độ). Màn chơi **khi cầm dọc** (`@media (max-aspect-ratio: 1/1)`) dựng lại theo gói đó; **màn ngang giữ nguyên**. Chỉ đổi giao diện, không đổi cách chơi. Mã nằm trong khối `KIOT-UI-CSS` (phần "màn chơi dọc") và `KIOT-UI-JS` (`khud`, `kmRender`).

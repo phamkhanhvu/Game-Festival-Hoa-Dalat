@@ -546,6 +546,8 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 body.kdeco-on #hud > :not(.toasts):not(.flash){display:none!important}
 body.kdeco-on #labels{display:none}
 body.kdeco-on .toasts{top:calc(env(safe-area-inset-top,0px) + 6.6rem);bottom:auto;flex-direction:column;z-index:5}
+.kc-note{margin:auto;padding:.4em 1em;max-width:34em;text-align:center;font:600 1.15em/1.4 var(--font-body);color:inherit;white-space:normal}
+#kcName.lg{font-size:.76em;padding:.25em .6em .32em;max-width:none}
 /* ---- màn hình chính theo mẫu: bảng xanh lá đậm viền vàng, chữ kem; nút gỗ; ô xu xanh đậm có nút cộng xanh; bốn nút chính ở mép dưới ----
    Đổi qua các biến màu sẵn có nên bố cục chốt ngày 25.12 (thông báo, nhiệm vụ, sự kiện, cột nút phải, nút tài khoản trên Vé Số) giữ nguyên;
    nông trại vẫn dùng bộ kính nâu riêng của nó (body.farm đặt lại --panel). */
@@ -956,10 +958,10 @@ window.FB_READY = (function(){
 <div id="fx" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="nv.js?v=bdcec179"></script>
+<script src="nv.js?v=ac6a2336"></script>
 <script src="lib/gsap.min.js" defer></script>
 <script src="minigame.js?v=2" defer></script>
-<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'bdcec179'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
+<script>/* chọn map: ?map=cho là Chợ Đà Lạt – Khu Hòa Bình, ?map=ho là một vòng Hồ Xuân Hương, ?map=farm là Nông trại trong mơ, mặc định là Quảng trường Lâm Viên */ window.BUILD_V = 'ac6a2336'; window.MAP_ID = (/[?&]map=(cho|ho|farm)\b/.exec(location.search) || [0, 'lv'])[1]; document.write('<script src="' + ({ cho:'world_cho.js', ho:'world_ho.js', farm:'world_farm.js' }[window.MAP_ID] || 'world.js') + '?v=' + window.BUILD_V + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -988,7 +990,7 @@ const LOAD = (() => {
   const mapT = FARM ? 'Nông trại trong mơ' : MAP === 'cho' ? 'Chợ Đà Lạt – Khu Hòa Bình' : MAP === 'ho' ? 'Hồ Xuân Hương' : 'Quảng trường Lâm Viên';
   const steps = [
     { k:'map', now:'Đang tải bản đồ ' + mapT + '…', w:{ cho:10.2, ho:12.8, farm:2.7 }[MAP] || 4.6 },
-    { k:'nv', now:'Đang tải nhân vật…', w:1.3 },
+    { k:'nv', now:'Đang tải nhân vật…', w:3.1 },
     { k:'kiot', now:'Đang tải kiot và quầy hàng…', w:1.95 },
     { k:'cayhoa', now:'Đang tải cây và hoa Đà Lạt…', w:1.67 },
     { k:'decor', now:'Đang tải đèn đường, xe cộ…', w:3.2 },
@@ -1924,7 +1926,7 @@ function buildFlags(){
   im.instanceMatrix.needsUpdate = true; scene.add(im);
 }
 /* bộ nhân vật (nv.bin) nạp song song với mô hình bản đồ; xong thì thay các hình người tạm bằng nhân vật thật */
-const NV_P = (window.NV ? loadBin('nv.bin', f => LOAD.part('nv', f), 1.3e6).then(b => { NV.load(b); }) : Promise.reject(new Error('thiếu nv.js')));
+const NV_P = (window.NV ? Promise.all([loadBin('nv.bin', f => LOAD.part('nv', f * 0.42), 1.3e6), loadBin('anmai.bin', f => LOAD.part('nv', 0.42 + f * 0.58), 2.1e6).catch(e => { console.warn('anmai', e); return null; })]).then(([b, am]) => { NV.load(b); if (am) try { NV.loadAM(am); } catch (e) { console.warn('anmai', e); } }) : Promise.reject(new Error('thiếu nv.js')));
 NV_P.then(() => { nvUpgrade(); LOAD.done('nv'); }).catch(e => { console.warn('nv', e); LOAD.done('nv', false); LOAD.then(() => toast('Không tải được bộ nhân vật. Hãy tải lại trang.')); });
 const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('không tải được ' + url)); im.src = url + '?v=' + (window.BUILD_V || ''); });
 /* Vế bậc thang dựng thêm (WORLD.steps): các vế bậc nâu ở bậc thềm trong mô hình gốc chỉ có vài bậc rồi đụng tường, nên dựng vế đủ cao phủ lên.
@@ -2329,6 +2331,7 @@ function personMesh(o){
 }
 function animPerson(mesh, walk, moving, run, carry){
   const u = mesh.userData, s = moving ? Math.sin(walk) : 0;
+  if (u.nv && u.nv.rig && moving && run === 1 && !carry){ nvAnim(u, 'Walk', walk, 1.35 * (u.gait || 1)); return; }      /* An, Mai có dáng đi bộ riêng: chỉ chạy khi bấm nút Chạy; đẩy cần nhẹ thì bước chậm lại */
   if (u.nv){ nvAnim(u, moving ? (run ? (carry ? 'Run_Carry' : 'Run') : (carry ? 'Walk_Carry' : 'Walk')) : 'Idle', walk, run === 2 ? 0.8 : 1); return; }
   u.legL.rotation.x = s * 0.62; u.legR.rotation.x = -s * 0.62; u.armL.rotation.x = -s * 0.5; u.armR.rotation.x = s * 0.5;
 }
@@ -2359,7 +2362,7 @@ function setAvatar(){
   if (!NV.ready) return;
   const u = playerMesh.userData, code = playerLook(), c = NV.colorsOf(NV.decode(code));
   if (u.nv) u.nv.setLook(code);
-  $('avShirt').setAttribute('fill', c.top); const sk = $('avSkin'), sk2 = $('avNeck'), hr = $('avHair'); if (sk) sk.setAttribute('fill', c.skin); if (sk2) sk2.setAttribute('fill', c.skin); if (hr){ hr.setAttribute('fill', c.hair); hr.style.display = NV.decode(code).h ? '' : 'none'; }
+  $('avShirt').setAttribute('fill', c.top); const sk = $('avSkin'), sk2 = $('avNeck'), hr = $('avHair'); if (sk) sk.setAttribute('fill', c.skin); if (sk2) sk2.setAttribute('fill', c.skin); if (hr){ hr.setAttribute('fill', c.hair); hr.style.display = NV.decode(code).h || NV.isAM(NV.decode(code).b) ? '' : 'none'; }
 }
 
 /* ================= Quầy hàng 3D ================= */
@@ -5781,7 +5784,7 @@ function update(dt){
   playerMesh.position.set(P.x, P.y, P.z); playerMesh.rotation.y = P.ang;
   if (RIDE.kind) ridePose();
   else if (playerMesh.userData.nv && (P.j > 0 || P.vy !== 0) && !DANCE.on) playerMesh.userData.nv.tick('Jump', (5.6 - P.vy) / 11.2);
-  else animPerson(playerMesh, P.walk, P.moving, running ? 2 : 1, !!S.cartPush || mgRace);
+  else { playerMesh.userData.gait = Math.max(0.45, Math.min(1, ml)); animPerson(playerMesh, P.walk, P.moving, running ? 2 : 1, !!S.cartPush || mgRace); }
   nvAutoUpdate(dt); rigUpdate(dt); danceUpdate(dt);
 
   balloons.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(T * 1.4 + i) * 0.06; });
@@ -6431,7 +6434,7 @@ function lookRender(){
   const L = LK.look, B = NV.LIST; let h = '<div class="lk-top"><canvas id="lkCv" class="lk-cv" aria-label="Xem thử nhân vật"></canvas><div class="lk-side"><button class="gbtn blue" data-act="lkrand">Ngẫu nhiên</button><button class="gbtn green" data-act="lkok">Xong</button></div></div>';
   h += '<div class="lk-tabs">' + LK_TABS.map(([k, t]) => `<button class="lk-tab${LK.tab === k ? ' on' : ''}" data-act="lktab:${k}">${t}</button>`).join('') + '</div><div class="lk-opts">';
   const chip = (on, act, t) => `<button class="lk-chip${on ? ' on' : ''}" data-act="${act}">${t}</button>`;
-  if (LK.tab === 'body') h += B.body.map(x => chip(L.b === x.id, 'lkb:' + x.id, x.name)).join('');
+  if (LK.tab === 'body') h += kcBodies().map(x => chip(L.b === x.id, 'lkb:' + x.id, x.name)).join('');
   else if (LK.tab === 'hair') h += chip(!L.h, 'lkh:', 'Trọc') + B.hair.map(x => chip(L.h === x.id, 'lkh:' + x.id, x.name)).join('');
   else if (LK.tab === 'hat') h += chip(!L.hat, 'lkt:', 'Không đội') + B.hat.map(x => chip(L.hat === x.id, 'lkt:' + x.id, x.name)).join('');
   else if (LK.tab === 'acc') h += B.acc.map(x => chip(L.acc.includes(x.id), 'lka:' + x.id, x.name)).join('') + '<p class="lk-note">Chọn được nhiều món cùng lúc.</p>';
@@ -6880,9 +6883,11 @@ if (!KUI_NC && kuiSess('kiotIn') !== '1') ksShow();      /* hiện ngay dưới 
 
 /* ---------- màn chọn nhân vật: cùng bộ trang phục, tóc, mũ, phụ kiện, màu như bảng cũ, trình bày theo mẫu ---------- */
 const KC_TABS = [['body', 'Trang phục'], ['hair', 'Tóc'], ['hat', 'Mũ'], ['acc', 'Phụ kiện'], ['color', 'Màu']];
+/* An và Mai (trọn bộ, không ghép tóc, mũ, màu) đứng đầu danh sách; chưa tải được thì không hiện */
+const kcBodies = () => NV.LIST.body.filter(b => NV.isAM(b.id) && NV.AM.ok).concat(NV.LIST.body.filter(b => !NV.isAM(b.id)));
 function kcOpen(from){
   if (!NV.ready){ toast('Bộ nhân vật đang tải, mở lại sau vài giây.'); if (from === 'first') ksClose(); return; }
-  KC.from = from; KC.on = true; KC.look = NV.decode(playerLook()); KC.tab = 'body'; KC.thKey = ''; KC.yaw = 0.35;
+  KC.from = from; KC.on = true; KC.look = NV.decode(playerLook()); if (from === 'first' && !S.flags.look && NV.AM.ok) KC.look.b = NV.AM_LIST[0][0]; KC.tab = 'body'; KC.thKey = ''; KC.yaw = 0.35;
   const el = $('kchar'); kuiImg(el); el.hidden = false; el.classList.remove('out'); kcView(); kcThumbs(); kcPaint();
 }
 function kcClose(){
@@ -6922,16 +6927,17 @@ function kcThumbs(){
   if (!KC.r || !KC.ch) return; const L = KC.look, key = [L.h, L.hat, (L.acc || []).join('+'), JSON.stringify(L.ci || {})].join('|'); if (KC.thKey === key) return; KC.thKey = key;
   const r = KC.r, cam = KC.cam, sz = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), asp = cam.aspect;
   r.setPixelRatio(1); r.setSize(120, 120, false); cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(0, 1.3, 3.15); cam.lookAt(0, 1.22, 0); KC.ch.group.rotation.y = 0.36;
-  NV.LIST.body.forEach(b => { KC.ch.setLook(NV.encode(Object.assign({}, L, { b:b.id }))); KC.ch.tick('Idle', 0); r.render(KC.sc, cam); try { KC.th[b.id] = r.domElement.toDataURL('image/png'); } catch (e) { KC.th[b.id] = ''; } });
+  kcBodies().forEach(b => { KC.ch.setLook(NV.encode(Object.assign({}, L, { b:b.id }))); KC.ch.tick('Idle', 0); r.render(KC.sc, cam); try { KC.th[b.id] = r.domElement.toDataURL('image/png'); } catch (e) { KC.th[b.id] = ''; } });
   KC.ch.setLook(NV.encode(L)); r.setPixelRatio(pr); r.setSize(sz.x, sz.y, false); cam.aspect = asp; cam.updateProjectionMatrix();
 }
 function kcPaint(){
-  const L = KC.look, B = NV.LIST, cur = B.body.find(x => x.id === L.b) || B.body[0], o = $('kcOpts');
+  const L = KC.look, B = NV.LIST, cur = B.body.find(x => x.id === L.b) || B.body[0], am = NV.isAM(cur.id), o = $('kcOpts');
   $('kcTabs').innerHTML = KC_TABS.map(([k, t]) => `<button class="kc-tab${KC.tab === k ? ' on' : ''}" data-kc="tab:${k}" role="tab" aria-selected="${KC.tab === k}">${t}</button>`).join('');
-  $('kcName').textContent = cur.name; $('kcOk').querySelector('span').textContent = 'Chọn';
+  $('kcName').textContent = cur.name; $('kcName').classList.toggle('lg', am); $('kcOk').querySelector('span').textContent = 'Chọn';
   const chip = (on, act, t, s) => `<button class="kc-chip${on ? ' on' : ''}${s ? ' s' : ''}" data-kc="${act}">${t}</button>`; let h = '';
-  o.classList.toggle('col', KC.tab === 'color');
-  if (KC.tab === 'body') h = B.body.map(x => `<button class="kc-th${L.b === x.id ? ' on' : ''}" data-kc="b:${x.id}" aria-label="${escH(x.name)}" title="${escH(x.name)}">${KC.th[x.id] ? `<img src="${KC.th[x.id]}" alt="">` : ''}</button>`).join('');
+  o.classList.toggle('col', KC.tab === 'color' && !am);
+  if (KC.tab === 'body') h = kcBodies().map(x => `<button class="kc-th${L.b === x.id ? ' on' : ''}" data-kc="b:${x.id}" aria-label="${escH(x.name)}" title="${escH(x.name)}">${KC.th[x.id] ? `<img src="${KC.th[x.id]}" alt="">` : ''}</button>`).join('');
+  else if (am) h = `<p class="kc-note">${cur.name.split(' ')[0]} mặc trọn bộ, không ghép thêm tóc, mũ, phụ kiện hay màu. Muốn tự phối thì chọn các trang phục còn lại ở mục Trang phục.</p>`;
   else if (KC.tab === 'hair') h = chip(!L.h, 'h:', 'Trọc') + B.hair.map(x => chip(L.h === x.id, 'h:' + x.id, x.name)).join('');
   else if (KC.tab === 'hat') h = chip(!L.hat, 't:', 'Không đội') + B.hat.map(x => chip(L.hat === x.id, 't:' + x.id, x.name)).join('');
   else if (KC.tab === 'acc') h = B.acc.map(x => chip(L.acc.includes(x.id), 'a:' + x.id, x.name)).join('');
@@ -6953,7 +6959,7 @@ function kcAct(a, id){
   else if (a === 'rand'){ const R = NV.random(); Object.assign(L, { b:R.b, h:R.h, hat:R.hat, acc:R.acc, ci:R.ci }); }
   if (KC.ch) KC.ch.setLook(NV.encode(L)); if (KC.tab === 'body') kcThumbs(); kcPaint();
 }
-function kcStep(d){ const B = NV.LIST.body, i = Math.max(0, B.findIndex(x => x.id === KC.look.b)); kcAct('b', B[(i + d + B.length) % B.length].id); }
+function kcStep(d){ const B = kcBodies(), i = Math.max(0, B.findIndex(x => x.id === KC.look.b)); kcAct('b', B[(i + d + B.length) % B.length].id); }
 function kcOk(){
   S.look = NV.encode(KC.look); S.flags.look = 1; setAvatar(); save(); const from = KC.from; kcClose();
   if (from === 'game') toast('Đã đổi nhân vật.', 'gold'); else ksClose();

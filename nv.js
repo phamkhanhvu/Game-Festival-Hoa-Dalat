@@ -36,12 +36,54 @@ NV.load = function(buf){
   for (const k in H.clips){ const c = H.clips[k], qi = new Int16Array(BUF, c.q, c.n * NB * 4), q = new Float32Array(qi.length); for (let i = 0; i < qi.length; i++) q[i] = qi[i] / 32767;
     CL[k] = { n:c.n, loop:!!c.loop, dur:(c.loop ? c.n : c.n - 1) / H.fps, q, t:new Float32Array(BUF, c.t, c.n * NB * 3) }; }
   NV.CLIPS = CL;
+  NV.AM_LIST.forEach(([id, name]) => { if (!NV.LIST.body.some(x => x.id === id)) NV.LIST.body.push({ id, name, col:{} }); });   /* nối vào cuối danh sách để mã ngoại hình cũ không đổi */
   MAT = new T.MeshLambertMaterial({ vertexColors:true, skinning:true });
   NV.material = MAT; NV.ready = true; BI = {}; H.bones.forEach((n, i) => BI[n] = i);
   OV_FOOT = [[BI['UpperLeg.L'], BI['LowerLeg.L'], BI['Foot.L']], [BI['UpperLeg.R'], BI['LowerLeg.R'], BI['Foot.R']]];
   return NV;
 };
 let BI = {}, OV_FOOT = [];
+
+/* ---- An và Mai (anmai.bin, dựng bằng tools/mau3d/build_anmai.mjs từ mẫu của chủ dự án): mỗi bộ đồ là một "thân" trọn gói trong NV.LIST.body (tóc, phụ kiện liền áo quần), lưới riêng, khung 17 xương riêng.
+   Idle và Walk là chuyển động gốc của mẫu. Các đoạn khác (chạy, nhảy, bê đồ, reo mừng, cúi nhặt, ngồi) chuyển từ bộ nhân vật chung sang khung này:
+   lấy phần quay của từng xương so với tư thế đứng ở bộ chung rồi áp lên tư thế đứng của An, Mai. RIG = bộ xương + chuyển động mà một nhân vật đang dùng (null = bộ chung). ---- */
+const AM = { ok:false, body:{}, rig:{} };
+NV.AM = AM; NV.AM_LIST = [['an1', 'An · Cà phê'], ['an2', 'An · Đồi thông'], ['an3', 'An · Dạo phố'], ['mai1', 'Mai · Cà phê'], ['mai2', 'Mai · Đồi thông'], ['mai3', 'Mai · Dạo phố']];
+NV.isAM = b => !!AM_ID[b]; const AM_ID = {}; NV.AM_LIST.forEach(a => { AM_ID[a[0]] = 1; });
+/* màu áo, tóc cho hình đại diện nhỏ trên màn chính */
+const AM_COL = { an1:{ top:'#e5a437', hair:'#4a2620' }, an2:{ top:'#1f6b47', hair:'#7a3a22' }, an3:{ top:'#f2cc3a', hair:'#241c24' }, mai1:{ top:'#1e2150', hair:'#4a2028' }, mai2:{ top:'#c3a3e0', hair:'#4a2028' }, mai3:{ top:'#a9c58a', hair:'#4a2028' } };
+const AM_MAP = { Root:'Bone', Hips:'Body', Spine:'Torso', Neck:'Neck', Head:'Head', 'Arm.L':'UpperArm.L', 'Forearm.L':'LowerArm.L', 'Hand.L':'Fist.L', 'Arm.R':'UpperArm.R', 'Forearm.R':'LowerArm.R', 'Hand.R':'Fist.R',
+  'Thigh.L':'UpperLeg.L', 'Shin.L':'LowerLeg.L', 'Foot.L':'Foot.L', 'Thigh.R':'UpperLeg.R', 'Shin.R':'LowerLeg.R', 'Foot.R':'Foot.R' };
+/* quay thế giới của mọi xương ở khung f của một đoạn */
+function fkQ(c, f, nb, par){ const W = []; for (let b = 0; b < nb; b++){ const o = (f * nb + b) * 4, q = new T.Quaternion(c.q[o], c.q[o + 1], c.q[o + 2], c.q[o + 3]).normalize(); W.push(par[b] >= 0 ? W[par[b]].clone().multiply(q) : q); } return W; }
+NV.loadAM = function(buf){
+  const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x31304d41) throw new Error('anmai.bin sai định dạng');
+  const jl = dv.getUint32(4, true), A = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, jl))), D = buf.slice(8 + jl);
+  for (const who in A.chars){ const c = A.chars[who], nb = c.bones.length, ib = new Float32Array(D, c.ib, nb * 16), R = { nb, par:Int8Array.from(c.parent), ibq:new Float32Array(nb * 4), ibt:new Float32Array(nb * 3), clips:{}, bi:{}, foot:null };
+    const m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
+    for (let b = 0; b < nb; b++){ m.fromArray(ib, b * 16).decompose(p, q, s); q.toArray(R.ibq, b * 4); p.toArray(R.ibt, b * 3); if (BI[AM_MAP[c.bones[b]]] !== undefined) R.bi[AM_MAP[c.bones[b]]] = b; }
+    for (const k in c.clips){ const e = c.clips[k], qi = new Int16Array(D, e.q, e.n * nb * 4); R.clips[k] = { n:e.n, fps:e.fps, loop:true, dur:e.n / e.fps, q:Float32Array.from(qi, v => v / 32767), t:new Float32Array(D, e.t, e.n * nb * 3) }; }
+    /* chuyển các đoạn còn lại từ bộ chung */
+    const src = c.bones.map(n => BI[AM_MAP[n]]), S0 = fkQ(CL.Idle, 0, NB, PAR).map(x => x.invert()), D0 = fkQ(R.clips.Idle, 0, nb, R.par), hip = c.bones.indexOf('Hips'), sh = src[hip], T0 = CL.Idle.t, H0 = R.clips.Idle.t;
+    for (const k in CL){ if (R.clips[k]) continue; const e = CL[k], oq = new Float32Array(e.n * nb * 4), ot = new Float32Array(e.n * nb * 3);
+      for (let f = 0; f < e.n; f++){ const W = fkQ(e, f, NB, PAR), N = src.map((b, i) => W[b].clone().multiply(S0[b]).multiply(D0[i]));
+        for (let b = 0; b < nb; b++){ (R.par[b] >= 0 ? N[R.par[b]].clone().invert().multiply(N[b]) : N[b].clone()).toArray(oq, (f * nb + b) * 4); for (let i = 0; i < 3; i++) ot[(f * nb + b) * 3 + i] = H0[b * 3 + i] + (b === hip ? e.t[(f * NB + sh) * 3 + i] - T0[sh * 3 + i] : 0); } }
+      R.clips[k] = { n:e.n, fps:H.fps, loop:e.loop, dur:e.dur, q:oq, t:ot }; }
+    AM.rig[who] = R;
+    /* váy dài: bước chạy, bước bê đồ ngắn lại một nửa để vải không bị kéo rách */
+    const V = AM.rig[who + 'V'] = Object.assign({}, R, { clips:Object.assign({}, R.clips) }), qa = new T.Quaternion(), qb = new T.Quaternion();
+    ['Run', 'Run_Carry', 'Walk_Carry'].forEach(k => { const e = V.clips[k] = Object.assign({}, R.clips[k]); e.q = e.q.slice(); c.bones.forEach((n, b) => { if (!/^(Thigh|Shin|Foot)/.test(n)) return; qb.fromArray(R.clips.Idle.q, b * 4); for (let f = 0; f < e.n; f++) qa.fromArray(e.q, (f * nb + b) * 4).slerp(qb, 0.5).toArray(e.q, (f * nb + b) * 4); }); }); }
+  A.models.forEach(M => { const n = M.n, q = new Uint16Array(D, M.pos, n * 3), pos = new Float32Array(n * 3), g = new T.BufferGeometry(); for (let i = 0; i < n * 3; i++) pos[i] = M.min[i % 3] + q[i] / 65535 * M.size[i % 3];
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(D, M.nrm, n * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(new Uint16Array(D, M.col, n * 3), 3, true));
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(D, M.ji, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(D, M.jw, n * 4), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(D, M.idx, M.tri * 3), 1));
+    /* váy dài của Mai: vải đưa theo nhịp chân bằng morph */
+    if (M.delta !== undefined){ const d = new Int16Array(D, M.delta, n * 3), f = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) f[i] = d[i] / 32767 * M.dk; g.morphAttributes.position = [new T.BufferAttribute(f, 3)]; g.morphTargetsRelative = true; }
+    /* váy, tạp dề: lưới thứ hai chỉ khác trọng số xương, vạt váy bám theo chân; dùng khi chạy, nhảy, cúi, ngồi xe */
+    let g2 = null; if (M.ji2 !== undefined){ g2 = new T.BufferGeometry(); ['position', 'normal', 'color'].forEach(k => g2.setAttribute(k, g.attributes[k])); g2.setIndex(g.index); g2.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(D, M.ji2, n * 4), 4)); g2.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(D, M.jw2, n * 4), 4, true)); g2.boundingSphere = SPH; g2.boundingBox = BOX; }
+    g.boundingSphere = SPH; g.boundingBox = BOX; AM.body[M.id] = { g, g2, rig:AM.rig[M.who + (M.mo ? 'V' : '')], mo:M.mo || null, fit:M.fit, tri:M.tri }; });
+  AM.mat = new T.MeshLambertMaterial({ vertexColors:true, skinning:true, side:T.DoubleSide }); AM.matMo = AM.mat.clone(); AM.matMo.morphTargets = true;
+  AM.ok = true; return NV;
+};
 
 /* ---- mã ngoại hình: 'N' + thân + tóc + mũ + phụ kiện (mặt nạ bit) + 8 ký tự màu ---- */
 const b36 = n => (n | 0).toString(36), u36 = c => { const v = parseInt(c, 36); return v === v ? v : 0; };
@@ -61,7 +103,7 @@ NV.decode = function(code){
 NV.valid = code => NV.ready && typeof code === 'string' && /^N[0-9a-z]{4,12}$/.test(code) && !!NV.decode(code);
 NV.colorsOf = function(L){
   const c = Object.assign({}, DEF), body = PART.body[L.b] || H.body[0];
-  Object.assign(c, body.col || {});
+  Object.assign(c, AM_COL[L.b] || body.col || {}); if (AM_COL[L.b]) return c;
   if (L.hat && PART.hat[L.hat]) Object.assign(c, PART.hat[L.hat].col || {});
   (L.acc || []).forEach(a => { if (PART.acc[a]) Object.assign(c, PART.acc[a].col || {}); });
   const ci = L.ci || {};
@@ -140,7 +182,7 @@ function Char(look, o){
   this.st = 'Idle'; this.tt = Math.random() * 4; this.w = 1; this.last = 0; this.em = null; this.over = null; this.spd = 1;
   this.q = new Float32Array(NB * 4); this.t = new Float32Array(NB * 3); this.fq = new Float32Array(NB * 4); this.ft = new Float32Array(NB * 3);
   this.group.userData = { real:true, nv:this, shirt:[] };
-  this.setLook(look);
+  this.rig = null; this.setLook(look);
   this.sample('Idle', this.tt, 1); this.write();
 }
 function paint(t, L, col){
@@ -156,30 +198,40 @@ function release(g, t){
 }
 Char.prototype.setLook = function(look){
   const L = typeof look === 'string' ? (NV.decode(look) || NV.decode('N0100')) : look; this.look = L;
+  const A = AM.ok ? AM.body[L.b] : null, was = this.rig; this.rig = A ? A.rig : null; this.mo = A ? A.mo : null; this.am = A;
+  if (was !== this.rig){ this.over = null; this.w = 1; if (this.mesh) this.sample(this.st, this.tt, 1); }
+  if (A){
+    if (this.tpl){ release(this.mesh.geometry, this.tpl); this.tpl = null; }
+    if (!this.mesh) this.newMesh(A.g, AM.mat); this.mesh.geometry = A.g; this.mesh.material = A.mo ? AM.matMo : AM.mat; this.mesh.morphTargetInfluences = undefined; this.mesh.updateMorphTargets(); if (was !== this.rig) this.write(); return;
+  }
   const t = template(L);
   if (this.tpl === t){ const a = this.mesh.geometry.attributes.color; paint(t, L, a.array); a.needsUpdate = true; return; }   /* cùng hình dáng: chỉ tô lại màu */
   const g = new T.BufferGeometry();
   g.setAttribute('position', t.pos); g.setAttribute('normal', t.nrm); g.setAttribute('skinIndex', t.ji); g.setAttribute('skinWeight', t.jw); g.setIndex(t.index);
   const col = new Uint16Array(t.n * 3); paint(t, L, col);
   g.setAttribute('color', new T.BufferAttribute(col, 3, true)); g.boundingSphere = SPH; g.boundingBox = BOX; t.ref++;
-  if (this.mesh){ release(this.mesh.geometry, this.tpl); this.tpl = t; this.mesh.geometry = g; return; }
-  this.tpl = t;
+  if (this.mesh){ if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = t; this.mesh.geometry = g; this.mesh.material = MAT; this.mesh.morphTargetInfluences = undefined; if (was !== this.rig) this.write(); return; }
+  this.tpl = t; this.newMesh(g, MAT);
+};
+Char.prototype.newMesh = function(g, mat){
   if (!DUMMY){ DUMMY = []; DINV = []; for (let i = 0; i < NB; i++){ DUMMY.push(new T.Bone()); DINV.push(IDENT); } }
   const sk = new T.Skeleton(DUMMY, DINV), self = this;
   sk.update = function(){ if (this.boneTexture && self.dirty){ this.boneTexture.needsUpdate = true; self.dirty = false; } };
-  const m = this.mesh = new T.SkinnedMesh(g, MAT); m.bindMode = 'detached'; m.bind(sk, IDENT); m.castShadow = this.shadow; m.receiveShadow = false;
+  const m = this.mesh = new T.SkinnedMesh(g, mat); m.bindMode = 'detached'; m.bind(sk, IDENT); m.castShadow = this.shadow; m.receiveShadow = false;
   this.group.add(m);
 };
-Char.prototype.dispose = function(){ if (!this.mesh || !this.tpl) return; release(this.mesh.geometry, this.tpl); this.tpl = null; if (this.mesh.skeleton.boneTexture) this.mesh.skeleton.boneTexture.dispose(); };
+Char.prototype.dispose = function(){ if (!this.mesh) return; if (this.tpl) release(this.mesh.geometry, this.tpl); this.tpl = null; if (this.mesh.skeleton.boneTexture) this.mesh.skeleton.boneTexture.dispose(); };
 /* đưa nhân vật về trạng thái đứng yên (khi lấy lại từ kho để dùng cho người khác) */
 Char.prototype.reset = function(){ this.em = null; this.over = null; this.st = 'Idle'; this.w = 1; this.last = 0; this.tt = Math.random() * 4; };
 /* lấy mẫu một đoạn chuyển động tại thời điểm tt (giây) rồi trộn vào tư thế hiện tại với trọng số w (1 = thay hẳn) */
 Char.prototype.sample = function(name, tt, w){
-  const c = CL[name] || CL.Idle, q = this.q, t = this.t; let f = tt * H.fps, i0, i1, k;
+  this.sn = name;
+  const R = this.rig, NBR = R ? R.nb : NB, c = R ? R.clips[name] || R.clips.Idle : CL[name] || CL.Idle, q = this.q, t = this.t; let f = tt * (c.fps || H.fps), i0, i1, k;
   if (c.loop){ f = ((f % c.n) + c.n) % c.n; i0 = Math.floor(f); i1 = (i0 + 1) % c.n; k = f - i0; }
   else { f = Math.max(0, Math.min(c.n - 1, f)); i0 = Math.floor(f); i1 = Math.min(c.n - 1, i0 + 1); k = f - i0; }
-  const A = i0 * NB * 4, B = i1 * NB * 4, At = i0 * NB * 3, Bt = i1 * NB * 3, cq = c.q, ct = c.t, k1 = 1 - k, fq = this.fq, ft = this.ft, w1 = 1 - w;
-  for (let b = 0; b < NB; b++){
+  const A = i0 * NBR * 4, B = i1 * NBR * 4, At = i0 * NBR * 3, Bt = i1 * NBR * 3, cq = c.q, ct = c.t, k1 = 1 - k, fq = this.fq, ft = this.ft, w1 = 1 - w;
+  if (this.mo){ const mv = this.mo[name], v = mv ? mv[i0] * (1 - k) + mv[i1] * k : 0; this.mv = w < 1 ? (this.fmv || 0) * (1 - w) + v * w : v; }
+  for (let b = 0; b < NBR; b++){
     const o = b * 4, p = b * 3;
     let x = cq[A + o], y = cq[A + o + 1], z = cq[A + o + 2], ww = cq[A + o + 3], x2 = cq[B + o], y2 = cq[B + o + 1], z2 = cq[B + o + 2], w2 = cq[B + o + 3];
     if (x * x2 + y * y2 + z * z2 + ww * w2 < 0){ x2 = -x2; y2 = -y2; z2 = -z2; w2 = -w2; }
@@ -197,9 +249,11 @@ Char.prototype.sample = function(name, tt, w){
 const WQ = new Float32Array(32 * 4), WP = new Float32Array(32 * 3);
 /* tính ma trận xương từ tư thế hiện tại (kèm các góc chỉnh tay chân nếu có) và ghi vào bảng của lưới */
 Char.prototype.write = function(){
-  const q = this.q, t = this.t, ov = this.over, sk = this.mesh.skeleton, M = sk.boneMatrices;
-  for (let b = 0; b < NB; b++){
-    const o = b * 4, p = b * 3, pa = PAR[b]; let x = q[o], y = q[o + 1], z = q[o + 2], w = q[o + 3], px = t[p], py = t[p + 1], pz = t[p + 2];
+  const q = this.q, t = this.t, ov = this.over, sk = this.mesh.skeleton, M = sk.boneMatrices, R = this.rig, NBR = R ? R.nb : NB, PA = R ? R.par : PAR, IQ = R ? R.ibq : IBQ, IT = R ? R.ibt : IBT;
+  if (this.am && this.am.g2){ const leg = this.am.fit || (this.sn !== 'Idle' && this.sn !== 'Walk' && this.sn !== 'Victory') || (ov && (ov[R.bi['UpperLeg.L']] || ov[R.bi['UpperLeg.R']])), G = leg ? this.am.g2 : this.am.g; if (this.mesh.geometry !== G){ this.mesh.geometry = G; this.mesh.material = this.mo && !leg ? AM.matMo : AM.mat; } }
+  if (this.mo && this.mesh.morphTargetInfluences) this.mesh.morphTargetInfluences[0] = this.mv || 0;
+  for (let b = 0; b < NBR; b++){
+    const o = b * 4, p = b * 3, pa = PA[b]; let x = q[o], y = q[o + 1], z = q[o + 2], w = q[o + 3], px = t[p], py = t[p + 1], pz = t[p + 2];
     if (pa >= 0){
       const a = pa * 4, ax = WQ[a], ay = WQ[a + 1], az = WQ[a + 2], aw = WQ[a + 3];
       /* vị trí = cha + quay(cha, t) */
@@ -212,15 +266,15 @@ Char.prototype.write = function(){
       const nx = aw * x + ax * w + ay * z - az * y, ny = aw * y - ax * z + ay * w + az * x, nz = aw * z + ax * y - ay * x + az * w, nw = aw * w - ax * x - ay * y - az * z; x = nx; y = ny; z = nz; w = nw; }
     WQ[o] = x; WQ[o + 1] = y; WQ[o + 2] = z; WQ[o + 3] = w; WP[p] = px; WP[p + 1] = py; WP[p + 2] = pz;
   }
-  if (ov) for (const [ul, ll, ft] of OV_FOOT){   /* bàn chân là xương rời (gắn vào gốc) nên phải quay theo đùi rồi theo ống chân */
+  if (ov && !R) for (const [ul, ll, ft] of OV_FOOT){   /* bàn chân là xương rời (gắn vào gốc) nên phải quay theo đùi rồi theo ống chân */
     for (let s = 0; s < 2; s++){ const pv = s ? ll : ul, e = ov[pv]; if (!e) continue;
       const ax = e[0], ay = e[1], az = e[2], aw = e[3], dx = WP[ft * 3] - WP[pv * 3], dy = WP[ft * 3 + 1] - WP[pv * 3 + 1], dz = WP[ft * 3 + 2] - WP[pv * 3 + 2];
       const ix = aw * dx + ay * dz - az * dy, iy = aw * dy + az * dx - ax * dz, iz = aw * dz + ax * dy - ay * dx, iw = -ax * dx - ay * dy - az * dz;
       WP[ft * 3] = WP[pv * 3] + ix * aw + iw * -ax + iy * -az - iz * -ay; WP[ft * 3 + 1] = WP[pv * 3 + 1] + iy * aw + iw * -ay + iz * -ax - ix * -az; WP[ft * 3 + 2] = WP[pv * 3 + 2] + iz * aw + iw * -az + ix * -ay - iy * -ax;
       const o = ft * 4, x = WQ[o], y = WQ[o + 1], z = WQ[o + 2], w = WQ[o + 3];
       WQ[o] = aw * x + ax * w + ay * z - az * y; WQ[o + 1] = aw * y - ax * z + ay * w + az * x; WQ[o + 2] = aw * z + ax * y - ay * x + az * w; WQ[o + 3] = aw * w - ax * x - ay * y - az * z; } }
-  for (let b = 0; b < NB; b++){
-    const o = b * 4, p = b * 3, ax = WQ[o], ay = WQ[o + 1], az = WQ[o + 2], aw = WQ[o + 3], bx = IBQ[o], by = IBQ[o + 1], bz = IBQ[o + 2], bw = IBQ[o + 3], tx = IBT[p], ty = IBT[p + 1], tz = IBT[p + 2];
+  for (let b = 0; b < NBR; b++){
+    const o = b * 4, p = b * 3, ax = WQ[o], ay = WQ[o + 1], az = WQ[o + 2], aw = WQ[o + 3], bx = IQ[o], by = IQ[o + 1], bz = IQ[o + 2], bw = IQ[o + 3], tx = IT[p], ty = IT[p + 1], tz = IT[p + 2];
     const x = aw * bx + ax * bw + ay * bz - az * by, y = aw * by - ax * bz + ay * bw + az * bx, z = aw * bz + ax * by - ay * bx + az * bw, w = aw * bw - ax * bx - ay * by - az * bz;
     const ix = aw * tx + ay * tz - az * ty, iy = aw * ty + az * tx - ax * tz, iz = aw * tz + ax * ty - ay * tx, iw = -ax * tx - ay * ty - az * tz;
     const m = b * 16, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
@@ -238,9 +292,9 @@ Char.prototype.tick = function(state, phase){
     else if (this.st === this.em.clip && !this.em.hold && this.tt >= CL[this.em.clip].dur) this.em = null;   /* làm xong */
     else state = this.em.clip;
   }
-  if (state !== this.st){ this.fq.set(this.q); this.ft.set(this.t); this.w = 0; this.st = state; this.tt = state === 'Idle' ? Math.random() * 4 : 0; }
+  if (state !== this.st){ this.fq.set(this.q); this.ft.set(this.t); this.fmv = this.mv; this.w = 0; this.st = state; this.tt = state === 'Idle' ? Math.random() * 4 : 0; }
   this.tt += dt * this.spd; if (this.w < 1) this.w = Math.min(1, this.w + dt / 0.16);
-  const c = CL[state] || CL.Idle; let tt = this.tt;
+  const cs = this.rig ? this.rig.clips : CL, c = cs[state] || cs.Idle; let tt = this.tt;
   if (PHASED[state]) tt = phase / TAU * c.dur; else if (state === 'Jump') tt = (0.16 + 0.5 * Math.max(0, Math.min(1, phase))) * c.dur / 1.0417;
   this.sample(state, tt, this.w); this.write();
 };
@@ -250,7 +304,8 @@ const E = new T.Euler(), Q = new T.Quaternion();
 Char.prototype.setOver = function(o){
   if (!o){ this.over = null; return; }
   const ov = this.over || (this.over = []); ov.length = 0;
-  for (const k in o){ const b = BI[k]; if (b === undefined) continue; const r = o[k]; Q.setFromEuler(E.set(r[0] || 0, r[1] || 0, r[2] || 0, 'ZYX')); ov[b] = [Q.x, Q.y, Q.z, Q.w]; }
+  const bi = this.rig ? this.rig.bi : BI;
+  for (const k in o){ const b = bi[k]; if (b === undefined) continue; const r = o[k]; Q.setFromEuler(E.set(r[0] || 0, r[1] || 0, r[2] || 0, 'ZYX')); ov[b] = [Q.x, Q.y, Q.z, Q.w]; }
 };
 NV.make = (look, o) => new Char(look, o);
 NV.Char = Char;
