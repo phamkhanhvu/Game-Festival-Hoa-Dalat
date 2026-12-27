@@ -371,6 +371,242 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
 .xhat svg{display:block;width:100%}
 .pill{background:var(--panel)}
 .chip{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.1)),rgba(255,200,61,.6);border:.1rem solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+/* KIOT-UI-CSS:BEGIN */
+/* ===== KIOT-UI: giao diện gỗ, xanh lá, viền vàng theo 9 ảnh mẫu của chủ dự án (27.12.2026) =====
+   Màn hình mở đầu và màn chọn nhân vật dùng chính ảnh mẫu làm nền (ui/*.webp). Ảnh đứng trong một "sân" (.kst) cao bằng màn hình, giữ đúng tỉ lệ ảnh,
+   canh giữa; màn hình hẹp hơn ảnh thì hai mép bị cắt, rộng hơn thì hai bên là chính ảnh đó làm nhoè (.kbg). Nút, bảng chọn, bục, khung vòm thật
+   được đặt theo phần trăm của sân, che đúng lên các nút và nhân vật vẽ sẵn trong ảnh. Cỡ chữ tính theo --u = 1% chiều cao sân (--sh do JS đặt). */
+:root{--sh:100vh;--k-out-g:.045em 0 0 #1b5a10,-.045em 0 0 #1b5a10,0 .045em 0 #1b5a10,0 -.045em 0 #1b5a10,.032em .032em 0 #1b5a10,-.032em .032em 0 #1b5a10,.032em -.032em 0 #1b5a10,-.032em -.032em 0 #1b5a10,0 .1em 0 #14470d;
+  --k-out-w:.045em 0 0 #5a2c0c,-.045em 0 0 #5a2c0c,0 .045em 0 #5a2c0c,0 -.045em 0 #5a2c0c,.032em .032em 0 #5a2c0c,-.032em .032em 0 #5a2c0c,.032em -.032em 0 #5a2c0c,-.032em -.032em 0 #5a2c0c,0 .1em 0 #3f1d06;
+  --k-wood:repeating-linear-gradient(93deg,rgba(60,25,0,.11) 0 2px,rgba(255,225,170,.05) 2px 6px,rgba(60,25,0,.06) 6px 9px),linear-gradient(180deg,#c17a36 0%,#9c5a24 52%,#7c421a 100%)}
+.kscr{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#2b1c12;font-family:var(--font-display);color:#fff6dc;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:opacity .35s}
+.kscr.out{opacity:0;pointer-events:none}
+.kscr .kbg{position:absolute;inset:-8%;background:center/cover no-repeat;filter:blur(22px) brightness(.92) saturate(1.1)}
+#kstart .kbg{background-image:url(ui/start_l.webp)}
+#kchar .kbg{background-image:url(ui/char_l.webp)}
+.kst{position:absolute;top:0;left:50%;height:100%;width:calc(var(--sh)*1.7768);transform:translateX(-50%);--u:calc(var(--sh)/100)}
+.kst picture img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3.5%,#000 96.5%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3.5%,#000 96.5%,transparent 100%)}
+.kst > .kb,.kst > .kround{position:absolute}
+/* nút bầu: xanh lá (chính), kem (phụ), gỗ */
+.kb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.24em;box-sizing:border-box;padding:0 .6em;border-radius:99em;font-family:var(--font-display);font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;color:#fff8e1;
+  background:linear-gradient(180deg,#78d23c 0%,#4eb126 36%,#2f8f1a 62%,#2a8418 100%);border:.14em solid #ffd24a;
+  box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .05em #1f6a14,inset 0 -.2em .1em rgba(10,60,8,.5),0 .2em 0 .02em #174f10,0 .42em .5em rgba(35,18,0,.45);text-shadow:var(--k-out-g)}
+.kb::before{content:"";position:absolute;left:4%;right:4%;top:7%;height:40%;border-radius:99em;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.03));pointer-events:none}
+.kb > span{position:relative;display:block}
+.kb.long > span{font-size:.74em}
+.kb:active:not(:disabled){transform:translateY(.05em);filter:brightness(.94)}
+.kst > .kb:active:not(:disabled){transform:translateY(.05em)}
+.kb:disabled{filter:grayscale(.75) brightness(.88);cursor:default}
+.kb.cream{color:#1f6a17;background:linear-gradient(180deg,#fffef8 0%,#fdf3d4 50%,#f3deaa 100%);text-shadow:0 .05em 0 rgba(255,255,255,.75);box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .05em #ecd49c,inset 0 -.2em .1em rgba(160,110,30,.32),0 .2em 0 .02em #8a5a14,0 .42em .5em rgba(35,18,0,.45)}
+.kb.cream::before{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.kb.wood{color:#fff3d0;background:var(--k-wood);text-shadow:var(--k-out-w);box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .05em #6a3513,inset 0 -.2em .1em rgba(50,20,0,.45),0 .2em 0 .02em #4f2609,0 .42em .5em rgba(35,18,0,.45)}
+.kb.wood::before{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))}
+.kb .lf{position:relative;width:.8em;height:.52em;flex:none;filter:drop-shadow(0 .03em 0 rgba(0,40,0,.35))}
+.kb .lf.r{transform:scaleX(-1)}
+.kb.wide{width:100%;min-height:2.7em;font-size:1.12em}
+/* nút tròn gỗ: quay lại, mũi tên, đóng */
+.kround{display:grid;place-items:center;box-sizing:border-box;padding:0;border-radius:50%;cursor:pointer;color:#fff4d2;font-weight:800;line-height:1;background:radial-gradient(circle at 50% 28%,#d6924a,#9c5924 56%,#6f3a14);border:.15em solid #ffd24a;box-shadow:0 0 0 .06em #a8690a,inset 0 .13em 0 rgba(255,255,255,.34),inset 0 -.18em .1em rgba(50,20,0,.45),0 .2em .42em rgba(35,18,0,.5);text-shadow:var(--k-out-w)}
+.kround svg{width:62%;height:62%;display:block}
+.kround:active{filter:brightness(.92)}
+.kback{position:absolute;left:calc(env(safe-area-inset-left,0px) + 7px);top:calc(env(safe-area-inset-top,0px) + 8px);width:clamp(40px,11.2vmin,60px);height:clamp(40px,11.2vmin,60px);font-size:clamp(14px,3.8vmin,20px);z-index:3}
+/* bảng tên gỗ */
+.kboard{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:.26em 1.05em .34em;border-radius:1.05em/1.25em;background:var(--k-wood);border:.12em solid #ffcf45;box-shadow:0 0 0 .05em #9a5f08,inset 0 .1em 0 rgba(255,255,255,.3),inset 0 -.14em .1em rgba(50,20,0,.4),0 .2em .45em rgba(35,18,0,.5)}
+.kboard h2{margin:0;font:800 1em/1.08 var(--font-display);color:#fff3d0;text-shadow:var(--k-out-w);white-space:nowrap}
+.kboard .fl{position:absolute;left:50%;top:-.6em;width:1.02em;height:1.02em;transform:translateX(-50%);filter:drop-shadow(0 .04em .03em rgba(60,30,0,.5))}
+/* ---- màn hình mở đầu ---- */
+#kstart .b1{left:25.35%;top:74.7%;width:25.4%;height:15.6%;font-size:calc(var(--u)*6.6)}
+#kstart .b2{left:51.25%;top:74.7%;width:23.8%;height:15.6%;font-size:calc(var(--u)*6.6)}
+#kstart .b3{left:43.2%;top:90.5%;width:13.6%;height:7.8%;font-size:calc(var(--u)*3.85)}
+.ks-hi{position:absolute;left:50%;top:67.2%;transform:translateX(-50%);margin:0;padding:.2em 1em .26em;border-radius:99em;background:rgba(23,67,26,.86);border:.1em solid rgba(255,210,74,.9);font-weight:700;font-size:calc(var(--u)*3.3);line-height:1.2;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.kscrim{position:absolute;inset:0;z-index:5;display:flex;overflow:auto;touch-action:pan-y;background:rgba(40,20,6,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.kcard{position:relative;box-sizing:border-box;width:min(100%,23.5em);margin:auto;top:.5em;display:flex;flex-direction:column;gap:.62em;padding:2.15em 1.15em 1.1em;border-radius:1.3em;font-family:var(--font-body);font-size:clamp(15px,4.3vmin,19px);color:#4b2a12;background:linear-gradient(180deg,#fffaf0,#fbeecd);border:.34em solid #9a5622;box-shadow:0 0 0 .12em #ffd24a,0 0 0 .2em #a8690a,inset 0 0 0 .1em #e7c98c,0 .7em 1.6em rgba(20,8,0,.55)}
+.kcard > .kboard{position:absolute;left:50%;top:-1.22em;transform:translateX(-50%);font-size:1.5em}
+.kcard .kx{position:absolute;right:-.5em;top:-.58em;width:1.55em;height:1.55em;font-size:1.55em;padding:0 0 .08em;font-family:system-ui,sans-serif}
+.kfield{display:flex;flex-direction:column;gap:.22em;font-weight:700;font-size:.9em}
+.kfield input{box-sizing:border-box;width:100%;font:600 max(16px,1em)/1.2 var(--font-body);padding:.62em .8em;border-radius:.8em;border:.12em solid #cfa765;background:#fffdf6;color:#3a2410;outline:none;box-shadow:inset 0 .1em .2em rgba(120,80,20,.18);-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.kfield input:focus{border-color:#3fa61f;box-shadow:0 0 0 .18em rgba(63,166,31,.25)}
+.kmsg{min-height:1.25em;margin:0;font-size:.88em;font-weight:700;line-height:1.3;color:#b3261e}
+.kmsg.ok{color:#237a17}
+.klinks{display:flex;justify-content:space-between;gap:.4em 1em;flex-wrap:wrap;font-size:.88em}
+.klinks button{color:#8a4a1c;font-weight:700;text-decoration:underline;text-underline-offset:.18em;padding:.35em 0}
+@media (orientation:landscape) and (max-height:520px){
+  .kcard{width:min(100%,37em);display:grid;grid-template-columns:1fr 1fr;gap:.42em .8em;padding:1.7em 1.1em .8em;font-size:clamp(13px,3.9vmin,17px)}
+  .kcard .kmsg,.kcard .klinks{grid-column:1/-1} .kcard .kmsg{min-height:1.1em} .kfield input{padding:.45em .7em} .kb.wide{min-height:2.4em;font-size:1.02em}
+}
+/* ---- màn chọn nhân vật ---- */
+.kc-arch{position:absolute;box-sizing:border-box;left:13.3%;top:5.2%;width:22.8%;height:83.6%;border-radius:50% 50% 0 0/24% 24% 0 0;background:radial-gradient(ellipse at 50% 34%,#fffef4 0%,#fdf3cf 36%,#d8ecbd 76%,#b4d99a 100%);border:calc(var(--u)*.62) solid #9a5622;border-bottom:0;box-shadow:0 0 0 calc(var(--u)*.2) #ffd24a,0 0 0 calc(var(--u)*.34) #a8690a,inset 0 0 0 calc(var(--u)*.2) #ffe9a8,inset 0 calc(var(--u)*1.2) calc(var(--u)*3) rgba(120,160,70,.3)}
+/* màn ngang: bảng tên vẽ sẵn nằm đè lên góc trên phải của khung vòm, nên khoét khung ở đó cho bảng tên lộ ra như ở trước khung */
+@media (orientation:landscape){.kc-arch{-webkit-clip-path:polygon(-6% -6%,72.4% -6%,72.4% 18.7%,106% 18.7%,106% 106%,-6% 106%);clip-path:polygon(-6% -6%,72.4% -6%,72.4% 18.7%,106% 18.7%,106% 106%,-6% 106%)}}
+.kc-pod{position:absolute;box-sizing:border-box;left:11%;top:83%;width:26.2%;height:8.8%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#e0aa66 0%,#c48646 62%,#a96a30 100%);border:calc(var(--u)*.3) solid #ffd24a;box-shadow:0 0 0 calc(var(--u)*.14) #a8690a,0 calc(var(--u)*2.6) 0 calc(var(--u)*.1) #7c421a,0 calc(var(--u)*2.9) 0 calc(var(--u)*.3) #e0a52e,0 calc(var(--u)*4.4) calc(var(--u)*1.6) rgba(40,20,0,.45)}
+.kc-cv{position:absolute;left:9.4%;top:6%;width:30.6%;height:83.4%;touch-action:none;cursor:grab}
+.kc-prev,.kc-next{width:calc(var(--u)*12.6);height:calc(var(--u)*12.6);font-size:calc(var(--u)*4)}
+.kc-prev{left:10.4%;top:33%} .kc-next{left:34.75%;top:33%}
+.kc-next svg{transform:scaleX(-1)}
+.kc-panel{position:absolute;box-sizing:border-box;left:34.9%;top:45.4%;width:60.1%;height:33%;display:flex;flex-direction:column;gap:.34em;padding:.5em .55em .45em;border-radius:1.25em;font-size:calc(var(--u)*3.5);background:var(--k-wood);border:.13em solid #ffcf45;box-shadow:0 0 0 .05em #9a5f08,inset 0 .1em 0 rgba(255,255,255,.28),inset 0 -.14em .1em rgba(50,20,0,.4),0 .22em .5em rgba(35,18,0,.5)}
+.kc-tabs{display:flex;gap:.26em;flex:none}
+.kc-tab{flex:1 1 0;min-width:0;padding:.3em .1em .34em;border-radius:.62em;font-weight:800;font-size:.88em;line-height:1.05;white-space:nowrap;color:#ffe9b8;background:rgba(55,22,0,.38);border:.07em solid rgba(255,210,74,.4)}
+.kc-tab.on{color:#5a3210;background:linear-gradient(180deg,#fffaf0,#f5e1ac);border-color:#ffd24a;box-shadow:inset 0 -.1em 0 rgba(160,110,30,.3)}
+.kc-name{flex:none;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:1.5em}
+.kc-name b{padding:.08em .9em .14em;border-radius:99em;font-size:.98em;line-height:1.2;color:#5a3210;background:linear-gradient(180deg,#fffaf0,#f5e1ac);border:.08em solid #e2a82a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.kc-name .lf{width:1.05em;height:.7em;flex:none} .kc-name .lf.r{transform:scaleX(-1)}
+.kc-name .kc-dice{flex:none;margin-left:.2em;padding:.12em .7em .18em;border-radius:99em;font-weight:800;font-size:.84em;color:#fff3d0;background:rgba(55,22,0,.42);border:.07em solid rgba(255,210,74,.55)}
+.kc-opts{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:.42em;overflow-x:auto;overflow-y:hidden;padding:.12em .1em .2em;touch-action:pan-x;scrollbar-width:none}
+.kc-opts::-webkit-scrollbar{display:none}
+.kc-row{display:flex;align-items:center;gap:.36em;flex:none}
+.kc-th{flex:none;height:92%;aspect-ratio:1;box-sizing:border-box;padding:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fffbe8,#ecd9a2);border:.13em solid #e2a82a}
+.kc-th img{width:100%;height:100%;display:block}
+.kc-th.on{border-color:#fff3a0;box-shadow:0 0 0 .13em #ffcf3f,0 0 .7em .16em rgba(255,214,90,.95)}
+.kc-chip{flex:none;padding:.32em .8em .38em;border-radius:.7em;font-weight:800;font-size:.9em;line-height:1.1;white-space:nowrap;color:#5a3210;background:linear-gradient(180deg,#fffaf0,#f1dfb0);border:.08em solid #e3c88f}
+.kc-chip.on{color:#fff8e1;background:linear-gradient(180deg,#63c230,#2f8f1a);border-color:#ffd24a;text-shadow:0 .06em 0 #1b5a10}
+.kc-chip.s{font-size:.8em;padding:.24em .6em .3em}
+.kc-sw{flex:none;width:1.9em;height:1.9em;box-sizing:border-box;border-radius:50%;border:.12em solid rgba(255,244,210,.85);color:#5a3210;font-weight:800;line-height:1;background:#fff6dc}
+.kc-sw.on{box-shadow:0 0 0 .13em #ffcf3f,0 0 .5em .12em rgba(255,214,90,.9)}
+.kc-opts.col{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;overflow:hidden;gap:.26em}
+.kc-opts.col .kc-row{overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:.1em 0}
+.kc-opts.col .kc-row::-webkit-scrollbar{display:none}
+#kchar .kc-ok{left:43.4%;top:77.9%;width:26.7%;height:16.2%;font-size:calc(var(--u)*7.6)}
+@media (orientation:portrait){
+  #kstart .kbg{background-image:url(ui/start_p.webp)}
+  #kchar .kbg{background-image:url(ui/char_p.webp)}
+  .kst{width:calc(var(--sh)*.5628)}
+  #kstart .b1{left:17.55%;top:71.5%;width:64.2%;height:10.1%;font-size:calc(var(--u)*4.35)}
+  #kstart .b2{left:18.1%;top:81.7%;width:61.8%;height:9.1%;font-size:calc(var(--u)*4.35)}
+  #kstart .b3{left:31.9%;top:91.45%;width:33.8%;height:5.9%;font-size:calc(var(--u)*2.95)}
+  .ks-hi{top:67.4%;font-size:calc(var(--u)*2.05);max-width:72%}
+  .kc-arch{left:31%;top:9.2%;width:38%;height:37.6%;border-radius:50% 50% 0 0/30% 30% 0 0;border-width:calc(var(--u)*.5)}
+  .kc-pod{left:28.4%;top:43.3%;width:40.4%;height:4.7%;border-width:calc(var(--u)*.22);box-shadow:0 0 0 calc(var(--u)*.1) #a8690a,0 calc(var(--u)*1.5) 0 calc(var(--u)*.06) #7c421a,0 calc(var(--u)*1.72) 0 calc(var(--u)*.2) #e0a52e,0 calc(var(--u)*2.6) calc(var(--u)*1) rgba(40,20,0,.45)}
+  .kc-cv{left:24%;top:9.8%;width:52%;height:37.4%}
+  .kc-prev,.kc-next{width:calc(var(--u)*7.9);height:calc(var(--u)*7.9);font-size:calc(var(--u)*2.4)}
+  .kc-prev{left:20.2%;top:21.75%} .kc-next{left:65.7%;top:21.75%}
+  .kc-panel{left:21.6%;top:48%;width:57%;height:40.5%;font-size:calc(var(--u)*2.02);gap:.5em;padding:.6em .6em .55em}
+  .kc-tabs{flex-wrap:wrap} .kc-tab{flex:1 1 30%}
+  .kc-opts{flex-wrap:wrap;align-content:flex-start;justify-content:center;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;gap:.5em}
+  .kc-th{height:auto;width:calc((100% - 2.2em)/4)}
+  .kc-chip{flex:1 1 44%;text-align:center;white-space:normal;padding:.5em .4em .56em}
+  .kc-chip.s{flex:1 1 22%}
+  .kc-sw{width:2.1em;height:2.1em}
+  .kc-opts.col{flex-wrap:nowrap;overflow-y:auto;justify-content:flex-start;gap:.6em}
+  .kc-opts.col .kc-row{flex-wrap:wrap;justify-content:center;overflow:visible}
+  #kchar .kc-ok{left:23.8%;top:88.65%;width:52.3%;height:9.3%;font-size:calc(var(--u)*4.3)}
+}
+/* ---- màn trang trí kiot: giao diện phủ lên cảnh 3D thật, máy quay xoay quanh quầy của người chơi ---- */
+.kdeco{position:fixed;inset:0;z-index:4;pointer-events:none;font-family:var(--font-display);font-size:clamp(13px,3.7vmin,19px);color:#fff6dc;-webkit-user-select:none;user-select:none}
+.kdeco > *{position:absolute;pointer-events:auto}
+.kd-drag{inset:0;touch-action:none;cursor:grab}
+.kd-title{left:50%;top:calc(env(safe-area-inset-top,0px) + 1.25em);transform:translateX(-50%);font-size:1.5em}
+.kdeco .kback{font-size:1em}
+.kd-coins{right:calc(env(safe-area-inset-right,0px) + .6em);top:calc(env(safe-area-inset-top,0px) + .7em);display:flex;align-items:center;gap:.35em;padding:.16em .85em .2em .3em;border-radius:99em;font-weight:800;background:linear-gradient(180deg,#2c6a25,#17431a);border:.11em solid #ffd24a;box-shadow:0 0 0 .05em #9a5f08,0 .2em .5em rgba(20,40,10,.45)}
+.kd-coins svg{width:1.45em;height:1.45em}
+.kd-l,.kd-r{top:40%;width:3.3em;height:3.3em}
+.kd-l{left:calc(env(safe-area-inset-left,0px) + .6em)} .kd-r{right:calc(env(safe-area-inset-right,0px) + .6em)}
+.kd-r svg{transform:scaleX(-1)}
+.kd-tray{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4.5em);transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 1em);display:flex;gap:.5em;padding:.5em .55em;border-radius:1.25em;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(180deg,#fffaf0,#f4e1b0);border:.17em solid #e2a82a;box-shadow:0 0 0 .06em #a8690a,inset 0 0 0 .08em #fff6d8,0 .3em .8em rgba(35,18,0,.45)}
+.kd-tray::-webkit-scrollbar{display:none}
+.kd-it{position:relative;flex:none;box-sizing:border-box;width:4.7em;height:5.1em;padding:.1em 0 0;border-radius:.95em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.02em;color:#6b3a12;background:linear-gradient(180deg,#fffdf5,#f2e2ba);border:.12em solid #e3c88f}
+.kd-it svg{width:2.9em;height:2.9em;display:block}
+.kd-it small{display:flex;align-items:center;gap:.2em;font-size:.66em;font-weight:800;line-height:1.1;white-space:nowrap}
+.kd-it small svg{width:1.15em;height:1.15em}
+.kd-it.on{border-color:#ffcf3f;box-shadow:0 0 0 .13em #ffcf3f,0 0 .8em .14em rgba(255,214,90,.95)}
+.kd-it.sel{background:linear-gradient(180deg,#f3ffe6,#d6f0b4);border-color:#3fa61f}
+.kd-it.sel.on{border-color:#ffcf3f}
+.kd-info{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10.9em);transform:translateX(-50%);box-sizing:border-box;width:min(25em,calc(100vw - 1em));display:flex;align-items:center;gap:.7em;padding:.5em .6em .5em .9em;border-radius:1em;font-family:var(--font-body);background:linear-gradient(180deg,rgba(44,106,37,.96),rgba(23,67,26,.97));border:.11em solid #ffd24a;box-shadow:0 .3em .8em rgba(20,30,8,.45)}
+.kd-info div{flex:1;min-width:0;line-height:1.3;font-size:.86em}
+.kd-info div b{display:block;font-family:var(--font-display);font-size:1.2em}
+.kd-info .kb{flex:none;min-height:2.5em;font-size:.98em;padding:0 .9em}
+.kd-up{left:calc(env(safe-area-inset-left,0px) + .6em);bottom:calc(env(safe-area-inset-bottom,0px) + .8em);height:2.9em;font-size:1.02em;padding:0 1em}
+.kd-up small{display:block;font-size:.66em;font-weight:700;opacity:.95;margin-top:.1em}
+.kd-save{right:calc(env(safe-area-inset-right,0px) + .6em);bottom:calc(env(safe-area-inset-bottom,0px) + .8em);height:2.9em;font-size:1.2em;padding:0 1.5em}
+@media (orientation:landscape){
+  .kd-tray{bottom:calc(env(safe-area-inset-bottom,0px) + .55em);max-width:calc(100vw - 24em)}
+  .kd-info{left:calc(env(safe-area-inset-left,0px) + .6em);transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6.9em);width:min(21em,42vw)}
+  .kd-up{bottom:calc(env(safe-area-inset-bottom,0px) + .8em)}
+  .kd-l,.kd-r{top:36%}
+}
+body.kdeco-on #hud > :not(.toasts):not(.flash){display:none!important}
+body.kdeco-on #labels{display:none}
+body.kdeco-on .toasts{top:calc(env(safe-area-inset-top,0px) + 6.6rem);bottom:auto;flex-direction:column;z-index:5}
+/* ---- màn hình chính theo mẫu: bảng xanh lá đậm viền vàng, chữ kem; nút gỗ; ô xu xanh đậm có nút cộng xanh; bốn nút chính ở mép dưới ----
+   Đổi qua các biến màu sẵn có nên bố cục chốt ngày 25.12 (thông báo, nhiệm vụ, sự kiện, cột nút phải, nút tài khoản trên Vé Số) giữ nguyên;
+   nông trại vẫn dùng bộ kính nâu riêng của nó (body.farm đặt lại --panel). */
+:root{
+  --panel:linear-gradient(180deg,rgba(52,116,40,.84),rgba(23,67,26,.9));
+  --panel-solid:linear-gradient(180deg,rgba(44,104,37,.97),rgba(20,58,24,.98));
+  --edge:rgba(255,210,74,.92);
+  --gold:#ffdc62;--gold-deep:#e39a12;--ink-dim:#e6f0cf;
+}
+.quest,.event,.hunt,.ctx,.pill,.toast,.pinfo{text-shadow:0 1px 2px rgba(8,40,8,.7)}
+.pill,.quest,.event,.hunt,.ctx,.toast,.rotate,.sheet,.act{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 .35rem 1rem rgba(20,40,10,.32)}
+.pill{background:linear-gradient(180deg,#2e6d26,#17431a);border:.14rem solid #ffd24a;box-shadow:0 0 0 .06rem #9a5f08,inset 0 .1rem 0 rgba(255,255,255,.25),0 .25rem .6rem rgba(20,40,10,.4);color:#fff6dc}
+.plus{background:linear-gradient(180deg,#93e24c,#3fa61f);color:#fff;border:.1rem solid #ffe07a;box-shadow:inset 0 -.14rem 0 rgba(0,60,0,.35);text-shadow:0 .06rem 0 #1b5a10;box-sizing:border-box}
+.avatar{border:.24rem solid #ffd24a;box-shadow:0 0 0 .14rem #9a5f08,0 .3rem .6rem rgba(0,0,0,.35)}
+.pinfo{background:linear-gradient(90deg,rgba(23,67,26,.86),rgba(23,67,26,0))}
+.kstar{position:absolute;left:3.05rem;top:2.75rem;width:2.5rem;height:2.5rem;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 .12rem .1rem rgba(0,0,0,.4))}
+.kstar svg{position:absolute;inset:0;width:100%;height:100%}
+.kstar b{position:relative;top:.1rem;font-size:1.02rem;font-weight:800;line-height:1;color:#5a3210}
+.kstar b.w{font-size:.82rem}
+.profile{position:absolute}
+.pname .lv{display:none}
+.q-min{color:#fff3d0;background:rgba(255,236,170,.2)}
+.chip{background:linear-gradient(180deg,#ffe889,#ffc93c);border:.1rem solid #fff3b8;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);color:#3a2300;text-shadow:none}
+.gbtn{border:.1rem solid #fff0b0;box-shadow:0 0 0 .05rem #b9760a,inset 0 -.24rem 0 rgba(120,70,0,.25);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.gbtn.green{background:linear-gradient(180deg,#7ad23d,#2f8f1a);color:#fff8e1;border-color:#ffd24a;box-shadow:0 0 0 .05rem #a8690a,inset 0 -.24rem 0 rgba(10,60,8,.4);text-shadow:0 .07rem 0 #1b5a10,0 0 .1rem #1b5a10}
+.gbtn.blue{background:linear-gradient(180deg,#c17a36,#84451a);color:#fff3d0;border-color:#ffd24a;box-shadow:0 0 0 .05rem #a8690a,inset 0 -.24rem 0 rgba(50,20,0,.4);text-shadow:0 .07rem 0 #5a2c0c,0 0 .1rem #5a2c0c}
+.gbtn:disabled{background:#5d6b52;color:#d3dcc6;border-color:rgba(255,255,255,.25);box-shadow:none;text-shadow:none}
+.act{background:radial-gradient(circle at 50% 26%,rgba(214,146,74,.9),rgba(126,68,26,.9));border:.18rem solid #ffd24a;box-shadow:0 0 0 .07rem #9a5f08,inset 0 .12rem 0 rgba(255,255,255,.34),0 .25rem .6rem rgba(0,0,0,.35);color:#fff4d2}
+.act.on{background:radial-gradient(circle at 50% 26%,#8ada48,#2f8f1a);border-color:#fff3a0;color:#fff}
+.joy{background:radial-gradient(circle,rgba(255,244,210,.14),rgba(120,66,24,.4));border-color:rgba(255,210,74,.9)}
+.knob{background:radial-gradient(circle at 35% 30%,#ffeebe,#d6924a 48%,#8a4a1c)}
+.arw.u{border-bottom-color:rgba(255,244,210,.9)} .arw.d{border-top-color:rgba(255,244,210,.9)} .arw.l{border-right-color:rgba(255,244,210,.9)} .arw.r{border-left-color:rgba(255,244,210,.9)}
+.minimap canvas{border:.3rem solid #9a5622;box-shadow:0 0 0 .14rem #ffd24a,0 .3rem .6rem rgba(0,0,0,.35)}
+.mm-title{background:var(--k-wood);border:.1rem solid #ffcf45;color:#fff3d0;text-shadow:0 .08rem 0 #5a2c0c}
+.ticker{background:linear-gradient(90deg,rgba(23,67,26,.94),rgba(44,104,37,.82));border-bottom:.1rem solid rgba(255,210,74,.85)}
+.tk-seg{color:#ffeaa6}
+.tk-seg [data-open].chip{background:#ffdc62;color:#3a2300}
+.toast{background:linear-gradient(180deg,rgba(44,104,37,.95),rgba(23,67,26,.96))}
+.toast.gold{color:#fff0b0}
+.rotate{border-color:#ffd24a}
+/* bảng (modal): khung gỗ viền vàng, đầu bảng gỗ, thân xanh lá đậm */
+.modal{background:rgba(40,24,8,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{border:.24rem solid #9a5622;box-shadow:0 0 0 .12rem #ffd24a,0 0 0 .2rem #a8690a,0 1rem 3rem rgba(0,0,0,.5)}
+.sheet header{background:var(--k-wood);border-bottom:.14rem solid #ffd24a}
+.sheet h2{color:#fff3d0;text-shadow:var(--k-out-w)}
+.xbtn{background:radial-gradient(circle at 50% 28%,#d6924a,#9c5924 56%,#6f3a14);border:.08em solid #ffd24a;color:#fff4d2;line-height:1;font-size:1.7em;width:1.7em;height:1.7em;padding:0 0 .08em;font-family:system-ui,sans-serif;font-weight:800}
+.mbody h3{color:#ffe38a}
+.row,.qbox{background:rgba(255,255,255,.08);border-color:rgba(255,210,74,.28)}
+.field input{background:#fffdf6;color:#3a2410;border-color:#cfa765}
+.lk-top{background:linear-gradient(rgba(30,80,30,.96),rgba(30,80,30,.9))}
+.lk-chip.on{background:#3fa61f;border-color:#ffe07a}
+.qopt{background:rgba(20,58,24,.75);border-color:rgba(255,210,74,.5)}
+body.farm .pinfo{background:linear-gradient(90deg,rgba(66,38,16,.55),rgba(66,38,16,.06))}
+/* bốn nút chính: Bản đồ, Kho, Nhiệm vụ, Cửa hàng */
+.kdock{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + .5rem);transform:translateX(-50%);display:flex;gap:.55rem;align-items:flex-end}
+#hud > .kdock{pointer-events:none}
+.kdock button{pointer-events:auto;position:relative;flex:none;width:7.4rem;height:2.9rem;margin-top:2.5rem;padding:.25rem 0 0;border-radius:99rem;font-size:1.2rem;font-weight:800;line-height:1;white-space:nowrap;color:#fff8e1;background:linear-gradient(180deg,#78d23c 0%,#4eb126 36%,#2f8f1a 62%,#2a8418 100%);border:.16rem solid #ffd24a;box-shadow:0 0 0 .07rem #a8690a,inset 0 -.22rem .1rem rgba(10,60,8,.5),0 .2rem 0 .02rem #174f10,0 .4rem .5rem rgba(35,18,0,.4);text-shadow:.06rem 0 0 #1b5a10,-.06rem 0 0 #1b5a10,0 .06rem 0 #1b5a10,0 -.06rem 0 #1b5a10,0 .12rem 0 #14470d}
+.kdock button svg{position:absolute;left:50%;bottom:1.75rem;width:3.7rem;height:3.25rem;transform:translateX(-50%);filter:drop-shadow(0 .14rem .1rem rgba(0,0,0,.35))}
+.kdock button:active{transform:translateY(.1rem);filter:brightness(.94)}
+.kdock .dot{top:-.3rem;right:.5rem}
+.menu .mbtn[data-open="hunt"],.menu .mbtn[data-open="shop"],#btnBag{display:none}
+@media (max-aspect-ratio: 1/1){
+  .kdock{gap:.45rem}
+  .kdock button{width:calc((100vw - 2.6rem)/4);max-width:9.6rem}
+  .joy{bottom:calc(env(safe-area-inset-bottom,0px) + 7rem)}
+  .actions{bottom:calc(env(safe-area-inset-bottom,0px) + 6.8rem)}
+  .lstack{max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 9.4rem - 18rem)}
+  .toasts{bottom:calc(env(safe-area-inset-bottom,0px) + 18.8rem)}
+}
+@media (min-aspect-ratio: 1/1){
+  /* màn ngang: bốn nút nằm giữa cần điều khiển (tới 28rem từ mép trái) và hàng nút hành động (tối đa 4 nút, 26.6rem từ mép phải) */
+  .kdock{left:calc(28rem + (100vw - 54.6rem)/2 + env(safe-area-inset-left,0px)/2 - env(safe-area-inset-right,0px)/2);gap:.5rem}
+  .kdock button{width:min(7.4rem,calc((100vw - 57rem)/4))}
+  .lstack > .ctx{bottom:calc(env(safe-area-inset-bottom,0px) + 6.6rem);max-height:40vh}
+}
+/* màn ngang hẹp (điện thoại nhỏ): không đủ chỗ cho chữ, bốn nút chỉ còn hình */
+@media (min-aspect-ratio: 1/1) and (max-width: 800px){
+  .kdock{gap:.3rem}
+  .kdock button{width:calc((100vw - 55.6rem)/4);min-width:3rem;height:1.3rem;margin-top:2.6rem;padding:0;font-size:0;border-width:.12rem}
+  .kdock button svg{bottom:.2rem;width:3.1rem;height:2.75rem}
+}
+/* KIOT-UI-CSS:END */
 </style>
 
 <canvas id="cv" aria-label="Quảng trường Lâm Viên 3D"></canvas>
@@ -385,6 +621,75 @@ body.xmas .avatar{border-color:#fff;box-shadow:0 0 0 .2rem #b01e26,0 .3rem .6rem
     <small class="kl-src" id="loadSrc" hidden>Dữ liệu bản đồ © OpenStreetMap contributors</small>
   </div>
 </section>
+<!-- KIOT-UI-HTML:BEGIN -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="k-leaf" viewBox="0 0 40 26"><path d="M1.5 14C7 3 21 .5 38.5 4.5 35 17 23 25.5 8 21.5c-3.4-1-5.6-3.6-6.5-7.5z" fill="#86d443"/><path d="M1.5 14C12 13.5 25 10 38.5 4.5 35 17 23 25.5 8 21.5c-3.4-1-5.6-3.6-6.5-7.5z" fill="#4faa27"/><path d="M4 14.2c10.500-1 21.500-4 32.500-8.700" stroke="#2c7a17" stroke-width="1.300" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="k-flower" viewBox="0 0 40 40"><g fill="#ffd23c" stroke="#d08a08" stroke-width="1.200"><ellipse cx="20" cy="8.500" rx="6" ry="8"/><ellipse cx="20" cy="8.500" rx="6" ry="8" transform="rotate(72 20 20)"/><ellipse cx="20" cy="8.500" rx="6" ry="8" transform="rotate(144 20 20)"/><ellipse cx="20" cy="8.500" rx="6" ry="8" transform="rotate(216 20 20)"/><ellipse cx="20" cy="8.500" rx="6" ry="8" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="5.200" fill="#f08a1c" stroke="#b55f06" stroke-width="1.200"/></symbol>
+  <symbol id="k-back" viewBox="0 0 40 40"><path d="M21 8 7 20l14 12v-7h12V15H21z" fill="#fff4d2" stroke="#6b3a12" stroke-width="2.400" stroke-linejoin="round"/></symbol>
+  <symbol id="k-tri" viewBox="0 0 40 40"><path d="M27 6 9 20l18 14z" fill="#ffd23c" stroke="#b9760a" stroke-width="2.600" stroke-linejoin="round"/><path d="M24.500 11.500 13.500 20" stroke="#fff3b0" stroke-width="2.400" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="k-coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffcf3a" stroke="#b9760a" stroke-width="2.400"/><circle cx="20" cy="20" r="11.500" fill="none" stroke="#e79d12" stroke-width="2.400"/><path d="M12 10.500a14 14 0 0 1 9-4" stroke="#fff6c0" stroke-width="2.400" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="k-star" viewBox="0 0 40 40"><path d="M20 2.500 25.300 14l12.200 1.500-9 8.600 2.300 12.400L20 30.300 9.200 36.500l2.300-12.400-9-8.600L14.700 14z" fill="#ffd23c" stroke="#b9760a" stroke-width="2.400" stroke-linejoin="round"/></symbol>
+  <symbol id="k-ic-map" viewBox="0 0 64 56"><path d="M4 16 22 9l20 7 18-7v34l-18 7-20-7-18 7z" fill="#bfe58a" stroke="#3f7a1e" stroke-width="2.600" stroke-linejoin="round"/><path d="M22 9v34M42 16v34" stroke="#3f7a1e" stroke-width="2.200"/><path d="M4 30c8-6 12 4 18-2s10 8 20 2 12-8 18-4" stroke="#6cb0e6" stroke-width="3.400" fill="none" opacity=".9"/><path d="M32 2c-7.200 0-12.500 5.300-12.500 12 0 8.700 12.500 19 12.500 19s12.500-10.300 12.500-19c0-6.700-5.300-12-12.500-12z" fill="#ef4a3c" stroke="#96190f" stroke-width="2.400"/><circle cx="32" cy="14" r="4.600" fill="#fff4e6"/></symbol>
+  <symbol id="k-ic-box" viewBox="0 0 64 56"><g stroke="#8a5a22" stroke-width="2.400" stroke-linejoin="round"><path d="M19 4h26v20H19z" fill="#e9bd7c"/><path d="M19 4h26v6H19z" fill="#d7a35c"/><path d="M4 28h28v24H4z" fill="#e9bd7c"/><path d="M4 28h28v7H4z" fill="#d7a35c"/><path d="M32 28h28v24H32z" fill="#f0c98a"/><path d="M32 28h28v7H32z" fill="#deae68"/></g><path d="M29 4v9h6V4M15 28v10h6V28M43 28v10h6V28" fill="#f7e2b4" stroke="#8a5a22" stroke-width="1.800"/><path d="M40 44c3-5 8-5 11-1-3 5-8 5-11 1z" fill="#5fae2c"/></symbol>
+  <symbol id="k-ic-task" viewBox="0 0 64 56"><rect x="8" y="7" width="38" height="46" rx="5" fill="#c98a45" stroke="#7a4514" stroke-width="2.600"/><rect x="13" y="13" width="28" height="35" rx="2.500" fill="#fffaf0" stroke="#b99b6b" stroke-width="1.400"/><rect x="19" y="2.500" width="16" height="10" rx="3.500" fill="#e9c98a" stroke="#7a4514" stroke-width="2.400"/><path d="m16.500 22 2.800 2.800 4.800-5.400M16.500 32l2.800 2.800 4.800-5.400" stroke="#3f9a1e" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22.500h9M28 32.500h9M17 42h20" stroke="#b6a688" stroke-width="2.400" stroke-linecap="round"/><g transform="rotate(38 47 36)"><rect x="43.500" y="17" width="8" height="27" rx="1.500" fill="#ef4a3c" stroke="#96190f" stroke-width="2"/><path d="M43.500 44h8l-4 8z" fill="#f7d9a8" stroke="#96190f" stroke-width="2" stroke-linejoin="round"/><rect x="43.500" y="17" width="8" height="5" fill="#f4a0a0" stroke="#96190f" stroke-width="2"/></g></symbol>
+  <symbol id="k-ic-shop" viewBox="0 0 64 56"><rect x="9" y="24" width="46" height="28" rx="2.500" fill="#f4dcae" stroke="#8a5a22" stroke-width="2.600"/><rect x="15" y="31" width="13" height="13" rx="1.500" fill="#ffd95a" stroke="#8a5a22" stroke-width="2"/><rect x="36" y="31" width="13" height="21" rx="1.500" fill="#ffd95a" stroke="#8a5a22" stroke-width="2"/><path d="M21.500 31v13M15 37.500h13" stroke="#8a5a22" stroke-width="1.600"/><path d="M5 12h54l3 12c0 4-3.800 6.500-7.700 6.500S47 28 47 24c0 4-3.600 6.500-7.500 6.500S32 28 32 24c0 4-3.600 6.500-7.500 6.500S17 28 17 24c0 4-3.400 6.500-7.300 6.500S2 28 2 24z" fill="#ef4a3c" stroke="#96190f" stroke-width="2.400" stroke-linejoin="round"/><path d="M17 12v12M32 12v12M47 12v12" stroke="#96190f" stroke-width="2"/><path d="M17 12h15v12c0 4-3.600 6.500-7.500 6.500S17 28 17 24zM47 12h12l3 12c0 4-3.800 6.500-7.700 6.500S47 28 47 24z" fill="#fff4e6" stroke="#96190f" stroke-width="2.400" stroke-linejoin="round"/><rect x="9" y="5" width="46" height="8" rx="3" fill="#b9652a" stroke="#6b3a12" stroke-width="2.400"/></symbol>
+</defs></svg>
+
+<section class="kscr" id="kstart" aria-label="KIOT DalatEvent" hidden>
+  <div class="kbg"></div>
+  <div class="kst" id="kstStart">
+    <picture><source media="(orientation: portrait)" data-srcset="ui/start_p.webp"><img data-src="ui/start_l.webp" alt="KIOT DalatEvent: anh bán cà phê và cô gái ôm hoa cẩm tú cầu ở Quảng trường Lâm Viên" draggable="false"></picture>
+    <button class="kb green lf2 b1" id="ksB1"><svg class="lf"><use href="#k-leaf"/></svg><span></span><svg class="lf r"><use href="#k-leaf"/></svg></button>
+    <button class="kb cream lf2 b2" id="ksB2"><svg class="lf"><use href="#k-leaf"/></svg><span></span><svg class="lf r"><use href="#k-leaf"/></svg></button>
+    <button class="kb green b3" id="ksB3"><span></span></button>
+    <p class="ks-hi" id="ksHi" hidden></p>
+  </div>
+  <div class="kscrim" id="ksAuth" hidden>
+    <form class="kcard" id="ksForm" autocomplete="on" novalidate>
+      <div class="kboard"><svg class="fl"><use href="#k-flower"/></svg><h2 id="ksTitle">Đăng nhập</h2></div>
+      <button type="button" class="kround kx" id="ksX" aria-label="Đóng">×</button>
+      <label class="kfield"><span>Email</span><input id="ksEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+      <label class="kfield"><span id="ksPassLbl">Mật khẩu</span><input id="ksPass" type="password" autocomplete="current-password"></label>
+      <p class="kmsg" id="ksMsg" role="status" aria-live="polite"></p>
+      <button type="submit" class="kb green wide" id="ksGo"><span>Đăng nhập</span></button>
+      <button type="button" class="kb cream wide" id="ksGoogle"><span>Dùng tài khoản Google</span></button>
+      <div class="klinks"><button type="button" id="ksSwap">Chưa có tài khoản? Đăng ký</button><button type="button" id="ksForgot">Quên mật khẩu</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="kscr" id="kchar" aria-label="Chọn nhân vật" hidden>
+  <div class="kbg"></div>
+  <div class="kst" id="kstChar">
+    <picture><source media="(orientation: portrait)" data-srcset="ui/char_p.webp"><img data-src="ui/char_l.webp" alt="" draggable="false"></picture>
+    <div class="kc-arch"></div>
+    <div class="kc-pod"></div>
+    <canvas class="kc-cv" id="kcCv" aria-label="Nhân vật đang chọn, kéo ngang để xoay"></canvas>
+    <button class="kround kc-prev" id="kcPrev" aria-label="Trang phục trước"><svg><use href="#k-tri"/></svg></button>
+    <button class="kround kc-next" id="kcNext" aria-label="Trang phục sau"><svg><use href="#k-tri"/></svg></button>
+    <div class="kc-panel">
+      <div class="kc-tabs" id="kcTabs" role="tablist"></div>
+      <div class="kc-name"><svg class="lf"><use href="#k-leaf"/></svg><b id="kcName"></b><svg class="lf r"><use href="#k-leaf"/></svg><button class="kc-dice" data-kc="rand">Ngẫu nhiên</button></div>
+      <div class="kc-opts" id="kcOpts"></div>
+    </div>
+    <button class="kb green lf2 kc-ok" id="kcOk"><svg class="lf"><use href="#k-leaf"/></svg><span></span><svg class="lf r"><use href="#k-leaf"/></svg></button>
+  </div>
+  <button class="kround kback" id="kcBack" aria-label="Quay lại"><svg><use href="#k-back"/></svg></button>
+</section>
+
+<section class="kdeco" id="kdeco" aria-label="Trang trí kiot" hidden>
+  <div class="kd-drag" id="kdDrag"></div>
+  <div class="kboard kd-title"><svg class="fl"><use href="#k-flower"/></svg><h2 id="kdTitle">Trang trí kiot</h2></div>
+  <button class="kround kback" id="kdBack" aria-label="Quay lại"><svg><use href="#k-back"/></svg></button>
+  <div class="kd-coins"><svg><use href="#k-coin"/></svg><b id="kdCoins">0</b></div>
+  <button class="kround kd-l" id="kdL" aria-label="Xoay sang trái"><svg><use href="#k-tri"/></svg></button>
+  <button class="kround kd-r" id="kdR" aria-label="Xoay sang phải"><svg><use href="#k-tri"/></svg></button>
+  <div class="kd-info" id="kdInfo" hidden></div>
+  <div class="kd-tray" id="kdTray"></div>
+  <button class="kb wood kd-up" id="kdUp"><span></span></button>
+  <button class="kb green kd-save" id="kdSave"><span>Lưu</span></button>
+</section>
+<!-- KIOT-UI-HTML:END -->
 <div id="hud">
   <button class="profile" id="btnProfile" aria-label="Hồ sơ và cài đặt">
     <div class="avatar">
@@ -549,6 +854,14 @@ window.FB_READY = (function(){
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+/* KIOT-UI-STATE:BEGIN */
+/* trạng thái của khối KIOT-UI (màn mở đầu KS, màn chọn nhân vật KC, màn trang trí kiot KD): khai báo sớm vì updateCamera, fbInit… dùng tới trước khi khối chính chạy */
+const KUI_NC = /[?&]nc=/.test(location.search);
+const kuiSess = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+const KS = { on:false, mode:'login', entering:false, busy:false };
+const KC = { on:false, from:'', look:null, tab:'body', ctab:'top', r:null, sc:null, cam:null, ch:null, raf:0, yaw:0.35, drag:null, th:{}, thKey:'' };
+const KD = { on:false, kind:'', d:null, b:null, tx:0, ty:0, tz:0, face:0, yaw:0, yawT:0, pitch:0.36, dist:10, drop:0, sel:null, drag:null };
+/* KIOT-UI-STATE:END */
 const MAP = window.MAP_ID || 'lv';   /* lv: Quảng trường Lâm Viên · cho: Chợ Đà Lạt – Khu Hòa Bình · ho: một vòng Hồ Xuân Hương · farm: Nông trại trong mơ */
 const MAPS = [{ id:'lv', url:'index.html', name:'Quảng trường Lâm Viên' }, { id:'cho', url:'index.html?map=cho', name:'Chợ Đà Lạt · Khu Hòa Bình' }, { id:'ho', url:'index.html?map=ho', name:'Hồ Xuân Hương' }, { id:'farm', url:'index.html?map=farm', name:'Nông trại trong mơ' }];
 const MAP_NAME = (MAPS.find(m => m.id === MAP) || MAPS[0]).name, BIGMAP = MAP === 'ho', FARM = MAP === 'farm';   /* BIGMAP: bản đồ rộng gần 2 km, cần chia cụm và giới hạn tầm vẽ · FARM: đang ở map nông trại */
@@ -884,26 +1197,27 @@ function fbInit(){
   CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này';
   fbAuth.onAuthStateChanged(user => {
     if (user) fbAttach(user);
-    else { onlineStop(); payoutsStart(null); CLOUD.ref = null; CLOUD.lastKey = ''; CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này'; updateHud(); if (!$('modal').hidden && (modalType === 'settings' || modalType === 'account')) renderModal(); }
+    else { onlineStop(); payoutsStart(null); CLOUD.ref = null; CLOUD.lastKey = ''; CLOUD.status = 'Chưa đăng nhập: tiến trình chỉ lưu trên máy này'; updateHud(); if (!$('modal').hidden && (modalType === 'settings' || modalType === 'account')) renderModal(); ksAuth(null); }
   });
-  updateHud();
+  updateHud(); ksPaint();
 }
 async function fbAttach(user){
   const ref = fbDb.collection('saves').doc(user.uid);
   let snap = null;
   try { snap = await withTimeout(ref.get(), 10000); }
-  catch(e){ CLOUD.status = 'Không kết nối được tài khoản (' + ((e && (e.code || e.message)) || 'lỗi') + ')'; updateHud(); return; }
+  catch(e){ CLOUD.status = 'Không kết nối được tài khoản (' + ((e && (e.code || e.message)) || 'lỗi') + ')'; updateHud(); ksAuth(user); return; }
   CLOUD.ref = ref;
   const cloud = snap && snap.exists ? snap.data() : null;
   if (cloudWins(cloud)){
     CLOUD.adopting = true;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(cloud.state)); } catch(e){}
+    if (KS.entering) kuiSess('kiotIn', '1');      /* vừa đăng nhập ở màn mở đầu: tải lại xong vào thẳng game */
     location.reload(); return;
   }
-  CLOUD.status = 'Đã đăng nhập: ' + (user.displayName || 'tài khoản Google');
+  CLOUD.status = 'Đã đăng nhập: ' + (user.displayName || user.email || 'tài khoản Google');
   onlineStart(user); payoutsStart(user);
   CLOUD.lastKey = '';
-  cloudPush(); updateHud();
+  cloudPush(); updateHud(); ksAuth(user);
   if (!$('modal').hidden && (modalType === 'settings' || modalType === 'account')) renderModal();
 }
 function fbLogin(){
@@ -1668,7 +1982,7 @@ function loadModel(){
       /* vẽ thử một khung hình sau màn hình tải: biên dịch shader, đẩy lưới và ảnh chất liệu lên card đồ họa, để lúc vào chơi không bị khựng */
       .then(() => { try { updateCamera(0, true); renderer.compile(scene, camera); renderScene(0); } catch (e) { console.warn('warm', e); }
         LOAD.done('scene'); document.body.dataset.full = '1'; LOAD.finish();
-        if (NV.ready && !S.flags.look && !modalType && !/[?&]nc=/.test(location.search)){ S.flags.look = 1; openModal('look'); } });
+        if (NV.ready && !S.flags.look && !modalType && !KUI_NC && !KS.on) kcOpen('first'); });      /* người mới mà không qua màn mở đầu (đổi bản đồ trong cùng phiên): chọn nhân vật */
   }).catch(e => { console.warn(e); LOAD.fail('Không tải được bản đồ. Hãy kiểm tra mạng rồi tải lại trang.'); document.body.dataset.error = String(e); });
 }
 if (THREE.GLTFLoader) loadModel(); else LOAD.fail('Không tải được bộ nạp mô hình 3D. Hãy tải lại trang.');
@@ -4925,6 +5239,7 @@ function desiredCam(out){
   return out;
 }
 function updateCamera(dt, snap){
+  if (KD.on){ kdCamera(dt, snap); return; }      /* màn trang trí kiot: máy quay xoay quanh quầy */
   desiredCam(camTgt);
   if (snap) camPos.copy(camTgt); else camPos.lerp(camTgt, 1 - Math.pow(0.0005, dt));
   camera.position.copy(camPos); camera.lookAt(P.x, P.y + 2.0, P.z);
@@ -5755,7 +6070,7 @@ function welfareReady(){ return S.lastDaily !== dateKey() || S.onlineAcc >= 300;
 let modalTick = null;
 function updateHud(){
   lottoSettle();
-  setText('hLv', 'Lv.' + S.level); setText('hName', S.name);
+  setText('hLv', 'Lv.' + S.level); setText('hName', S.name); { const hs = $('hStar'); if (hs && hs.textContent !== String(S.level)){ hs.textContent = S.level; hs.classList.toggle('w', S.level > 9); } }
   setWidth('hSta', P.sta / 100); setWidth('hXp', S.exp / expNeed(S.level));
   setText('hCoins', fmt(S.coins)); setText('hGems', fmt(S.gems));
   const FQS = FARM ? farmS() : null, q = FARM ? FQ[FQS.q] : QUESTS[S.quest], qEl = $('quest');
@@ -5872,8 +6187,8 @@ $('cBtns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
   if (a && a.indexOf('rd') === 0){ rideAct(a); updateHud(); updateCtx(); return; }
   if (FARM && !nearId && a && a.indexOf('fm') === 0){ farmCtxAct(a); updateHud(); updateCtx(); return; }
-  if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') rentBooth(); else if (a === 'auctopen'){ BO.auId = nearBooth && nearBooth.id; BO.bidDraft = 0; openModal('auct'); } else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') openModal('bdeco'); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
-  if (a === 'serve') serveNow(nearId); else if (a === 'restock') restock(nearId); else if (a === 'upgrade') upgrade(nearId); else if (a === 'buy') buyStall(nearId); else if (a === 'staff') hireStaff(nearId); else if (a === 'deco'){ decoId = nearId; dcDraft = null; openModal('deco'); }
+  if (!nearId){ if (a === 'lottobuy') lottoBuy(); else if (a === 'openveso') openModal('veso'); else if (a === 'boothvisit') visitBooth(); else if (a === 'boothbuy') rentBooth(); else if (a === 'auctopen'){ BO.auId = nearBooth && nearBooth.id; BO.bidDraft = 0; openModal('auct'); } else if (a === 'boothname') openModal('brand'); else if (a === 'boothmod'){ BO.modId = nearBooth && nearBooth.id; openModal('mod'); } else if (a === 'boothdeco') kdOpenBooth(); else if (a === 'songs') openModal('songs'); else if (a === 'dance'){ danceStart(); return; } else if (a === 'cheer') cheerStage(); updateHud(); updateCtx(); return; }
+  if (a === 'serve') serveNow(nearId); else if (a === 'restock') restock(nearId); else if (a === 'upgrade') upgrade(nearId); else if (a === 'buy') buyStall(nearId); else if (a === 'staff') hireStaff(nearId); else if (a === 'deco'){ kdOpenStall(nearId); }
   updateHud(); updateCtx();
 });
 $('qGo').addEventListener('click', () => {
@@ -5888,9 +6203,9 @@ $('qGo').addEventListener('click', () => {
 
 /* ================= Hộp thoại ================= */
 let modalType = null, resetAsk = false;
-const TITLES = { look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', auct:'Đấu Giá Gian Hàng', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Túi Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
+const TITLES = { map:'Bản Đồ', look:'Nhân Vật Của Bạn', farm:'Nông Trại Trong Mơ', seed:'Chọn Hạt Giống', mod:'Báo Cáo · Chặn', players:'Người Chơi', songs:'Danh Sách Bài Hát', bdeco:'Trang Trí Gian Hàng', quay:'Quầy Hàng Của Tôi', deco:'Trang Trí Quầy', brand:'Thương Hiệu Của Bạn', auct:'Đấu Giá Gian Hàng', dovui:'Đố Vui Đà Lạt', veso:'Vé Số Đà Lạt', board:'Bảng Xếp Hạng', hunt:'Nhiệm Vụ · Sổ Tay', achv:'Thành Tựu', welfare:'Phúc Lợi', shop:'Cửa Hàng', settings:'Cài Đặt', account:'Tài Khoản', bag:'Kho Đồ', event:'Sự Kiện Hấp Dẫn', quiz:'Câu Đố Địa Danh', photo:'Ảnh Bưu Thiếp' };
 function openModal(type){ modalType = type; resetAsk = false; $('mTitle').textContent = TITLES[type]; $('modal').hidden = false; renderModal(); }
-function closeModal(){ if (modalType === 'look') lookViewOff(); $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
+function closeModal(){ if (modalType === 'look') lookViewOff(); $('modal').hidden = true; modalType = null; modalTick = null; quizRes = null; save(); if (KD.on) kdPaint(); if (pendingQuiz.length) setTimeout(() => { if (!modalType && pendingQuiz.length) openQuiz(pendingQuiz.shift()); }, 350); }
 /* ===== Chọn ngoại hình nhân vật: trang phục, tóc, mũ, phụ kiện, màu. Xem thử bằng một khung 3D riêng trong bảng chọn ===== */
 const LK = { tab:'body', ctab:'top', look:null, r:null, raf:0, ch:null, yaw:0.35, drag:null };
 const LK_TABS = [['body', 'Trang phục'], ['hair', 'Tóc'], ['hat', 'Mũ'], ['acc', 'Phụ kiện'], ['color', 'Màu']];
@@ -6038,6 +6353,8 @@ function renderModal(){
     h += seedRender();
   } else if (modalType === 'songs'){
     h += songsRender();
+  } else if (modalType === 'map'){
+    h += mapRender();
   } else if (modalType === 'bdeco'){
     h += bdRender();
   } else if (modalType === 'quay'){
@@ -6088,7 +6405,7 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'emaillogin'){ fbSignIn(); }
   else if (a === 'emailreset'){ fbReset(); }
   else if (a === 'shop'){ const it = SHOP.find(s => s.id === id); if (it.can && !it.can()){ toast('Bạn cần có ít nhất một quầy.', 'bad'); } else if (S.gems < it.g){ toast(`Cần ${it.g} kim cương. Nhận thêm ở Phúc Lợi và Thành Tựu.`, 'bad'); sfx('bad'); } else { S.gems -= it.g; it.buy(); toast('Đã dùng ' + it.t, 'gold'); sfx('buy'); } }
-  else if (a === 'lookopen'){ openModal('look'); return; }
+  else if (a === 'lookopen'){ closeModal(); kcOpen('game'); return; }
   else if (a.slice(0, 2) === 'lk'){ lookAct(a, id || ''); if (modalType === 'look') renderModal(); return; }
   else if (a === 'sky'){ skyToggle(); }
   else if (a === 'sound'){ S.sound = !S.sound; if (S.sound) sfx('coin'); bgmSync(); }
@@ -6102,14 +6419,15 @@ $('mBody').addEventListener('click', e => {
   else if (a === 'quiz'){ openQuiz(+id); }
   else if (a === 'qa'){ if (!quizRes){ const [qi, qo] = id.split('-').map(Number); const ok = STAMP_QUIZ[qi].ok === qo, r = ok ? { coins:1500, exp:15 } : { coins:300, exp:5 }; S.quiz[qi] = ok ? 1 : 0; quizRes = { ok, r }; give(r); toast(ok ? 'Đúng rồi! +' + rewardText(r) : 'Chưa đúng, vẫn nhận thưởng an ủi: +' + rewardText(r), ok ? 'gold' : ''); sfx(ok ? 'level' : 'coin'); if (ok) fxConfetti(28); fxFly(null, r.coins, 'coin'); } }
   else if (a.indexOf('fm') === 0){ if (farmModalAct(a, id)) return; }
-  else if (a === 'dcopen'){ decoId = id; dcDraft = null; openModal('deco'); return; }
+  else if (a === 'dcopen'){ closeModal(); kdOpenStall(id); return; }
+  else if (a === 'mapgo'){ const m = MAPS.find(x => x.id === id); closeModal(); if (m && m.id !== MAP) portalGo(m); return; }
   else if (a === 'dcback'){ openModal('quay'); return; }
   else if (a === 'qbuy'){ buyStall(id); }
   else if (a === 'dcu' || a === 'dcs' || a === 'dca' || a === 'dcname'){ dcAct(a, id); }
   else if (a === 'sq' || a === 'sn'){ songReq(a, id); }
   else if (a === 'bdbuy' || a === 'bdtog'){ bdAct(a, id); }
   else if (a === 'bdname'){ openModal('brand'); return; }
-  else if (a === 'bdopen'){ BO.draft = null; openModal('bdeco'); return; }
+  else if (a === 'bdopen'){ closeModal(); kdOpenBooth(); return; }
   else if (a === 'brandsave'){ saveBrand(); return; }
   else if (a === 'auctsel'){ BO.auId = id; BO.bidDraft = 0; }
   else if (a === 'bidset'){ BO.bidDraft = +id || 0; }
@@ -6220,7 +6538,7 @@ window.FB_READY.then(cloudInit);
 /* minigame.js (ném lon ở Chợ, đua xe đẩy ở Hồ) dùng các hàm này */
 window.__mg = { MAP_ID, scene, camera, renderer, renderScene, blocked, hAt, J, keys, sfx, toast, fxBanner, fxFly, fxConfetti, fmt, rewardText, dateKey, updateHud,
   getYaw:() => yaw, setYaw:v => { yaw = v; }, getPitch:() => pitch, setPitch:v => { pitch = v; }, setDist:v => { camDist = v; }, resize:() => resize(), modalOpen:() => !!modalType, playerMesh:() => playerMesh };
-window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, bidHoldsResolve, bidHeld, BID_FEE, boothsStart, boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
+window.__game = { XM_TREE:() => XMAS_TREE, RIDE_API:{ state:() => ({ kind:RIDE.kind, v:RIDE.v, lake:RIDE.lakeCells, sites:RIDE.sites.length, dock:RIDE.dock && RIDE.dock.id, rent:RIDE.rent && RIDE.rent.id, near:RIDE.near && RIDE.near.id }), start:(k, i, free) => rideStart(k, k === 'boat' ? WORLD.docks[i || 0] : WORLD.rents[i || 0], free), stop:s => rideStop(s), boatOk, step:rideStep, tick:rideTick, go:(x, z) => { setGoto(x, z); return P.goto ? 1 + P.goto.path.length : 0; }, goto:() => P.goto && { x:P.goto.x, z:P.goto.z, n:P.goto.path.length }, pos:() => ({ x:P.x, z:P.z, y:P.y, h:P.h, ang:P.ang }) }, NV_API:{ look:() => S.look, set:c => { S.look = c; setAvatar(); }, auto:() => NV_AUTO.length, free:() => NV_FREE.length, people:() => people.length, nvPeople:() => people.filter(p => p.mesh.userData.nv).length, stats:() => NV.stats(), emote:pEmote, onlineLook:(id, o) => { const L = onlineLook({ id, d:{ o } }); return typeof L === 'string' ? L : NV.encode(L) + (L.c ? JSON.stringify(L.c) : ''); }, vendor:id => NV.encode(vendorLook(byId[id])) }, FARM_API:{ S:farmS, tick:farmTick, plant:farmPlant, water:farmWater, fert:farmFert, bug:farmBugOff, harvest:farmHarvest, stockAll:farmStockAll, take:farmTake, orders:farmOrders, orderGive:farmOrderGive, levelUp:farmLevelUp, build:farmBuild, FV, CROPS, FQ, grow:farmGrow, left:farmLeft, ripe:farmRipe, near:() => FV.near, ctxAct:farmCtxAct, alert:farmAlert }, sell, DECOR, locationName, blockPlayer, unblockPlayer, reportBooth, boothsApply, onlineUpsert, ON, openModal, deckAt, DECKS, DPATH, cam:() => [camera.position.x, camera.position.y, camera.position.z], desiredCam, place:(x, z, u) => { P.x = x; P.z = z; P.goto = null; if (u !== undefined){ P.up = true; P.gy = u; P.h = u; P.sx = x; P.sz = z; } }, items, S:() => S, P, model:() => model, byId:(id)=>items.find(x=>x.id===id), ready:() => !!model, groundAt, hAt, topAt, NAV, PROPS, WORLD, stepOk, movePlayer, setGoto, STALLS, RT, st, buyStall, serveNow, restock, upgrade, lottoBuy, openModal, closeModal, update, items:() => items, give, save, hud:() => { updateHud(); updateCtx(); }, info:() => renderer.info.render, dist:v => { camDist = v; }, myOwned, myKiosk, DANCE, danceStart, danceKey, danceHit, danceEnd, danceBeat, danceUpdate, skyToggle, dayK, SQ, songState:() => ({ idx:songIdx, reqd:songReqd, plays:songPlays }), songNext, buildStall, ROUTE_VEH, ROUTES, cartSpotOk, BO, BOWN, buyBooth:rentBooth, rentBooth, placeBid, bidHoldsResolve, bidHeld, BID_FEE, boothsStart, KS, KC, KD, ksShow:() => ksShow(), ksClose:() => ksClose(), ksPaint:() => ksPaint(), kcOpen:f => kcOpen(f), kcOk:() => kcOk(), kcBack:() => kcBack(), kdOpenStall:id => kdOpenStall(id), kdOpenBooth:() => kdOpenBooth(), kdClose:() => kdClose(), boothsApply, boothSt, minBid, boothSettle, srvNow, LEASE_MS, AUCT_MS, LEASE_LEGACY, setNearBooth:b => { nearBooth = b; }, CUR_EVENT, myBooth, dvCards, dvS, forceWx:k => { const was = WX.k; WX.k = k; RAIN.p.visible = k === 'rain'; if (k === 'rain' && was !== 'rain') rainScatter(); }, ON, onlineUpsert, onlineDrop, BRANDS, STAGE, visitBooth, cheerStage, near:() => ({ booth:nearBooth && nearBooth.id, stage:nearStage, stall:nearId }), music:() => ({ idx:songIdx, plays:songPlays, title:SONGS[songIdx].title, vol:bgmVol, gain:bgmGain ? bgmGain.gain.value : null, paused:BGM.paused, t:BGM.currentTime, src:BGM.src.split('/').slice(-2).join('/'), ac:AC && AC.state }), BGM, step:n => { for (let i = 0; i < n; i++) update(0.05); }, people:() => people, set:(o) => Object.assign(P, o), yaw:v => { yaw = v; }, pitch:v => { pitch = v; }, snap:() => updateCamera(0, true), setHour:h => { hourOverride = h; } };
 Object.assign(window.__game, { danceStart, DANCE, where:() => ({ x:P.x, y:P.y, z:P.z, h:P.h }), RIG, RIG_P, RIG_NPC, rigMake, rigSpot, SK, SK_P, stageFx, skDeck, LOAD, CAYHOA, DECOR, KIOT, KIOT_P, KIOT_DEF, kiotOz, STALLS, RT, buildStall, buildBooth, BOWN, RECTP, PROPS, groundAt, hAt, propHit, stF, kAt:(x, z) => { const i = Math.round((x - GR.x0) / GR.cs), j = Math.round((z - GR.z0) / GR.cs); return i < 0 || j < 0 || i >= GR.nx || j >= GR.nz ? 9 : GR.k[j * GR.nx + i]; } });   /* phục vụ kiểm thử bộ mẫu kiot */
 /* Mô hình cây do bạn gửi (tải bất đồng bộ, lỗi thì bỏ qua). Người đứng ở WORLD.man nay lấy từ bộ nhân vật chung (xem nvUpgrade) */
 const MIXERS = [];
@@ -6270,9 +6588,253 @@ function renderScene(dt){
   }
   renderer.render(scene, camera);
 }
+/* KIOT-UI-JS:BEGIN */
+/* ===== KIOT-UI (27.12.2026): màn hình mở đầu, màn chọn nhân vật, màn trang trí kiot, bốn nút chính. Kiểu dáng ở khối KIOT-UI trong <style>. =====
+   Màn mở đầu chỉ hiện một lần mỗi phiên trình duyệt (sessionStorage kiotIn): đổi bản đồ là tải lại trang nên không được hiện lại.
+   Địa chỉ có nc= (bộ thử, kiểm tra bản chạy thật) thì bỏ qua màn mở đầu, như trước nay vẫn bỏ qua bảng chọn nhân vật đầu tiên. */
+function kuiSize(){ const a = document.activeElement; if (a && a.tagName === 'INPUT' && a.closest && a.closest('.kscr')) return;      /* đang gõ email, mật khẩu: bàn phím ảo làm màn hình thấp đi, không co ảnh nền theo */
+  document.documentElement.style.setProperty('--sh', innerHeight + 'px'); }
+addEventListener('resize', kuiSize); addEventListener('orientationchange', () => setTimeout(kuiSize, 260)); kuiSize();
+/* ảnh nền chỉ tải khi màn hình đó được mở */
+function kuiImg(el){ el.querySelectorAll('[data-srcset]').forEach(s => { s.srcset = s.dataset.srcset; s.removeAttribute('data-srcset'); }); el.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); }
+
+/* ---------- màn hình mở đầu ---------- */
+const ksState = () => !fbAuth ? 'local' : fbAuth.currentUser ? 'user' : 'guest';
+function ksPaint(){
+  if (!KS.on) return;
+  const st = ksState(), L = st === 'guest' ? ['Đăng nhập', 'Đăng ký', 'Chơi thử'] : st === 'user' ? ['Vào chơi', 'Đổi tài khoản', 'Chọn nhân vật'] : ['Vào chơi', 'Chọn nhân vật', S.sound ? 'Âm thanh: bật' : 'Âm thanh: tắt'];
+  ['ksB1', 'ksB2', 'ksB3'].forEach((id, i) => { const b = $(id); b.querySelector('span').textContent = L[i]; b.classList.toggle('long', L[i].length > 9); });
+  const hi = $('ksHi'), u = fbAuth && fbAuth.currentUser; hi.hidden = !u; if (u) hi.textContent = 'Đã đăng nhập: ' + (u.email || u.displayName || S.name);
+}
+function ksShow(){ KS.on = true; const el = $('kstart'); kuiImg(el); el.hidden = false; el.classList.remove('out'); ksPaint(); }
+function ksClose(){
+  if (!KS.on) return; KS.on = false; KS.entering = false; kuiSess('kiotIn', '1');
+  const el = $('kstart'); el.classList.add('out'); setTimeout(() => { if (!KS.on) el.hidden = true; }, 400);
+  last = performance.now(); updateHud(); bgmSync();
+}
+/* vào game; người mới (chưa từng chọn nhân vật) thì qua màn chọn nhân vật trước */
+function ksEnter(){ if (NV.ready && !S.flags.look){ kcOpen('first'); return; } ksClose(); }
+function ksClick(i){
+  const st = ksState();
+  if (st === 'guest'){ if (i === 0) ksAuthOpen('login'); else if (i === 1) ksAuthOpen('signup'); else ksEnter(); }
+  else if (st === 'user'){ if (i === 0) ksEnter(); else if (i === 1){ fbAuth.signOut(); } else kcOpen('start'); }
+  else { if (i === 0) ksEnter(); else if (i === 1) kcOpen('start'); else { S.sound = !S.sound; if (S.sound) sfx('coin'); save(); ksPaint(); } }
+}
+function ksMsg(t, ok){ const m = $('ksMsg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok); }
+function ksAuthPaint(){
+  const up = KS.mode === 'signup';
+  $('ksTitle').textContent = up ? 'Đăng ký' : 'Đăng nhập'; $('ksGo').querySelector('span').textContent = up ? 'Đăng ký' : 'Đăng nhập';
+  $('ksPassLbl').textContent = up ? 'Mật khẩu (ít nhất 6 ký tự)' : 'Mật khẩu'; $('ksPass').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+  $('ksSwap').textContent = up ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'; $('ksForgot').hidden = up;
+}
+function ksAuthOpen(mode){ KS.mode = mode; KS.busy = false; ksAuthPaint(); ksMsg(''); $('ksAuth').hidden = false; }
+function ksAuthClose(){ $('ksAuth').hidden = true; KS.entering = false; KS.busy = false; }
+function ksSubmit(){
+  if (!fbAuth || KS.busy) return; const e = $('ksEmail').value.trim(), p = $('ksPass').value, up = KS.mode === 'signup';
+  if (!e || (up ? p.length < 6 : !p)){ ksMsg(up ? 'Nhập email và mật khẩu ít nhất 6 ký tự.' : 'Nhập email và mật khẩu.'); return; }
+  KS.busy = true; KS.entering = true; ksMsg(up ? 'Đang đăng ký…' : 'Đang đăng nhập…', true);
+  (up ? fbAuth.createUserWithEmailAndPassword(e, p) : fbAuth.signInWithEmailAndPassword(e, p)).then(() => { KS.busy = false; $('ksPass').value = ''; }).catch(err => { KS.busy = false; KS.entering = false; ksMsg(fbErr(err)); });
+}
+function ksGoogle(){
+  if (!fbAuth || KS.busy) return; KS.entering = true; ksMsg('Đang mở cửa sổ đăng nhập Google…', true);
+  const p = new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(p).catch(e => {
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){ kuiSess('kiotIn', '1'); return fbAuth.signInWithRedirect(p); }
+    KS.entering = false; ksMsg(e && /popup-closed|cancelled-popup/.test(e.code || '') ? 'Bạn đã đóng cửa sổ đăng nhập Google.' : 'Đăng nhập Google không thành công. Thử lại sau.');
+  });
+}
+function ksForgot(){
+  if (!fbAuth) return; const e = $('ksEmail').value.trim(); if (!e){ ksMsg('Nhập email trước rồi bấm Quên mật khẩu.'); return; }
+  fbAuth.sendPasswordResetEmail(e).then(() => ksMsg('Đã gửi email đặt lại mật khẩu.', true)).catch(err => ksMsg(fbErr(err)));
+}
+/* fbInit gọi khi trạng thái đăng nhập đổi; fbAttach gọi sau khi nối xong tiến trình của tài khoản */
+function ksAuth(user){
+  if (!KS.on) return; ksPaint();
+  if (user && KS.entering){ KS.entering = false; $('ksAuth').hidden = true; ksEnter(); }
+}
+['ksB1', 'ksB2', 'ksB3'].forEach((id, i) => $(id).addEventListener('click', () => ksClick(i)));
+$('ksForm').addEventListener('submit', e => { e.preventDefault(); ksSubmit(); });
+$('ksForm').addEventListener('focusout', () => setTimeout(kuiSize, 300));
+$('ksGoogle').addEventListener('click', ksGoogle); $('ksForgot').addEventListener('click', ksForgot); $('ksX').addEventListener('click', ksAuthClose);
+$('ksSwap').addEventListener('click', () => { KS.mode = KS.mode === 'signup' ? 'login' : 'signup'; ksAuthPaint(); ksMsg(''); });
+$('ksAuth').addEventListener('pointerdown', e => { if (e.target === $('ksAuth')) ksAuthClose(); });
+if (!KUI_NC && kuiSess('kiotIn') !== '1') ksShow();      /* hiện ngay dưới màn hình tải, để tải xong là thấy màn mở đầu chứ không lộ cảnh chơi */
+
+/* ---------- màn chọn nhân vật: cùng bộ trang phục, tóc, mũ, phụ kiện, màu như bảng cũ, trình bày theo mẫu ---------- */
+const KC_TABS = [['body', 'Trang phục'], ['hair', 'Tóc'], ['hat', 'Mũ'], ['acc', 'Phụ kiện'], ['color', 'Màu']];
+function kcOpen(from){
+  if (!NV.ready){ toast('Bộ nhân vật đang tải, mở lại sau vài giây.'); if (from === 'first') ksClose(); return; }
+  KC.from = from; KC.on = true; KC.look = NV.decode(playerLook()); KC.tab = 'body'; KC.thKey = ''; KC.yaw = 0.35;
+  const el = $('kchar'); kuiImg(el); el.hidden = false; el.classList.remove('out'); kcView(); kcThumbs(); kcPaint();
+}
+function kcClose(){
+  KC.on = false; cancelAnimationFrame(KC.raf);
+  if (KC.ch){ KC.ch.dispose(); KC.ch = null; }
+  if (KC.r){ KC.r.dispose(); try { KC.r.forceContextLoss(); } catch (e) {} KC.r = null; const cv = $('kcCv'); cv.replaceWith(cv.cloneNode(false)); }
+  $('kchar').hidden = true; last = performance.now();
+}
+function kcFit(){
+  const cv = $('kcCv'); if (!cv || !KC.r) return; const w = cv.clientWidth || 200, h = cv.clientHeight || 300;
+  KC.r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); KC.r.setSize(w, h, false); KC.cam.aspect = w / h; KC.cam.updateProjectionMatrix();
+}
+function kcCamMain(){ const tall = KC.cam.aspect < 0.7; KC.cam.position.set(0, 1.12, tall ? 5.6 : 5.25); KC.cam.lookAt(0, tall ? 1.0 : 0.965, 0); }
+function kcView(){
+  const cv = $('kcCv'); if (!cv) return;
+  if (!KC.r){
+    try { KC.r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); } catch (e) { KC.r = null; return; }
+    KC.r.outputEncoding = THREE.sRGBEncoding; KC.r.toneMapping = THREE.ACESFilmicToneMapping; KC.r.toneMappingExposure = 0.85;
+    const sc = KC.sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(C('#fff6e0'), C('#9a8f6a'), 1.0)); const dl = new THREE.DirectionalLight(C('#fff1d8'), 1.3); dl.position.set(2, 5, 4); sc.add(dl);
+    KC.cam = new THREE.PerspectiveCamera(24, 0.75, 0.1, 30);
+    cv.addEventListener('pointerdown', e => { KC.drag = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener('pointermove', e => { if (KC.drag !== null){ KC.yaw += (e.clientX - KC.drag) * 0.012; KC.drag = e.clientX; } });
+    cv.addEventListener('pointerup', () => { KC.drag = null; }); cv.addEventListener('pointercancel', () => { KC.drag = null; });
+  }
+  if (!KC.ch){ KC.ch = NV.make(NV.encode(KC.look), {}); KC.sc.add(KC.ch.group); }
+  kcFit(); cancelAnimationFrame(KC.raf); let t0 = performance.now(), sized = innerWidth + 'x' + innerHeight;
+  const loop = () => {
+    if (!KC.on || !KC.r) return;
+    const n = performance.now(), dt = Math.min(0.1, (n - t0) / 1000); t0 = n; if (KC.drag === null) KC.yaw += dt * 0.45;
+    const sz = innerWidth + 'x' + innerHeight; if (sz !== sized){ sized = sz; kcFit(); }
+    KC.ch.group.rotation.y = KC.yaw; KC.ch.tick('Idle', 0); kcCamMain(); KC.r.render(KC.sc, KC.cam); KC.raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+/* ảnh chân dung của từng bộ trang phục (với tóc, mũ, màu đang chọn): vẽ bằng chính khung 3D của màn này */
+function kcThumbs(){
+  if (!KC.r || !KC.ch) return; const L = KC.look, key = [L.h, L.hat, (L.acc || []).join('+'), JSON.stringify(L.ci || {})].join('|'); if (KC.thKey === key) return; KC.thKey = key;
+  const r = KC.r, cam = KC.cam, sz = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), asp = cam.aspect;
+  r.setPixelRatio(1); r.setSize(120, 120, false); cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(0, 1.3, 3.15); cam.lookAt(0, 1.22, 0); KC.ch.group.rotation.y = 0.36;
+  NV.LIST.body.forEach(b => { KC.ch.setLook(NV.encode(Object.assign({}, L, { b:b.id }))); KC.ch.tick('Idle', 0); r.render(KC.sc, cam); try { KC.th[b.id] = r.domElement.toDataURL('image/png'); } catch (e) { KC.th[b.id] = ''; } });
+  KC.ch.setLook(NV.encode(L)); r.setPixelRatio(pr); r.setSize(sz.x, sz.y, false); cam.aspect = asp; cam.updateProjectionMatrix();
+}
+function kcPaint(){
+  const L = KC.look, B = NV.LIST, cur = B.body.find(x => x.id === L.b) || B.body[0], o = $('kcOpts');
+  $('kcTabs').innerHTML = KC_TABS.map(([k, t]) => `<button class="kc-tab${KC.tab === k ? ' on' : ''}" data-kc="tab:${k}" role="tab" aria-selected="${KC.tab === k}">${t}</button>`).join('');
+  $('kcName').textContent = cur.name; $('kcOk').querySelector('span').textContent = 'Chọn';
+  const chip = (on, act, t, s) => `<button class="kc-chip${on ? ' on' : ''}${s ? ' s' : ''}" data-kc="${act}">${t}</button>`; let h = '';
+  o.classList.toggle('col', KC.tab === 'color');
+  if (KC.tab === 'body') h = B.body.map(x => `<button class="kc-th${L.b === x.id ? ' on' : ''}" data-kc="b:${x.id}" aria-label="${escH(x.name)}" title="${escH(x.name)}">${KC.th[x.id] ? `<img src="${KC.th[x.id]}" alt="">` : ''}</button>`).join('');
+  else if (KC.tab === 'hair') h = chip(!L.h, 'h:', 'Trọc') + B.hair.map(x => chip(L.h === x.id, 'h:' + x.id, x.name)).join('');
+  else if (KC.tab === 'hat') h = chip(!L.hat, 't:', 'Không đội') + B.hat.map(x => chip(L.hat === x.id, 't:' + x.id, x.name)).join('');
+  else if (KC.tab === 'acc') h = B.acc.map(x => chip(L.acc.includes(x.id), 'a:' + x.id, x.name)).join('');
+  else {
+    const k = KC.ctab, cu = (L.ci && L.ci[k]) || 0, pal = k === 'skin' ? NV.SKIN : k === 'hair' ? NV.HAIRC : NV.PAL.slice(1);
+    h = '<div class="kc-row">' + LK_CSLOT.map(([s, t]) => chip(k === s, 'ct:' + s, t, 1)).join('') + '</div><div class="kc-row">'
+      + `<button class="kc-sw${cu === 0 ? ' on' : ''}" data-kc="c:0" aria-label="Màu mặc định">∅</button>` + pal.map((c, i) => `<button class="kc-sw${cu === i + 1 ? ' on' : ''}" data-kc="c:${i + 1}" style="background:${c}" aria-label="Màu ${i + 1}"></button>`).join('') + '</div>';
+  }
+  const sx = o.scrollLeft, sy = o.scrollTop; o.innerHTML = h; o.scrollLeft = sx; o.scrollTop = sy;
+  const onEl = o.querySelector('.kc-th.on'); if (onEl && KC.tab === 'body' && onEl.scrollIntoView) try { onEl.scrollIntoView({ block:'nearest', inline:'nearest' }); } catch (e) {}
+}
+function kcAct(a, id){
+  const L = KC.look; if (!L) return;
+  if (a === 'tab'){ KC.tab = id; if (id === 'body') kcThumbs(); kcPaint(); return; }
+  if (a === 'ct'){ KC.ctab = id; kcPaint(); return; }
+  if (a === 'b') L.b = id; else if (a === 'h') L.h = id; else if (a === 't') L.hat = id;
+  else if (a === 'a'){ const i = L.acc.indexOf(id); if (i >= 0) L.acc.splice(i, 1); else L.acc.push(id); }
+  else if (a === 'c'){ L.ci = L.ci || {}; if (+id) L.ci[KC.ctab] = +id; else delete L.ci[KC.ctab]; }
+  else if (a === 'rand'){ const R = NV.random(); Object.assign(L, { b:R.b, h:R.h, hat:R.hat, acc:R.acc, ci:R.ci }); }
+  if (KC.ch) KC.ch.setLook(NV.encode(L)); if (KC.tab === 'body') kcThumbs(); kcPaint();
+}
+function kcStep(d){ const B = NV.LIST.body, i = Math.max(0, B.findIndex(x => x.id === KC.look.b)); kcAct('b', B[(i + d + B.length) % B.length].id); }
+function kcOk(){
+  S.look = NV.encode(KC.look); S.flags.look = 1; setAvatar(); save(); const from = KC.from; kcClose();
+  if (from === 'game') toast('Đã đổi nhân vật.', 'gold'); else ksClose();
+}
+function kcBack(){ const from = KC.from; kcClose(); if (from === 'first' && !KS.on){ S.flags.look = 1; save(); } }
+$('kchar').addEventListener('click', e => { const b = e.target.closest('[data-kc]'); if (!b) return; const s = b.dataset.kc, i = s.indexOf(':'); kcAct(i < 0 ? s : s.slice(0, i), i < 0 ? '' : s.slice(i + 1)); });
+$('kcPrev').addEventListener('click', () => kcStep(-1)); $('kcNext').addEventListener('click', () => kcStep(1));
+$('kcOk').addEventListener('click', kcOk); $('kcBack').addEventListener('click', kcBack);
+
+/* ---------- màn trang trí kiot: máy quay xoay quanh quầy hoặc gian của người chơi trong cảnh thật, đồ mua tới đâu hiện tới đó ---------- */
+const KD_ICON = {
+  hoa:'<path d="M17 30h14l-2 12H19z" fill="#c8793a" stroke="#7a4514" stroke-width="2"/><circle cx="24" cy="19" r="6" fill="#ff8fc0"/><circle cx="15" cy="23" r="5.500" fill="#b79cff"/><circle cx="33" cy="23" r="5.500" fill="#7fb6ff"/><circle cx="24" cy="26" r="5" fill="#ffd95a"/><path d="M10 30c4-3 8-3 12 0M26 30c4-3 8-3 12 0" stroke="#3f9a1e" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  tham:'<path d="M8 34 16 14h16l8 20z" fill="#d43a2e" stroke="#8a1a12" stroke-width="2" stroke-linejoin="round"/><path d="M11.500 30h25M14 22h20" stroke="#ffd24a" stroke-width="2.400"/>',
+  menu:'<path d="M12 42 20 8h8l8 34" fill="none" stroke="#7a4514" stroke-width="3" stroke-linejoin="round"/><path d="M15 36 20.500 12h7L33 36z" fill="#2f3440" stroke="#7a4514" stroke-width="2"/><path d="M20 20h8M19 26h10M18.500 31h6" stroke="#fff4d2" stroke-width="2" stroke-linecap="round"/>',
+  denlong:'<path d="M24 4v6" stroke="#7a4514" stroke-width="2.400"/><rect x="18" y="9" width="12" height="4" rx="1.500" fill="#ffd24a" stroke="#a8690a" stroke-width="1.600"/><ellipse cx="24" cy="24" rx="11" ry="12" fill="#f04a34" stroke="#96190f" stroke-width="2"/><path d="M24 12v24M17 14c-3 6-3 14 0 20M31 14c3 6 3 14 0 20" stroke="#ffb09a" stroke-width="1.600" fill="none"/><rect x="18" y="35" width="12" height="4" rx="1.500" fill="#ffd24a" stroke="#a8690a" stroke-width="1.600"/><path d="M24 39v6" stroke="#ffd24a" stroke-width="2.400"/>',
+  daylight:'<path d="M4 12c10 10 30 10 40 0" stroke="#5a3210" stroke-width="2.200" fill="none"/><g stroke="#a8690a" stroke-width="1.400"><circle cx="10" cy="22" r="4.500" fill="#ffe27a"/><circle cx="19" cy="26" r="4.500" fill="#fff3b8"/><circle cx="29" cy="26" r="4.500" fill="#ffe27a"/><circle cx="38" cy="22" r="4.500" fill="#fff3b8"/></g><path d="M10 15.500v2M19 19.500v2M29 19.500v2M38 15.500v2" stroke="#5a3210" stroke-width="2.200"/>',
+  gau:'<circle cx="15" cy="12" r="5" fill="#9a6238" stroke="#5a3210" stroke-width="2"/><circle cx="33" cy="12" r="5" fill="#9a6238" stroke="#5a3210" stroke-width="2"/><circle cx="24" cy="20" r="11" fill="#b9793f" stroke="#5a3210" stroke-width="2"/><ellipse cx="24" cy="37" rx="10" ry="8" fill="#b9793f" stroke="#5a3210" stroke-width="2"/><ellipse cx="24" cy="24" rx="5" ry="4" fill="#f0d9b0"/><circle cx="20" cy="18" r="1.500" fill="#2a1a10"/><circle cx="28" cy="18" r="1.500" fill="#2a1a10"/><circle cx="24" cy="23" r="1.500" fill="#2a1a10"/>',
+  standee:'<rect x="14" y="6" width="20" height="30" rx="2" fill="#3fa61f" stroke="#1b5a10" stroke-width="2"/><path d="M18 14h12M18 20h12M18 26h7" stroke="#fff8e1" stroke-width="2.400" stroke-linecap="round"/><path d="M24 36v6M16 43h16" stroke="#5a3210" stroke-width="3" stroke-linecap="round"/>',
+  den:'<path d="M4 12c10 10 30 10 40 0" stroke="#5a3210" stroke-width="2.200" fill="none"/><g stroke="#a8690a" stroke-width="1.400"><circle cx="10" cy="22" r="4.500" fill="#ffe27a"/><circle cx="19" cy="26" r="4.500" fill="#fff3b8"/><circle cx="29" cy="26" r="4.500" fill="#ffe27a"/><circle cx="38" cy="22" r="4.500" fill="#fff3b8"/></g><path d="M10 15.500v2M19 19.500v2M29 19.500v2M38 15.500v2" stroke="#5a3210" stroke-width="2.200"/>',
+  bong:'<ellipse cx="17" cy="16" rx="8" ry="10" fill="#ff6fa8" stroke="#a82a5a" stroke-width="2"/><ellipse cx="31" cy="14" rx="8" ry="10" fill="#6fb6ff" stroke="#2a5aa8" stroke-width="2"/><ellipse cx="24" cy="22" rx="8" ry="10" fill="#ffd95a" stroke="#a8690a" stroke-width="2"/><path d="M24 32c-2 4 2 6 0 12M17 26c2 6 5 8 7 10M31 24c-2 6-5 8-7 12" stroke="#5a3210" stroke-width="1.600" fill="none"/>',
+  led:'<rect x="6" y="10" width="36" height="22" rx="3" fill="#20304a" stroke="#0e1830" stroke-width="2.200"/><rect x="10" y="14" width="28" height="14" rx="1.500" fill="#4fd2ff"/><path d="M14 21h8M26 18h8M26 24h6" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M24 32v6M15 40h18" stroke="#5a3210" stroke-width="3" stroke-linecap="round"/>',
+  pal:'<path d="M24 6C13 6 5 13.500 5 23c0 8 6.500 14 14 14 3 0 4-2 3.200-4.200-.9-2.600.6-4.800 3.800-4.800h6c6 0 11-4 11-9.500C43 11.500 35 6 24 6z" fill="#f4dcae" stroke="#7a4514" stroke-width="2.200"/><circle cx="15" cy="20" r="3.200" fill="#ef4a3c"/><circle cx="22" cy="14" r="3.200" fill="#ffd24a"/><circle cx="31" cy="14.500" r="3.200" fill="#3fa61f"/><circle cx="36" cy="21" r="3.200" fill="#4f8fd8"/>'
+};
+const kdIco = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${KD_ICON[k] || KD_ICON.hoa}</svg>`;
+function kdItems(){
+  if (KD.kind === 'stall'){ const acc = dcS(KD.d.id).acc; return DC_ACC.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!acc[a.id], on:!!acc[a.id], tog:false })); }
+  const c = bdS(); return BD_ITEMS.map(a => ({ id:a.id, name:a.name, sub:a.sub, cost:a.cost, gems:a.gems, own:!!c.own[a.id], on:!!c.on[a.id], tog:true }));
+}
+function kdAim(){
+  let x, y, z, yw, R;
+  if (KD.kind === 'stall'){ const g = RT[KD.d.id] && RT[KD.d.id].group; if (!g) return false; x = g.position.x; y = g.position.y; z = g.position.z; yw = g.rotation.y; R = 2.7; }
+  else { const b = KD.b; x = b.x; z = b.z; y = b.y !== undefined ? b.y : Math.max(0, hAt(b.x, b.z)); const f = boothFront(b, 1); yw = Math.atan2(f.x - b.x, f.z - b.z); R = b.kiosk ? 3.2 : 4.6; }
+  const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), tall = camera.aspect < 1;
+  KD.tx = x; KD.tz = z; KD.ty = y + (KD.kind === 'stall' ? 1.5 : 2.0); KD.face = yw;
+  KD.dist = Math.max(R / Math.tan(hf / 2), R * (tall ? 0.95 : 1.25) / Math.tan(vf / 2)) * 1.08; KD.drop = tall ? 0.16 : 0.13;
+  return true;
+}
+function kdOpen(kind, obj){
+  if (!obj) return false; KD.kind = kind; KD.d = kind === 'stall' ? obj : null; KD.b = kind === 'booth' ? obj : null; KD.sel = null;
+  if (!kdAim()) return false;
+  KD.yaw = KD.yawT = KD.face + 0.45; KD.on = true; P.goto = null; playerMesh.visible = false; document.body.classList.add('kdeco-on'); $('kdeco').hidden = false; kdPaint(); updateCamera(0, true);
+  return true;
+}
+function kdOpenBooth(){ const b = (nearBooth && myOwned().includes(nearBooth)) ? nearBooth : (myBooth() || myKiosk()); if (!b || !kdOpen('booth', b)){ BO.draft = null; openModal('bdeco'); } }
+function kdOpenStall(id){ const d = byId[id]; decoId = id; dcDraft = null; if (!d || !st(d.id).owned || !kdOpen('stall', d)) openModal('deco'); }
+function kdClose(){ if (!KD.on) return; KD.on = false; playerMesh.visible = true; document.body.classList.remove('kdeco-on'); $('kdeco').hidden = true; updateCamera(0, true); ctxKey = ''; updateHud(); updateCtx(); }
+function kdPaint(){
+  if (!KD.on) return; const stall = KD.kind === 'stall', it = kdItems(), n = it.filter(x => x.on).length;
+  $('kdTitle').textContent = stall || KD.b.kiosk ? 'Trang trí kiot' : 'Trang trí gian'; $('kdCoins').textContent = fmt(S.coins);
+  $('kdTray').innerHTML = `<button class="kd-it${KD.sel === '_name' ? ' sel' : ''}" data-kd="sel:_name">${kdIco('pal')}<small>Tên, màu</small></button>`
+    + it.map(x => `<button class="kd-it${x.on ? ' on' : ''}${KD.sel === x.id ? ' sel' : ''}" data-kd="sel:${x.id}" aria-label="${escH(x.name)}">${kdIco(x.id)}<small>${x.own ? (x.on ? 'Đang bày' : 'Đã mua') : x.gems ? x.gems + ' kim cương' : '<svg viewBox="0 0 40 40"><use href="#k-coin"/></svg>' + fmt(x.cost)}</small></button>`).join('');
+  const info = $('kdInfo'), s = KD.sel === '_name' ? null : it.find(x => x.id === KD.sel);
+  if (KD.sel === '_name'){ info.hidden = false; info.innerHTML = `<div><b>${stall ? 'Tên biển, màu dù, màu biển' : 'Tên và màu thương hiệu'}</b>${stall ? escH(KD.d.name) : escH(KD.b.name || '')}</div><button class="kb wood" data-kd="name"><span>Đổi</span></button>`; }
+  else if (s){ const ok = s.gems ? S.gems >= s.gems : S.coins >= s.cost; info.hidden = false;
+    info.innerHTML = `<div><b>${escH(s.name)}</b>${escH(s.sub)}</div>` + (!s.own ? `<button class="kb green" data-kd="buy:${s.id}" ${ok ? '' : 'disabled'}><span>Mua ${s.gems ? s.gems + ' kim cương' : fmt(s.cost) + ' xu'}</span></button>` : s.tog ? `<button class="kb ${s.on ? 'wood' : 'green'}" data-kd="tog:${s.id}"><span>${s.on ? 'Cất đi' : 'Bày ra'}</span></button>` : '<button class="kb green" disabled><span>Đang bày</span></button>'); }
+  else { info.hidden = false; info.innerHTML = `<div><b>${stall ? escH(KD.d.name) : escH(boothSlot(KD.b))}</b>Đang bày ${n} món: ${stall ? 'giá bán +' + decoCount(KD.d.id) * 5 + '%' : 'thu nhập +' + Math.round(boothBonus(KD.b) * 100) + '%'}. Chạm một món để xem, kéo ngang để xoay.</div>`; }
+  const up = $('kdUp'), sp = up.querySelector('span');
+  if (stall){ const lv = st(KD.d.id).level, max = lv >= MAXLV; up.hidden = false; up.disabled = max; sp.innerHTML = max ? 'Cấp tối đa' : `Nâng cấp<small>cấp ${lv + 1} · ${fmt(upgCost(KD.d))} xu</small>`; }
+  else up.hidden = true;
+}
+function kdAct(a, id){
+  if (!KD.on) return;
+  if (a === 'sel'){ KD.sel = KD.sel === id ? null : id; }
+  else if (a === 'name'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcDraft = null; openModal('deco'); } else openModal('brand'); return; }
+  else if (a === 'buy' || a === 'tog'){ if (KD.kind === 'stall'){ decoId = KD.d.id; dcAct('dca', id); } else bdAct(a === 'buy' ? 'bdbuy' : 'bdtog', id); save(); }
+  kdPaint();
+}
+$('kdeco').addEventListener('click', e => { const b = e.target.closest('[data-kd]'); if (!b || b.disabled) return; const s = b.dataset.kd, i = s.indexOf(':'); kdAct(i < 0 ? s : s.slice(0, i), i < 0 ? '' : s.slice(i + 1)); });
+$('kdL').addEventListener('click', () => { KD.yawT -= Math.PI / 4; }); $('kdR').addEventListener('click', () => { KD.yawT += Math.PI / 4; });
+$('kdUp').addEventListener('click', () => { if (KD.on && KD.kind === 'stall'){ upgrade(KD.d.id); kdPaint(); } });
+$('kdSave').addEventListener('click', () => { save(); kdClose(); toast('Đã lưu trang trí.', 'gold'); }); $('kdBack').addEventListener('click', kdClose);
+{ const dg = $('kdDrag');
+  dg.addEventListener('pointerdown', e => { KD.drag = e.clientX; try { dg.setPointerCapture(e.pointerId); } catch (_) {} });
+  dg.addEventListener('pointermove', e => { if (KD.drag !== null){ const d = (e.clientX - KD.drag) * -0.008; KD.yaw += d; KD.yawT += d; KD.drag = e.clientX; } });
+  dg.addEventListener('pointerup', () => { KD.drag = null; }); dg.addEventListener('pointercancel', () => { KD.drag = null; }); }
+/* máy quay ở màn trang trí: gọi từ updateCamera */
+function kdCamera(dt, snap){
+  if (!kdAim()){ kdClose(); return; }
+  KD.yaw += (KD.yawT - KD.yaw) * (snap ? 1 : 1 - Math.pow(0.0015, dt)); const d = KD.dist, pt = KD.pitch;
+  camPos.set(KD.tx + Math.sin(KD.yaw) * Math.cos(pt) * d, KD.ty + Math.sin(pt) * d, KD.tz + Math.cos(KD.yaw) * Math.cos(pt) * d);
+  camera.position.copy(camPos); camera.lookAt(KD.tx, KD.ty - d * KD.drop, KD.tz);
+}
+
+/* ---------- bốn nút chính ở mép dưới và bảng Bản đồ ---------- */
+function mapRender(){
+  let h = '<p>Chọn nơi muốn tới. Bạn cũng có thể đi qua Cổng dịch chuyển trên bản đồ.</p>';
+  MAPS.forEach(m => { h += row(escH(m.name.split(' · ')[0]), m.id === MAP ? 'Bạn đang ở đây' : m.id === 'cho' ? 'Chợ đêm, Khu Hòa Bình, ki-ốt cho thuê' : m.id === 'ho' ? 'Một vòng hồ, thuyền, xe đạp' : m.id === 'farm' ? 'Gieo trồng, thu hoạch, bán nông sản' : 'Quầy hàng, gian thương hiệu, sân khấu', m.id === MAP ? '<button class="gbtn" disabled>Đang ở đây</button>' : `<button class="gbtn green" data-act="mapgo:${m.id}">Đi tới</button>`); });
+  return h;
+}
+{ const dock = document.createElement('nav'); dock.className = 'kdock'; dock.setAttribute('aria-label', 'Bản đồ, kho, nhiệm vụ, cửa hàng');
+  dock.innerHTML = [['map', 'k-ic-map', 'Bản đồ'], ['bag', 'k-ic-box', 'Kho'], ['hunt', 'k-ic-task', 'Nhiệm vụ'], ['shop', 'k-ic-shop', 'Cửa hàng']].map(([k, ic, t]) => `<button data-dock="${k}"><svg viewBox="0 0 64 56" aria-hidden="true"><use href="#${ic}"/></svg>${t}</button>`).join('');
+  $('hud').insertBefore(dock, $('toasts'));
+  dock.addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (b) openModal(b.dataset.dock); });
+  const dot = $('dotHunt'); if (dot) dock.querySelector('[data-dock="hunt"]').appendChild(dot);      /* chấm đỏ báo có thưởng theo nút Nhiệm vụ */
+  const bp = $('btnProfile'), stEl = document.createElement('span'); stEl.className = 'kstar'; stEl.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#k-star"/></svg><b id="hStar">1</b>'; bp.appendChild(stEl); }
+/* KIOT-UI-JS:END */
 let last = performance.now(), hudAcc = 0, saveAcc = 0;
 function frame(ts){
-  if (LOAD.on){ last = ts; requestAnimationFrame(frame); return; }   /* đang ở màn hình tải: chưa cho chơi, chưa vẽ */
+  if (LOAD.on || KS.on || KC.on){ last = ts; requestAnimationFrame(frame); return; }   /* đang ở màn hình tải, màn mở đầu hoặc màn chọn nhân vật: chưa cho chơi, chưa vẽ */
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   let own = false; try { own = !!(window.MG && MG.ownFrame(dt)); } catch(e){ console.error('minigame', e); }
   if (own){ ambTick(dt); requestAnimationFrame(frame); return; }   /* ném lon: cảnh riêng */
