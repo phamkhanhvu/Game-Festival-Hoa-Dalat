@@ -75,6 +75,14 @@ Chủ dự án gửi gói "Trang trí gian hàng — KIOT / DalatEvent": 20 mẫ
 - **Danh sách đang bày ghi lên máy chủ** (trường `dc` của bản ghi gian, luật hiện có giới hạn 80 ký tự, **không đổi luật**): bảy món cũ giữ mã chữ, món mới ghi bằng số mẫu (`bdCode`, `bdUncode`); bày đủ 23 món là 75 ký tự. Bản game cũ đọc danh sách mới bỏ qua các số, vẫn hiện bảy món cũ.
 - Thử trong máy (bộ thử ngoài kho mã): 20 bước về đồ trang trí quầy trên bốn bản đồ (mua, cất, bày, bản lưu cũ, đủ 20 món trên cả 7 mẫu quầy không chồng nhau, dựng lại nhiều lần không rò bộ nhớ, xe đẩy của người chơi); 17 bước về đồ của gian qua Firebase giả với luật thật (bản ghi cũ của người khác, bản lưu cũ của mình, mua, cất, bày đủ 23 món, luật nhận danh sách); ảnh chụp cả 10 mẫu kiot và ki-ốt nhỏ, màn trang trí dọc 393×852 và ngang 852×393. Chưa thử trên iPhone thật.
 
+## Gara phố núi: 8 ô tô cho thuê (30.12.2026)
+
+Mẫu, tên, giá do chủ dự án cung cấp (gói KIOT_8_Xe). `tools/mau3d/build_xe.mjs` nén 8 mẫu 6 MB thành `xe.glb` 0,8 MB (tải sau khi vào game); ảnh `ui/xe/0..7.webp`. Mẫu gốc 6 MB (`tools/mau3d/src/xe/*.glb`) không đưa vào kho.
+
+- Thuê ở điểm thuê xe của bản đồ Hồ (16) và Chợ (3; điểm Chợ đêm nằm trong hẻm nên không có ô tô). Danh sách, giá, tốc độ: `XE_CARS`; thời gian: `XE_MIN` = 15 phút, đếm theo giờ máy chủ kể cả khi rời game (`S.ride.end`). Trả sớm không hoàn xu, hết giờ xe tự về gara.
+- Lái: `xeStep`, `xeMove` xét cả thân xe (`xeBad`), chạy ở mọi chỗ đủ rộng, không lên tầng trên; chạm để tự chạy dùng đường riêng (`xePath`). Bản đồ chưa đánh dấu riêng lòng đường.
+- Người chơi khác thấy đúng mẫu xe qua trường `v` của `presence` (không đổi luật Firebase).
+
 ## Nhịp kiếm tiền (28.12.2026)
 
 Mục tiêu của chủ dự án: chơi đều khoảng 2 tuần mới thuê được gian VIP (Kim Cương). Chạy lại mô phỏng: `python3 tools/kinh-te/mo_phong.py 60 1.65 20000 9000`.
