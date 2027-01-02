@@ -178,3 +178,9 @@ Game chạy ở **https://kiot.dalatevent.com/** (tên miền con riêng, từ 2
 Địa chỉ cũ `dalatevent.com/game/...` chuyển hướng sang địa chỉ mới, giữ nguyên phần `?map=...`. Việc định tuyến nằm ở máy chủ (repo `hiephoi-hoa-festival`, `server.js`, mục `KIOT_HOST`).
 
 **Tiến trình lưu trên máy khi dời địa chỉ.** `localStorage` đi theo từng địa chỉ web, nên người đã chơi ở địa chỉ cũ sẽ không thấy bản lưu trên máy ở địa chỉ mới. Lần đầu mở ở `kiot.dalatevent.com`, game mở trang cầu nối `dalatevent.com/game/chuyen.html` (máy chủ trả, chỉ đọc, chỉ trả lời đúng địa chỉ mới) trong một khung ẩn, xin bản lưu cũ rồi chép sang và tải lại (`MOVE` trong `index.html`). Chỉ chép khi máy chưa có tiến trình ở địa chỉ mới, hoặc bản cũ tiến xa hơn và người chơi không vừa bấm chơi lại từ đầu. Hỏi được một lần thì đặt cờ `dl_moved` và thôi. Đăng nhập Google không đi theo được: người chơi đăng nhập lại một lần ở địa chỉ mới (tên miền mới phải có trong Firebase → Authentication → Settings → Authorized domains).
+
+## Chất liệu, trời, nắng chiều, cánh hoa (khối `CANH` trong index.html, nguồn ở `tools/canh`)
+- Một ảnh nhiễu 256 px tự sinh lúc nạp, lấy mẫu theo toạ độ thế giới; shader tự nhận tường, đường nhựa, cỏ theo hướng mặt và màu. Có ố vàng, vệt mưa, chân tường ẩm, vết nứt, miếng vá, gồ ghề li ti, tối ở nơi tường gặp đất.
+- `goldK()`: nắng chiều khoảng 15h tới 19h theo giờ máy. `sunFollow()`: mặt trời nhảy theo điểm ảnh bóng nên viền bóng không bò.
+- Cánh hoa: một lưới `bay`, tháng 1 tới tháng 3 (thử mùa khác: thêm `?hoa`).
+- Đồ họa Thấp tắt lớp chất liệu và cánh hoa; máy chậm kéo dài thì tự tắt trong lượt chơi. So sánh với bản cũ: thêm `?nocanh`.
